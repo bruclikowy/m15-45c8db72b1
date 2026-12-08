@@ -2589,7 +2589,7 @@ function probe(ll) {
       rows.push(`<div class="pp-row"><span class="st ${r.pass ? 'ok' : 'no'}">${r.pass ? 'Met' : 'Not met'}</span><span><b>${esc(label)}</b>: ${detail} <span class="muted">(limit ${esc(r.limit)})</span></span></div>`);
     }
     const head = ok === state.filters.length ? '<span class="pp-head all">Everything needed is close here</span>' : `<span class="pp-head">${ok} of ${state.filters.length} conditions hold here</span>`;
-    openSpot(ll, `${head}${rows.join('')}<div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'}${state.shape === 'grid' ? ' The verdict uses exact distances; the drawn zone is made of tiles, so spots right at its border can differ by one tile.' : ''}</div>`, 320);
+    openSpot(ll, `${head}${rows.join('')}<div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'}${state.shape === 'grid' ? ' The verdict uses exact distances; the drawn zone is made of tiles, so spots right at its border can differ by one tile.' : ''}</div>${priceBlock(ll.lat, ll.lng)}`, 320);
   } catch (e) { console.error('probe failed', e); }
 }
 
@@ -2790,6 +2790,14 @@ function inArea(a) { return !AREA || turf.booleanPointInPolygon(turf.point([a.lo
 // counts within 500 m, and the nearest metro entrance for a thin line on the map. Independent of the user's wishes.
 const DOOR = [['metro', 'Metro'], ['tram', 'Tram'], ['bus', 'Bus'], ['shop', 'Shop'], ['pharmacy', 'Pharmacy'], ['clinic', 'Doctor'], ['school_primary', 'School'], ['park', 'Park']];
 const stopName = (s) => (s || '').replace(/\s+\d{1,2}$/, '').trim();     // "Emilii Plater 05" -> "Emilii Plater": one stop, many platforms
+// flat price (RCN median) shared by the "Near the door" report and the card of a clicked spot
+const zlFmt = (v) => Math.round(v).toLocaleString('pl-PL').replace(/ /g, ' ');
+function priceDoorRow(pr) { return `<div class="door-row door-price"><span class="door-k">Flat price</span><span class="door-n">${pr.n} sales nearby</span><span class="door-m">${zlFmt(pr.pm2)} zł/m²</span></div>`; }
+function priceSource(pr) { return `<div class="door-c">Flat price: median of ${pr.n} real flat sales within ${pr.radius} m, ${pr.from.slice(0, 4)}–${pr.to.slice(0, 4)}. Source: Rejestr Cen Nieruchomości (GUGiK).</div>`; }
+function priceBlock(lat, lon) {
+  const pr = priceAt(lat, lon);
+  return pr ? `<div class="door">${priceDoorRow(pr)}${priceSource(pr)}</div>` : '';
+}
 function doorReport(a) {
   const pt = turf.point([a.lon, a.lat]);
   const kx = Math.cos(a.lat * Math.PI / 180) * DEG_M, ky = DEG_M;
@@ -2803,8 +2811,7 @@ function doorReport(a) {
   const q = quietCheck(a.lat, a.lon, 0, true);
   if (q) rows.push(`<div class="door-row"><span class="door-k">Noise</span><span class="door-n">Nearest ${QUIET_KIND[q.k]}</span><span class="door-m">${fmtM(Math.round(q.d))}</span></div>`);
   const pr = priceAt(a.lat, a.lon);
-  const zl = (v) => Math.round(v).toLocaleString('pl-PL').replace(/ /g, ' ');
-  if (pr) rows.push(`<div class="door-row door-price"><span class="door-k">Flat price</span><span class="door-n">${pr.n} sales nearby</span><span class="door-m">${zl(pr.pm2)} zł/m²</span></div>`);
+  if (pr) rows.push(priceDoorRow(pr));
   const stops = new Set();
   for (const cat of ['bus', 'tram']) for (const o of objectsFor(cat, state.wheel)) if (o.lon != null && dist(o.lon, o.lat) <= 500) stops.add(stopName(o.name) || o.lon + ',' + o.lat);
   const near = (cat) => objectsFor(cat, state.wheel).filter(o => {
@@ -2817,7 +2824,7 @@ function doorReport(a) {
   let metro = null, best = Infinity;
   for (const o of objectsFor('metro', state.wheel)) if (o.lon != null) { const d = dist(o.lon, o.lat); if (d < best) { best = d; metro = o; } }
   if (best > 2500) metro = null;
-  const html = rows.length ? `<div class="door"><div class="door-h">Near the door</div>${rows.join('')}<div class="door-c">Within 500 m: ${counts.join(' · ')}</div>${pr ? `<div class="door-c">Flat price: median of ${pr.n} real flat sales within ${pr.radius} m, ${pr.from.slice(0, 4)}–${pr.to.slice(0, 4)}. Source: Rejestr Cen Nieruchomości (GUGiK).</div>` : ''}</div>` : '';
+  const html = rows.length ? `<div class="door"><div class="door-h">Near the door</div>${rows.join('')}<div class="door-c">Within 500 m: ${counts.join(' · ')}</div>${pr ? priceSource(pr) : ''}</div>` : '';
   return { html, metro };
 }
 function drawMetroLine(a, metro) {
