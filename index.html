@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f3f5f7">
 <title>Find your ideal place to live · Warsaw 15-minute city</title>
-<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||''))document.documentElement.style.setProperty('--zone',p.zc);}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0b1416';if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||''))document.documentElement.style.setProperty('--zone',p.zc);}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.L||document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
@@ -84,6 +84,13 @@
          scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent;position:relative;z-index:2}
   .panel::-webkit-scrollbar{width:12px}.panel::-webkit-scrollbar-thumb{background:var(--rule-2);border:4px solid var(--paper);border-radius:12px}
   .grab,.minibar{display:none}
+  /* Desktop: the clicked spot's wishes sit in a card on the right of the map (app.js openSpot); the map stays free to move. */
+  @media (min-width:768px){
+    .spot-card{position:fixed;z-index:1200;top:16px;right:16px;width:min(400px,calc(100vw - 440px));max-height:calc(100dvh - 32px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+               padding:18px 60px 18px 20px;font-size:var(--fs);line-height:1.4;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-2);border-radius:var(--r);box-shadow:var(--float-shadow)}
+    .spot-x{position:sticky;top:0;float:right;margin:-8px -50px 0 0;width:44px;height:44px;font-size:30px;line-height:1;color:var(--ink);background:var(--paper);border:1px solid var(--rule-2);border-radius:50%;box-shadow:var(--float-shadow)}
+    .spot-x:hover{background:var(--sheet);border-color:var(--ink-2)}
+  }
   @media (max-width:767px){
     .app{display:block}
     .stage{position:fixed;inset:0}
@@ -777,7 +784,7 @@ try { cartoKey = localStorage.getItem('b4a_carto_key') || ''; } catch (e) { /* i
 const BASE_DEFS = [
   { id: 'esri', name: 'Esri World Street Map (no key needed)',
     url: () => 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-    opt: { maxZoom: 19, attribution: 'Tiles &copy; Esri — Esri, HERE, Garmin, &copy; OpenStreetMap contributors' } },
+    opt: { maxZoom: 19, attribution: '&copy; Esri, HERE, Garmin, &copy; OpenStreetMap' } },
   { id: 'osmfr', name: 'OpenStreetMap France',
     url: () => 'https://a.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png',
     opt: { maxZoom: 20, attribution: '&copy; OpenStreetMap contributors, tiles by OpenStreetMap France' } },
@@ -926,7 +933,11 @@ function fixMapSize() {
   if (sizeRaf) return;
   sizeRaf = requestAnimationFrame(() => {
     sizeRaf = 0;
-    if (mapMoving) { map.once('moveend', fixMapSize); return; }      // iOS fires resize while the address bar slides during a pan
+    // iOS fires resize while the address bar slides during a pan: only that small, height-only change waits for the pan to end.
+    // A width change or a big jump (phone layout -> desktop layout) resizes at once, else the map kept its old, small size.
+    const el = map.getContainer(), w = el.clientWidth, h = el.clientHeight, old = map.getSize();
+    const small = w === old.x && Math.abs(h - old.y) < 160;
+    if (mapMoving && small) { map.once('moveend', fixMapSize); return; }
     try { map.invalidateSize({ animate: false, pan: false }); } catch (e) { /* ignore */ }
   });
 }
@@ -2129,7 +2140,7 @@ const gridRenderer = L.canvas({ pane: 'zone', padding: 0.3 });
 // zone colours follow the chosen swatch; the outline gets a halo in the paper colour so it reads on any basemap
 function zoneStyle() {
   const dark = state.theme === 'dark';
-  return { fill: state.zoneColor, fillOpacity: dark ? 0.34 : 0.26, line: dark ? state.zoneColor : shade(state.zoneColor, -0.35), halo: dark ? '#0b1210' : '#ffffff' };
+  return { fill: state.zoneColor, fillOpacity: dark ? 0.48 : 0.42, line: dark ? state.zoneColor : shade(state.zoneColor, -0.35), halo: dark ? '#0b1210' : '#ffffff' };
 }
 function shade(hex, k) {                              // k < 0 darker, k > 0 lighter (mix with black / white)
   const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -2503,16 +2514,22 @@ function evalConditions(lat, lon, usePolygons) {
 // Phone: the answer for a tapped spot is a card pinned to the top of the screen (scrolls inside, closes with ×),
 // not a Leaflet popup: near the edge of the allowed map area the map cannot pan, so a popup would open off-screen.
 let spotMk = null;
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('spotCard')) closeSpot(); });
 function closeSpot() { const c = document.getElementById('spotCard'); if (c) c.remove(); if (spotMk) { map.removeLayer(spotMk); spotMk = null; } }
 function openSpot(ll, html, w) {
-  if (!isSheet()) { L.popup({ maxWidth: w }).setLatLng(ll).setContent(html).openOn(map); return; }
+  // Phone: a card pinned to the top. Desktop: a card on the right; the map stays where it is and can still be moved,
+  // the clicked spot gets a light pin that jumps to the next click.
+  const desk = !isSheet();
   closeSpot(); map.closePopup();
-  spotMk = L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#16201d', fillOpacity: 1, interactive: false }).addTo(map);
+  spotMk = desk
+    ? L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#0d5560', fillOpacity: 0.85, interactive: false }).addTo(map)
+    : L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#16201d', fillOpacity: 1, interactive: false }).addTo(map);
   const c = document.createElement('div');
   c.id = 'spotCard'; c.className = 'spot-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'This spot');
   c.innerHTML = '<button type="button" class="spot-x" aria-label="Close">×</button><div class="spot-in">' + html + '</div>';
   c.querySelector('.spot-x').onclick = closeSpot;
   document.body.appendChild(c);
+  if (desk) { c.querySelector('.spot-x').focus({ preventScroll: true }); return; }
   const pt = map.latLngToContainerPoint(ll), top = c.getBoundingClientRect().bottom + 16;   // the dot must not hide under the card
   if (pt.y < top) map.panBy([0, pt.y - top - 30], { animate: true });
 }
@@ -3108,7 +3125,7 @@ function setTheme(t) {
   document.documentElement.dataset.theme = state.theme;
   const b = $('#themeBtn');
   if (b) { b.innerHTML = state.theme === 'dark' ? ICON.sun : ICON.moon; b.setAttribute('aria-label', state.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); b.title = b.getAttribute('aria-label'); }
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = state.theme === 'dark' ? '#0f1613' : '#f6f7f4';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = state.theme === 'dark' ? '#0b1416' : '#f3f5f7';
   if (areaVeil) areaVeil.setStyle(state.theme === 'dark' ? { color: '#9fb3aa', fillColor: '#000000', fillOpacity: 0.45 } : { color: '#16201d', fillColor: '#16201d', fillOpacity: 0.22 });
   if (gPlan.getLayers().length) drawPlanGrid();
   if (state.lastRes && !state.running) render(state.lastRes);
@@ -3227,6 +3244,12 @@ function initSheet() {
     vel = 0.7 * vel + 0.3 * ((y - lastY) / Math.max(1, now - lastT));            // smoothed px/ms, for the flick
     lastY = y; lastT = now;
     let ny = start + dy;
+    if (ny < 0 && !onHandle) {                                      // like Google Maps: the sheet reaches the top, then the same swipe scrolls the content
+      if (p.dataset.sheet !== 'full') { sheetState = 'full'; p.dataset.sheet = 'full'; }
+      p.style.transform = 'translateY(0px)'; p.scrollTop = -ny;
+      return true;
+    }
+    if (p.scrollTop > 0 && start >= 0 && ny >= 0 && sheetState === 'full' && !onHandle) p.scrollTop = 0;
     if (ny < 0) ny = -Math.pow(-ny, 0.6);                           // friction above the top instead of a hard stop
     const maxY = sheetY('mini'); if (ny > maxY) ny = maxY + Math.pow(ny - maxY, 0.6);
     p.style.transform = `translateY(${ny}px)`;
