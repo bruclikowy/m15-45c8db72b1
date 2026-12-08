@@ -12,16 +12,14 @@
 <script>window.L||document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
 <script>window.turf||document.write('<script src="https://unpkg.com/@turf/turf@7/turf.min.js"><\/script>')</script>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css">
 <style>
   /* World: the legend of a folded Warsaw street plan. Map paper and graphite ink; the cartographic category colours are the only
      saturation; one green owns every live state (selected person, slider fill, primary action). Dark = the same plan at night. */
   :root{
-    --paper:#f6f7f4; --sheet:#ffffff; --sunk:#eef0ec; --ink:#16201d; --ink-2:#3d4844; --mute:#59645f; --rule:#dde2dc; --rule-2:#c6cdc6;
-    --accent:#0d7a54; --accent-hover:#0a6646; --accent-ink:#ffffff; --accent-soft:#e2f2e9; --accent-line:#9fd3b9;
+    --paper:#f5f4f0; --sheet:#ffffff; --sunk:#efeee9; --ink:#1f2328; --ink-2:#3b4048; --mute:#5c626b; --rule:#e2e0da; --rule-2:#cbc8c0;
+    --accent:#1d6b52; --accent-hover:#175a45; --accent-ink:#ffffff; --accent-soft:#e4efe9; --accent-line:#a9cdbd;
     --warn-bg:#fff4d9; --warn-line:#ecd18a; --warn-ink:#6b4700; --danger:#b42318; --danger-bg:#fdecea; --danger-line:#f1b5ae;
-    --zone:#12b27a; --shadow:0 1px 2px rgba(22,32,29,.06),0 6px 18px -6px rgba(22,32,29,.18); --shadow-lg:0 -2px 6px rgba(22,32,29,.05),0 -12px 32px -10px rgba(22,32,29,.28);
+    --zone:#12b27a; --shadow:0 1px 2px rgba(31,35,40,.05),0 4px 14px -6px rgba(31,35,40,.12); --shadow-lg:0 -2px 6px rgba(22,32,29,.05),0 -12px 32px -10px rgba(22,32,29,.28);
     --ease-out:cubic-bezier(.23,1,.32,1); --ease-drawer:cubic-bezier(.32,.72,0,1);
     --r:12px; --r-sm:8px; --map-bg:#dfe3dd;
     color-scheme:light;
@@ -35,8 +33,8 @@
   }
   *,*::before,*::after{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{font-family:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:15px;line-height:1.45;
-       color:var(--ink);background:var(--paper);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",Roboto,Arial,sans-serif;font-size:16px;line-height:1.5;
+       color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
   h1,h2,h3,p{margin:0}
   b{font-weight:700}
   a{color:var(--ink);text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:var(--accent-line)}
@@ -55,7 +53,7 @@
   .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
   /* ---------- layout: desktop = 384 px legend on the left; phone = full-screen map + bottom sheet ---------- */
-  .app{display:grid;grid-template-columns:384px 1fr;height:100%}
+  .app{display:grid;grid-template-columns:400px 1fr;height:100%}
   .stage{position:relative;grid-column:2;grid-row:1;min-width:0}
   #map{position:absolute;inset:0;background:var(--map-bg)}
   #map.pinning{cursor:crosshair}
@@ -85,10 +83,10 @@
   }
 
   /* ---------- header ---------- */
-  .top{display:flex;align-items:flex-start;gap:12px;padding:18px 18px 14px}
+  .top{display:flex;align-items:flex-start;gap:12px;padding:22px 20px 16px}
   .ttl{flex:1;min-width:0}
-  .top h1{font-size:19px;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
-  .where{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:13.5px;color:var(--mute);text-wrap:pretty}
+  .top h1{font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+  .where{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:15px;color:var(--mute);text-wrap:pretty}
   .where b{color:var(--ink-2)}
   .where-mk{width:9px;height:9px;flex:none;border-radius:2px;background:var(--zone);box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
   @media (max-width:767px){.top{padding:6px 16px 12px}}
@@ -99,11 +97,11 @@
   @media (hover:hover) and (pointer:fine){.iconbtn:hover{background:var(--sunk);border-color:var(--rule-2);color:var(--ink)}}
 
   /* ---------- blocks ---------- */
-  .blk{padding:0 18px 18px}
+  .blk{padding:0 20px 22px}
   .blk h2,.lbl{display:flex;align-items:baseline;gap:8px;margin:0 0 8px;font-size:12.5px;line-height:1.3;font-weight:700;color:var(--mute);letter-spacing:.02em}
-  .blk h2{margin-bottom:10px;font-size:14px;color:var(--ink-2);letter-spacing:0}
+  .blk h2{margin-bottom:10px;font-size:17px;font-weight:600;color:var(--ink);letter-spacing:0}
   .blk+.blk{padding-top:8px}
-  .blk h2 .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 6px;font-size:11.5px;color:var(--accent-ink);background:var(--accent);border-radius:9px}
+  .blk h2 .cnt{display:none;align-items:center;justify-content:center;min-width:20px;height:18px;padding:0 6px;font-size:11.5px;color:var(--accent-ink);background:var(--accent);border-radius:9px}
   .blk h2 .cnt:empty{display:none}
   @media (max-width:767px){.blk{padding:0 16px 16px}}
 
@@ -387,6 +385,98 @@
   .pp-note{margin-top:8px;font-size:12px;color:var(--mute)}
   .pp-sub{margin:2px 0 8px;font-size:13px;color:var(--mute)}
 
+
+  /* ---------- clearer, calmer layer (v2): welcome, verdict, plain wishes ---------- */
+  .welcome-sub{margin:-2px 0 14px;font-size:15px;color:var(--ink-2);text-wrap:pretty}
+  .welcome-list{display:flex;flex-direction:column;gap:10px}
+  .wcard{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 16px;text-align:left;background:var(--sheet);border:1.5px solid var(--rule-2);border-radius:14px;
+         transition:transform 160ms var(--ease-out),border-color 150ms ease,background-color 150ms ease}
+  .wcard:active{transform:scale(.98)}
+  @media (hover:hover) and (pointer:fine){.wcard:hover{border-color:var(--accent);background:var(--accent-soft)}}
+  .wcard .wc-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;color:var(--accent);background:var(--accent-soft);border-radius:12px}
+  .wcard .wc-ic svg{width:24px;height:24px}
+  .wcard b{display:block;font-size:18px;font-weight:600;line-height:1.25}
+  .wcard span.d{display:block;margin-top:2px;font-size:14.5px;color:var(--mute);line-height:1.4}
+  .panel.welcoming .minibar{display:none!important}
+  .panel.welcoming #resBlk,.panel.welcoming #addrBlk,.panel.welcoming #whoBlk,.panel.welcoming #whoBlk~*,.panel.welcoming .folds{display:none}
+
+  .verdict{font-size:22px;line-height:1.25;font-weight:600;letter-spacing:-.01em;text-wrap:balance}
+  .verdict-sub{margin-top:4px;font-size:15px;color:var(--mute)}
+  .verdict-sub .r-num{font-size:inherit;line-height:inherit;font-weight:600;letter-spacing:0;color:var(--ink-2)}
+  .r-top{align-items:flex-start}
+  .r-lbl{margin:14px 0 2px;font-size:14px;font-weight:600;color:var(--ink-2)}
+  .r-index{margin-top:0;border-top:0}
+  .r-row{padding:9px 2px}
+  .r-row .nm{font-weight:600;font-size:15px}
+  .r-row .ar{font-size:14px}
+  .rescue{padding:16px;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:var(--r)}
+  .rescue .verdict{font-size:20px}
+  .rescue p{margin-top:6px;font-size:15px;color:var(--ink-2)}
+  .rescue .btn{margin-top:12px;min-height:46px;font-size:15.5px}
+  .rescue .alt{display:block;margin-top:10px;font-size:14.5px}
+
+  .personas{gap:8px}
+  .persona{min-height:60px;padding:9px 10px;border-radius:12px}
+  .persona .p-name{font-size:15px;font-weight:600}
+  .persona .p-sub{font-size:13px}
+  .leg{padding:13px 16px 12px}
+  .leg-name{font-size:16px;font-weight:600}
+  .leg-val{display:flex;flex-direction:column;align-items:flex-end;line-height:1.15;font-size:16px;font-weight:600}
+  .leg-val small{font-size:12.5px;font-weight:400;color:var(--mute)}
+  #addCat{font-size:15px;min-height:44px}
+  .addrrow input{min-height:44px;font-size:15px}
+  .addrrow .btn{min-height:44px;padding:0 18px;font-size:15px;flex:none}
+  .fine-note{margin-top:8px;font-size:13px;color:var(--mute)}
+  .stepfree{margin-top:12px;padding:12px 14px;background:var(--sheet);border:1px solid var(--rule);border-radius:var(--r)}
+  .check{font-size:15px}
+  .fold>summary{min-height:52px;padding:0 20px;font-size:16px;font-weight:600}
+  .fold-in{padding:2px 20px 20px}
+  .adv{border-top:1px solid var(--rule);padding-top:4px}
+  .adv>summary{padding:10px 0;font-size:15px;font-weight:600;color:var(--ink-2)}
+  .adv-in{padding:4px 0 0}
+
+  /* Senior mode: the same page, a size up, for eyes and fingers that need it */
+  html.large body{font-size:18px}
+  html.large .top h1{font-size:25px}
+  html.large .where{font-size:16.5px}
+  html.large .blk h2{font-size:20px}
+  html.large .verdict{font-size:26px}
+  html.large .verdict-sub,html.large .r-row .nm,html.large .welcome-sub{font-size:17px}
+  html.large .r-row .ar,html.large .r-lbl{font-size:16px}
+  html.large .leg-name,html.large .leg-val{font-size:18.5px}
+  html.large .leg-val small{font-size:14px}
+  html.large .persona{min-height:70px}
+  html.large .persona .p-name{font-size:17px}
+  html.large .persona .p-sub{display:none}
+  html.large .btn,html.large .chip,html.large select,html.large input[type=text]{min-height:50px;font-size:17px}
+  html.large .addrrow input,html.large .addrrow .btn,html.large #addCat{min-height:52px;font-size:17px}
+  html.large .check{font-size:17px}
+  html.large .check input{width:22px;height:22px}
+  html.large .fold>summary{min-height:58px;font-size:18px}
+  html.large .fine-note,html.large .small{font-size:15px}
+  html.large input[type=range]{height:36px}
+  html.large input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px}
+  html.large input[type=range]::-webkit-slider-thumb{width:30px;height:30px;margin-top:-12px}
+  html.large input[type=range]::-moz-range-thumb{width:26px;height:26px}
+  html.large .leg-rm{width:40px;height:40px}
+  html.large .leg-rm svg{width:20px;height:20px}
+  html.large .mapbtn{height:46px;font-size:16px}
+  html.large .legend{font-size:15px}
+  html.large .minibar{font-size:16.5px}
+
+  /* phone: fat-finger targets everywhere */
+  @media (max-width:767px){
+    .btn,.chip,select,input[type=text]{min-height:46px}
+    .btn.sq{width:46px}
+    .leg-rm{width:40px;height:40px}
+    input[type=range]{height:34px}
+    input[type=range]::-webkit-slider-thumb{width:26px;height:26px;margin-top:-11px}
+    .mapbtn{height:44px}
+    .minibar{height:44px;font-size:15.5px}
+    .top h1{font-size:20px}
+    html.large .top h1{font-size:22px}
+  }
+
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:1ms!important}}
 </style>
 </head>
@@ -403,41 +493,64 @@
     <div class="dock">
       <div id="tileHelp" class="overlay warn hidden"></div>
       <div class="dockrow">
-        <div id="legend" class="legend hidden"><button id="legendBtn" type="button" aria-expanded="false" aria-controls="legendList">Map key</button><ul id="legendList" class="hidden"></ul></div>
+        <div id="legend" class="legend hidden"><button id="legendBtn" type="button" aria-expanded="false" aria-controls="legendList">What the colours mean</button><ul id="legendList" class="hidden"></ul></div>
         <button id="busy" class="hidden" title="Cancel the calculation">Computing… · tap to cancel</button>
       </div>
     </div>
   </main>
 
-  <aside class="panel" id="panel" aria-label="Conditions and results">
+  <aside class="panel" id="panel" aria-label="Settings and results">
     <div class="peek" id="sheetPeek">
       <button class="grab" id="grab" type="button" aria-label="Expand or collapse the panel" aria-expanded="true" aria-controls="panel"><span></span></button>
       <button class="minibar" id="miniBar" type="button" aria-label="Collapse or open the panel"><i class="mb-sw" aria-hidden="true"></i><span id="miniText">Loading…</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 12.5 10 8l4.5 4.5"/></svg></button>
       <header class="top">
         <div class="ttl">
-          <h1>15-Minute Care &amp; Access Map</h1>
-          <p class="where"><span class="where-mk" aria-hidden="true"></span><span><b id="areaName">Warsaw</b> · where can someone live without a car?</span></p>
+          <h1>Where can you live well without a car?</h1>
+          <p class="where"><span class="where-mk" aria-hidden="true"></span><span><b id="areaName">Warsaw</b> · daily needs within a short walk</span></p>
         </div>
         <button id="themeBtn" class="iconbtn" type="button"></button>
       </header>
-      <section class="blk" aria-label="Ideal zone">
+
+      <section id="welcome" class="blk welcome hidden" aria-labelledby="hWelcome">
+        <h2 id="hWelcome">Who will live here?</h2>
+        <p class="welcome-sub">Pick one. The map then shows where in Warsaw everything this person needs is close by. You can change it any time.</p>
+        <div class="welcome-list" id="welcomeList"></div>
+      </section>
+
+      <section class="blk" id="resBlk" aria-label="Result">
         <div id="results" aria-live="off"><div class="skel"></div></div>
         <div id="debug" class="debug" role="status"></div>
       </section>
     </div>
 
-    <section class="blk" aria-labelledby="hWho">
-      <h2 id="hWho">Who is it for?</h2>
+    <section class="blk" id="addrBlk" aria-labelledby="hAddr">
+      <h2 id="hAddr">Is this flat OK?</h2>
+      <form id="addrForm" autocomplete="off" novalidate>
+        <div class="addrrow"><span class="ab-badge hidden" id="badgeA" aria-hidden="true">A</span>
+          <input id="addr" type="text" enterkeyhint="search" maxlength="120" placeholder="Address, e.g. ul. Puławska 15" aria-label="Address of the flat" aria-describedby="addrPrivacy">
+          <button id="addrBtn" class="btn primary" type="submit">Check</button>
+        </div>
+        <div class="addrrow mt-2 hidden" id="rowB"><span class="ab-badge b" aria-hidden="true">B</span>
+          <input id="addrB" type="text" enterkeyhint="search" maxlength="120" placeholder="Second flat to compare" aria-label="Address of a second flat to compare" aria-describedby="addrPrivacy">
+        </div>
+        <button class="link mt-2" id="addCompare" type="button">Compare with another flat</button>
+      </form>
+      <div id="addrResult" class="mt-2" role="status" aria-live="polite"></div>
+      <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
+    </section>
+
+    <section class="blk" aria-labelledby="hWho" id="whoBlk">
+      <h2 id="hWho">Who will live here?</h2>
       <div class="personas" id="personas"></div>
     </section>
 
     <section class="blk" aria-labelledby="hCond">
-      <h2 id="hCond">Conditions · all must hold <span id="fcount" class="cnt"></span></h2>
+      <h2 id="hCond">What must be nearby <span id="fcount" class="cnt"></span></h2>
       <div id="customHint" class="note hidden"></div>
       <div class="legend-card">
         <ol id="filters" class="legend-list"></ol>
         <div class="legend-foot">
-          <select id="addCat" aria-label="Add a condition"></select>
+          <select id="addCat" aria-label="Add something that must be nearby"></select>
         </div>
         <form id="placeForm" class="legend-foot" autocomplete="off" novalidate>
           <label class="lbl" for="placeAddr">Work or another place to reach</label>
@@ -452,80 +565,67 @@
           <p id="placeMsg" class="msg" aria-live="polite"></p>
         </form>
       </div>
-      <div class="opts">
-        <fieldset class="seg" id="wheel">
-          <legend>Wheelchair</legend>
-          <span class="opts-in" title="Strict keeps only places tagged wheelchair=yes. Optimistic also keeps untagged places and drops only 'no' and 'limited'. Parks and bike paths are never filtered.">
-            <label><input type="radio" name="wheelMode" value="off" checked><span class="o">Off</span></label>
-            <label><input type="radio" name="wheelMode" value="strict"><span class="o">Strict</span></label>
-            <label><input type="radio" name="wheelMode" value="optimistic"><span class="o">Optimistic</span></label>
-          </span>
-        </fieldset>
-        <label class="check"><input type="checkbox" id="walk" checked><span>Distances are walking distances</span></label>
-      </div>
+      <label class="check stepfree hidden" id="stepFreeRow"><input type="checkbox" id="stepFree" checked><span>Only places with a step-free entrance<span class="hint">Untick to also include places nobody has checked yet. Map data on access is incomplete.</span></span></label>
     </section>
 
     <div class="folds">
       <details class="fold">
-        <summary>Map display</summary>
+        <summary>Places in the green area <span class="cnt" id="poiCount"></span></summary>
+        <div class="fold-in"><div id="pois"><p class="pnone">Waiting for the result…</p></div></div>
+      </details>
+
+      <details class="fold">
+        <summary>How the map looks</summary>
         <div class="fold-in">
-          <div><div class="lbl">Zone colour</div><div class="swatches" id="zoneSw"></div></div>
+          <div><div class="lbl">Colour of the green area</div><div class="swatches" id="zoneSw"></div></div>
           <label class="check"><input type="checkbox" id="showPois" checked><span>Show places on the map</span></label>
-          <label class="check"><input type="checkbox" id="dim" checked><span>Fade the map outside the zone</span></label>
-          <label class="check"><input type="checkbox" id="planGrid"><span>Plan grid (2 km squares)</span></label>
-          <div class="set-row"><span>Tile size</span><select id="cellSel" aria-label="Hexagon tile size"></select></div>
-          <fieldset class="seg" id="shapeSel">
-            <legend>Zone shape</legend>
-            <span class="opts-in" title="Tiles: built from hexagons, fast. Smooth: rounded outline, slower with many conditions.">
-              <label><input type="radio" name="shapeMode" value="grid" checked><span class="o">Tiles</span></label>
-              <label><input type="radio" name="shapeMode" value="smooth"><span class="o">Smooth</span></label>
-            </span>
-          </fieldset>
-          <div class="satrow">
-            <label for="sat">Basemap colour <output id="satVal" for="sat">1.25</output></label>
-            <input type="range" id="sat" min="0.8" max="1.6" step="0.05" value="1.25" style="--p:56%">
-          </div>
-          <label class="check"><input type="checkbox" id="showLayers"><span>Show each condition’s own area<span class="hint">For inspection; normally only the overlap is drawn.</span></span></label>
-          <label class="check"><input type="checkbox" id="near"><span>Show near misses<span class="hint">Areas missing exactly one condition (3+ conditions).</span></span></label>
-          <div id="nearList" class="nearlist"></div>
-        </div>
-      </details>
-
-      <details class="fold" id="addrSec">
-        <summary>Check or compare addresses</summary>
-        <div class="fold-in">
-          <form id="addrForm" autocomplete="off" novalidate>
-            <div class="addrrow"><span class="ab-badge" aria-hidden="true">A</span>
-              <input id="addr" type="text" enterkeyhint="search" maxlength="120" placeholder="e.g. ul. Puławska 15" aria-label="Address A in Warsaw" aria-describedby="addrPrivacy">
+          <label class="check"><input type="checkbox" id="dim" checked><span>Fade the rest of the map</span></label>
+          <details class="adv">
+            <summary>Advanced settings</summary>
+            <div class="fold-in adv-in">
+              <label class="check"><input type="checkbox" id="walk" checked><span>Distances are walking distances<span class="hint">Off: straight-line distances.</span></span></label>
+              <fieldset class="seg" id="wheel">
+                <legend>Wheelchair filter</legend>
+                <span class="opts-in" title="Strict keeps only places tagged wheelchair=yes. Optimistic also keeps untagged places and drops only 'no' and 'limited'. Parks and bike paths are never filtered.">
+                  <label><input type="radio" name="wheelMode" value="off" checked><span class="o">Off</span></label>
+                  <label><input type="radio" name="wheelMode" value="strict"><span class="o">Strict</span></label>
+                  <label><input type="radio" name="wheelMode" value="optimistic"><span class="o">Optimistic</span></label>
+                </span>
+              </fieldset>
+              <label class="check"><input type="checkbox" id="planGrid"><span>Grid with letters and numbers (2 km squares)</span></label>
+              <div class="set-row"><span>Detail level</span><select id="cellSel" aria-label="Detail level (tile size); finer is slower"></select></div>
+              <fieldset class="seg" id="shapeSel">
+                <legend>Outline</legend>
+                <span class="opts-in" title="Tiles: built from hexagons, fast. Smooth: rounded outline, slower with many conditions.">
+                  <label><input type="radio" name="shapeMode" value="grid" checked><span class="o">Tiles</span></label>
+                  <label><input type="radio" name="shapeMode" value="smooth"><span class="o">Smooth</span></label>
+                </span>
+              </fieldset>
+              <div class="satrow">
+                <label for="sat">Map colour strength <output id="satVal" for="sat">1.25</output></label>
+                <input type="range" id="sat" min="0.8" max="1.6" step="0.05" value="1.25" style="--p:56%">
+              </div>
+              <label class="check"><input type="checkbox" id="showLayers"><span>Show each wish's own area<span class="hint">Normally only the green area where all wishes are met is drawn.</span></span></label>
+              <label class="check"><input type="checkbox" id="near"><span>Show areas that miss one wish<span class="hint">Works with 3 or more wishes.</span></span></label>
+              <div id="nearList" class="nearlist"></div>
             </div>
-            <div class="addrrow mt-2"><span class="ab-badge b" aria-hidden="true">B</span>
-              <input id="addrB" type="text" enterkeyhint="search" maxlength="120" placeholder="Second address to compare (optional)" aria-label="Address B to compare, optional" aria-describedby="addrPrivacy">
-            </div>
-            <button id="addrBtn" class="btn primary wide mt-2" type="submit">Check</button>
-          </form>
-          <p id="addrPrivacy" class="small muted">Sent to Nominatim (OpenStreetMap) only when you press the button. Not stored, not put into share links.</p>
-          <div id="addrResult" role="status" aria-live="polite"></div>
+          </details>
         </div>
       </details>
 
       <details class="fold">
-        <summary>Places inside the zone <span class="cnt" id="poiCount"></span></summary>
-        <div class="fold-in"><div id="pois"><p class="pnone">Waiting for the zone…</p></div></div>
-      </details>
-
-      <details class="fold">
-        <summary>Share &amp; export</summary>
+        <summary>Share with family</summary>
         <div class="fold-in">
           <div class="row">
-            <button class="btn" id="shareBtn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.4a3.2 3.2 0 0 0 4.5 0l2.6-2.6a3.2 3.2 0 0 0-4.5-4.5l-1 1"/><path d="M11.4 8.6a3.2 3.2 0 0 0-4.5 0l-2.6 2.6a3.2 3.2 0 0 0 4.5 4.5l1-1"/></svg>Copy link</button>
-            <button class="btn" id="exportBtn" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6.3 9l3.7 3.7L13.7 9M4 16.5h12"/></svg>Zone as GeoJSON</button>
+            <button class="btn" id="shareBtn" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8.6 11.4a3.2 3.2 0 0 0 4.5 0l2.6-2.6a3.2 3.2 0 0 0-4.5-4.5l-1 1"/><path d="M11.4 8.6a3.2 3.2 0 0 0-4.5 0l-2.6 2.6a3.2 3.2 0 0 0 4.5 4.5l1-1"/></svg>Copy link to this map</button>
+            <button class="btn" id="exportBtn" type="button" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.5v9M6.3 9l3.7 3.7L13.7 9M4 16.5h12"/></svg>Download area file</button>
           </div>
-          <p class="small muted">Tip: click any spot on the map to see which conditions it meets.</p>
+          <p class="small muted">The link opens this exact map with the same wishes. Tip: tap any spot on the map to see which wishes it meets.</p>
         </div>
       </details>
 
       <details class="fold">
-        <summary>Data, map tiles &amp; method</summary>
+        <summary>About the data</summary>
         <div class="fold-in fine">
           <div id="dataStatus"></div>
           <div id="tileStatus" class="box"></div>
@@ -534,7 +634,7 @@
             <p class="mt-2">Places measured by travel time use a straight-line estimate (walk 4.5 km/h, wheelchair 3.6 km/h, bicycle 14 km/h, car 24 km/h door to door). With a free ORS key the app requests real isochrones instead. The key stays in memory only.</p>
             <input id="orsKey" type="password" autocomplete="off" placeholder="OpenRouteService API key (optional)" class="wide mt-2">
           </details>
-          <p><b>Method.</b> A walking distance becomes a straight-line radius divided by 1.3, a rule of thumb rather than a routed path (switch it off under the conditions). Metro is measured from subway entrances. Parks are measured from their outline; private parks and outlines under 0.5 ha are ignored. Timetables are not used. In tile mode the zone is built from hexagons, so its area and border are exact to about one tile. School levels come from <code>isced:level</code>, then from the name; their default distances are assumptions. Grid references (e.g. D5) follow 2 km plan squares lettered west to east and numbered north to south. This is a screening tool, not medical, legal or housing advice: check accessibility on site.</p>
+          <p><b>Method.</b> Walking minutes assume 4.5 km/h. A walking distance becomes a straight-line radius divided by 1.3, a rule of thumb rather than a routed path. Metro is measured from subway entrances. Parks are measured from their outline; private parks and outlines under 0.5 ha are ignored. Timetables are not used. The green area is built from hexagonal tiles, so its area and border are exact to about one tile. This is a screening tool, not medical, legal or housing advice: check accessibility on site.</p>
           <p>Data © OpenStreetMap contributors (ODbL) · geometry: Turf.js · map: Leaflet · optional isochrones: OpenRouteService.</p>
         </div>
       </details>
@@ -663,9 +763,9 @@ const DETOUR = 1.3;                                   // walking distance ≈ st
 const WHEEL_MODES = ['off', 'strict', 'optimistic'];
 
 const PERSONAS = {
-  senior:     { label: 'Senior<br>Grandpa, 75',      wheel: 'off', f: [['pharmacy',500],['clinic',600],['park',400],['bus',400]] },
-  wheelchair: { label: 'Wheelchair<br>step-free only',    wheel: 'strict', f: [['metro',500],['clinic',500],['shop',700]] },
-  other:      { label: 'Other<br>own setup',         wheel: 'off', f: [] }
+  senior:     { label: 'Senior<br>75+, larger text', desc: 'Pharmacy, doctor, park and a bus stop a short walk away. Larger text and buttons.', wheel: 'off', f: [['pharmacy',500],['clinic',600],['park',400],['bus',400]] },
+  wheelchair: { label: 'Wheelchair<br>step-free', desc: 'Step-free metro, doctor and shops nearby.', wheel: 'strict', f: [['metro',500],['clinic',500],['shop',700]] },
+  other:      { label: 'Choose myself<br>own wishes', desc: 'Pick yourself what must be close: shops, school, work…', wheel: 'off', f: [] }
 };
 const TEMPLATES = {
   flat:   { label: 'Flat',       f: [['bus',400],['shop',600],['park',500]] },
@@ -698,7 +798,7 @@ const expand = (cat) => CATS[cat].virtual ? CATS[cat].virtual : [cat];
 
 /* ---------- state ---------- */
 const state = { data: null, builtin: false, fetching: false, source: '', fetchedAt: null, live: '', filters: [], wheel: 'off', walk: true, shape: 'grid', sat: 1.25, seq: 0, fid: 0,
-                note: '', lastRes: null, dragging: false, persona: null, pinning: false, pinCount: 0, orsKey: '', lastZone: null, lastLayers: [], lastEmpty: false, showLayers: false, dim: true, nearMiss: false, hashApplied: false, running: false, dirty: false,
+                note: '', lastRes: null, dragging: false, persona: null, who: null, welcome: false, pinning: false, pinCount: 0, orsKey: '', lastZone: null, lastLayers: [], lastEmpty: false, showLayers: false, dim: true, nearMiss: false, hashApplied: false, running: false, dirty: false,
                 cell: CELL_DEFAULT, zoneColor: ZONE_COLORS[0][0], showPois: true, theme: 'light' };
 const bufCache = new Map();
 const zoneCache = new Map();
@@ -1221,6 +1321,9 @@ async function boot() {
 
 /* ---------- geometry ---------- */
 function areaOf(f) { try { return turf.area(f); } catch (e) { return 0; } }
+let cityM2 = 0;
+function cityArea() { if (!cityM2 && AREA) cityM2 = areaOf(AREA); return cityM2; }
+const walkMin = (m) => Math.max(1, Math.round(m / 75));      // 4.5 km/h
 
 function safeIntersect(a, b) {
   // Turf v7: FeatureCollection in, Feature|null out. Returns undefined on a real geometry error.
@@ -1995,7 +2098,7 @@ function wcNote() {
   }
   if (!rows.length) return '';
   const strict = state.wheel === 'strict';
-  return `<div class="wcnote"><b>${strict ? 'Lower bound' : 'Optimistic estimate'}:</b> ${rows.join(', ')} have no wheelchair tag${strict ? ', so they are left out and the real zone can be larger' : ' and are counted as accessible, so the real zone can be smaller'}. A tag describes the place, not the route to it (kerbs, crossings, steps).</div>`;
+  return `<div class="wcnote">${strict ? 'Not every place has been checked for step-free access yet, so the real green area can be a little bigger.' : 'Places nobody has checked are counted as step-free, so the real green area can be smaller.'} Always check the entrance and the way there on site.</div>`;
 }
 function announce(msg) {                          // one short sentence for screen readers, never while a slider is moving
   const el = $('#srStatus'); if (el) el.textContent = msg;
@@ -2067,8 +2170,8 @@ function render(res) {
 
   if (res.none) {
     box.innerHTML = state.persona === 'other'
-      ? `<div class="note"><b>Custom setup.</b> Pick a condition under “Add a condition…” — the ideal zone appears as soon as there is at least one.</div>`
-      : 'Add at least one condition.';
+      ? `<div class="note"><b>Choose what must be nearby.</b> Use “+ Add something nearby” below. The green area appears as soon as there is one wish.</div>`
+      : 'Add at least one wish.';
     list.textContent = '—';
     if (!state.dragging) announce('No conditions selected.');
     return;
@@ -2086,20 +2189,26 @@ function render(res) {
       msg = `<b>Nothing qualifies inside ${esc(AREA_NAME)}.</b> The conditions hold only outside its boundary. <span class="small">Loosen a distance or remove a condition; the map shows each condition’s own area (dashed).</span>`;
     } else if (res.empty === 'noobjects') {
       const wm = state.wheel === 'strict' ? 'with <code>wheelchair=yes</code> ' : state.wheel === 'optimistic' ? 'that are not tagged <code>wheelchair=no</code> or <code>limited</code> ' : '';
-      msg = `No <b>${esc(catLabel(f.cat))}</b> ${wm}found in the loaded data. ${state.wheel === 'strict' ? 'OpenStreetMap accessibility tags are incomplete — try “Optimistic” (keeps untagged places) or “Off”.' : state.wheel === 'optimistic' ? 'Try the wheelchair filter “Off”.' : ''}`;
+      msg = `No <b>${esc(catLabel(f.cat))}</b> ${wm}found in the map data. ${state.wheel === 'strict' ? 'Access data is incomplete: untick “Only places with a step-free entrance” to include places nobody has checked yet.' : ''}`;
     } else {
-      msg = `<b>No overlapping zone.</b> The conditions exclude each other — the intersection disappears when <b>${esc(f.cat === 'pin' ? f.name : catLabel(f.cat))}</b> is added. <span class="small">The map now shows each condition’s own area (dashed) so you can see why; you can also drop one with Remove.</span>`;
+      msg = null;
     }
-    box.innerHTML = `<div class="note warn">${msg}<div id="relax" class="mt-2 small">${res.empty === 'disjoint' ? 'Looking for the smallest change…' : ''}</div></div>`;
+    if (msg) box.innerHTML = `<div class="note warn">${msg}</div>`;
+    else {
+      const fn = esc(f.cat === 'pin' ? f.name : catLabel(f.cat));
+      box.innerHTML = `<div class="rescue"><div class="verdict">Nothing meets all the wishes</div><p>No place in ${esc(AREA_NAME)} has everything close at once. The map shows each wish’s own area (dashed), so you can see what clashes.</p><div id="relax">${state.dragging ? '<p>Release the slider to see the easiest fix.</p>' : `<p>The clash starts with <b>${fn}</b>.</p>`}</div></div>`;
+    }
     list.textContent = '—';
     if (!state.dragging) announce(res.empty === 'outside' ? `Nothing qualifies inside ${AREA_NAME}.` : res.empty === 'noobjects' ? `No ${catLabel(f.cat)} found in the loaded data.` : 'No overlapping zone: the conditions exclude each other.');
     if (res.empty === 'disjoint') {
       const el = $('#relax'), hint = res.relax;
       if (el && hint) {
         const fname = hint.f.cat === 'pin' ? hint.f.name : catLabel(hint.f.cat);
-        el.innerHTML = `Try increasing <b>${esc(fname)}</b> distance by <b>+${hint.inc} m</b> (to ${fmtM(hint.f.radius + hint.inc)}). <button class="link" id="applyRelax">Apply</button>`;
-        $('#applyRelax').onclick = () => { hint.f.radius = Math.min(hint.f.radius + hint.inc, RADIUS_MAX); renderFilters(); schedule(); };
-      } else if (el) el.textContent = state.dragging ? 'Release the slider to look for the smallest change…' : 'No single relaxation up to +800 m fixes it — remove a condition.';
+        const to = hint.f.radius + hint.inc;
+        el.innerHTML = `<p>Easiest fix: let <b>${esc(fname)}</b> be up to <b>${fmtM(to)}</b> away${state.walk && hint.f.cat !== 'pin' ? ` (about ${walkMin(to)} min walk)` : ''}.</p><button class="btn primary wide" id="applyRelax" type="button">Apply this fix</button><button class="link alt" id="dropRelax" type="button">Or remove ${esc(fname)}</button>`;
+        $('#applyRelax').onclick = () => { hint.f.radius = Math.min(to, RADIUS_MAX); renderFilters(); schedule(); };
+        $('#dropRelax').onclick = () => removeFilter(hint.f);
+      } else if (el && !state.dragging) el.innerHTML = '<p>No small change fixes it. Remove one wish in the list below.</p>';
     }
     if (!state.dragging) scheduleNear(res, null);
     return;
@@ -2140,15 +2249,16 @@ function render(res) {
 
   const approx = state.filters.filter(f => f.approx);
   const nc = state.filters.length;
+  const pct = cityArea() ? total / cityArea() * 100 : 0;
+  const verdict = pct >= 1 ? `About ${Math.round(pct)}% of ${esc(AREA_NAME)} fits` : pct > 0 ? `A small part of ${esc(AREA_NAME)} fits` : `${apx}${fmtArea(total)} fits`;
   box.innerHTML = `<div class="result">
       <div class="r-top">
         <span class="r-sw" style="--z:${state.zoneColor}" aria-hidden="true"></span>
-        <div><div class="r-num">${apx}${fmtArea(total)}</div>
-        <div class="r-sub">${nParts} area${nParts > 1 ? 's' : ''} where all ${nc} condition${nc > 1 ? 's' : ''} hold</div></div>
+        <div><div class="verdict">${verdict}</div>
+        <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span> in ${nParts} area${nParts > 1 ? 's' : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met</div></div>
         <button id="fitZone" class="iconbtn" title="Zoom to the zone" aria-label="Zoom to the zone">${ICON.focus}</button>
       </div>
-      ${index.length ? `<ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtArea(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
-      ${grid ? `<p class="r-note">Counted in ${grid.s} m tiles${grid.coarse ? ' · coarse while dragging' : ''}.</p>` : ''}
+      ${index.length ? `<p class="r-lbl">Largest areas</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtArea(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
       ${approx.length ? `<p class="r-note warn">${approx.map(f => esc(f.name)).join(', ')}: straight-line estimate, not a routed trip.</p>` : ''}
     </div>
     ${wcNote()}`;
@@ -2282,7 +2392,7 @@ function probe(ll) {
       else detail = r.d != null ? `${both(Math.round(r.d))}${r.name ? ' · ' + esc(r.name) : ''}` : 'none in the data';
       rows.push(`<div class="pp-row"><span class="st ${r.pass ? 'ok' : 'no'}">${r.pass ? 'Met' : 'Not met'}</span><span><b>${esc(label)}</b>: ${detail} <span class="muted">(limit ${esc(r.limit)})</span></span></div>`);
     }
-    const head = ok === state.filters.length ? '<span class="pp-head all">All conditions hold here</span>' : `<span class="pp-head">${ok} of ${state.filters.length} conditions hold here</span>`;
+    const head = ok === state.filters.length ? '<span class="pp-head all">Everything needed is close here</span>' : `<span class="pp-head">${ok} of ${state.filters.length} conditions hold here</span>`;
     L.popup({ maxWidth: 320 }).setLatLng(ll)
       .setContent(`${head}${rows.join('')}<div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'}${state.shape === 'grid' ? ' The verdict uses exact distances; the drawn zone is made of tiles, so spots right at its border can differ by one tile.' : ''}</div>`)
       .openOn(map);
@@ -2313,7 +2423,7 @@ function computeNearMiss(res, zone) {
 function scheduleNear(res) {
   if (!state.nearMiss) return;
   const list = $('#nearList');
-  if (state.filters.length < 3) { list.textContent = 'Add at least 3 conditions to see near misses.'; return; }
+  if (state.filters.length < 3) { list.textContent = 'Add at least 3 wishes to see areas that miss one.'; return; }
   if (!res.layers || res.layers.length !== state.filters.length) { list.textContent = 'Near misses unavailable: a condition has no matching places in the data.'; return; }
   const out = (res.near || []).sort((x, y) => y.a - x.a);
   gNear.clearLayers();
@@ -2328,10 +2438,10 @@ function scheduleNear(res) {
       .bindTooltip('Missing only: ' + esc(nm), { sticky: true }).addTo(gNear);
   });
   list.innerHTML = out.length
-    ? '<b>Missing exactly one condition:</b><ul>' + out.map(n =>
+    ? '<b>Missing just one wish:</b><ul>' + out.map(n =>
         `<li>${dot(n.f.cat, n.f.color)}<span>only <b>${esc(n.f.cat === 'pin' ? n.f.name : catLabel(n.f.cat))}</b> fails: ${fmtArea(n.a)}</span></li>`).join('') +
       '</ul><div class="mt-2 small muted">The first line is the biggest bottleneck — relaxing that condition adds the most area.</div>'
-    : 'No area misses by exactly one condition.';
+    : 'No area misses just one wish.';
 }
 
 /* ---------- share link + export ---------- */
@@ -2473,7 +2583,7 @@ function scoreAddress(a) {
 }
 function addrMarker(a, letter, inside) {
   const mk = L.marker([a.lat, a.lon], { title: 'Address ' + letter, keyboard: false, icon: L.divIcon({ className: 'addrmark' + (letter === 'B' ? ' b' : ''), html: `<i>${letter}</i>`, iconSize: [28, 28], iconAnchor: [14, 14] }) });
-  mk.bindPopup(`<b>${letter}: ${inside ? 'Inside the ideal zone' : 'Outside the ideal zone'}</b><br>${esc(a.name)}`).addTo(gAddr);
+  mk.bindPopup(`<b>${letter}: ${inside ? 'Good: inside the green area' : 'Not inside the green area'}</b><br>${esc(a.name)}`).addTo(gAddr);
 }
 function inArea(a) { return !AREA || turf.booleanPointInPolygon(turf.point([a.lon, a.lat]), AREA); }
 
@@ -2482,7 +2592,7 @@ function showAddress() {
   const a = state.addr, b = state.addrB; if (!a && !b) return;
   const box = $('#addrResult');
   if (!state.data) { addrMessage('Map data is still loading. The verdict appears when it is ready.'); return; }
-  if (!state.filters.length) { addrMessage('Add at least one condition to judge this address.'); return; }
+  if (!state.filters.length) { addrMessage('Add at least one wish to check this address.'); return; }
   if (a && b) { showCompare(a, b); return; }
   const one = a || b, letter = a ? 'A' : 'B';
   if (!inArea(one)) { addrMessage(`This address is outside ${esc(AREA_NAME)}, which is the only area this app evaluates.`, 'warn'); return; }
@@ -2506,7 +2616,7 @@ function showAddress() {
     if (inTiles !== inside) drawn = `<div class="small muted mt-1">This spot is within one tile of the zone border, so the map and this exact check can disagree.</div>`;
   }
   const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? ' (none in the data)' : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
-  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span>${inside ? 'Inside the ideal zone' : 'Outside the ideal zone'}</span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
+  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span>${inside ? 'Good: inside the green area' : 'Not inside the green area'}</span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
     <div class="small muted mt-1">${letter} · ${esc(one.name)}</div>${miss}${rows.map(line).join('')}${drawn}
     <div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'} ${state.builtin ? 'Distances are exact, but taken from the built-in <b>starter set</b> (generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.' : 'Distances are exact, taken from the OpenStreetMap places loaded in this page.'} Screening only: check the place on site.</div>`;
   gAddr.clearLayers();
@@ -2538,8 +2648,8 @@ function showCompare(a, b) {
       <td class="${best === 'A' ? 'best' : ''}">${cell(ra)}</td><td class="${best === 'B' ? 'best' : ''}">${cell(rb)}</td></tr>`;
   }).join('');
   const head = win
-    ? `<b>${win} is the better fit</b><span>${win === 'A' ? A.met : B.met} of ${n} conditions met vs ${win === 'A' ? B.met : A.met} · score ${win === 'A' ? A.score : B.score} vs ${win === 'A' ? B.score : A.score}</span>`
-    : `<b>A and B are about even</b><span>${A.met} of ${n} conditions met each · score ${A.score} vs ${B.score}</span>`;
+    ? `<b>${win} is the better fit</b><span>${win === 'A' ? A.met : B.met} of ${n} wishes met vs ${win === 'A' ? B.met : A.met} · score ${win === 'A' ? A.score : B.score} vs ${win === 'A' ? B.score : A.score}</span>`
+    : `<b>A and B are about even</b><span>${A.met} of ${n} wishes met each · score ${A.score} vs ${B.score}</span>`;
   box.innerHTML = `<div class="ab-win ${win ? 'w' : ''}">${win ? `<span class="ab-badge${win === 'B' ? ' b' : ''}">${win}</span>` : ''}<div>${head}</div></div>
     <table class="ab-table"><thead><tr><th scope="col">Condition</th><th scope="col"><span class="ab-badge">A</span></th><th scope="col"><span class="ab-badge b">B</span></th></tr></thead>
     <tbody>${body}</tbody>
@@ -2679,7 +2789,7 @@ function renderLegend() {
 function renderAddOptions() {
   const sel = $('#addCat'), cur = sel.value;
   const act = new Set(state.filters.map(f => f.cat));
-  sel.innerHTML = '<option value="">Add a condition…</option>' + ADDABLE.map(c => `<option value="${c}"${act.has(c) ? ' disabled' : ''}>${esc(CATS[c].label)}${act.has(c) ? ' · active' : ''}</option>`).join('');
+  sel.innerHTML = '<option value="">+ Add something nearby…</option>' + ADDABLE.map(c => `<option value="${c}"${act.has(c) ? ' disabled' : ''}>${esc(CATS[c].label)}${act.has(c) ? ' · active' : ''}</option>`).join('');
   if (cur && ADDABLE.includes(cur) && !act.has(cur)) sel.value = cur;
 }
 
@@ -2693,6 +2803,7 @@ function rangeOf(f) {
 function valText(f) {
   const isPin = f.cat === 'pin';
   if (isPin && f.mode === 'time') return `${f.minutes} min`;
+  if (!isPin && state.walk) return `<span>${walkMin(f.radius)} min walk</span><small>${fmtM(f.radius)}</small>`;
   return fmtM(f.radius);
 }
 function capText(f) {
@@ -2711,7 +2822,7 @@ function renderFilters() {
         ${dot(f.cat, f.color, isPin ? pins.indexOf(f) + 1 : 0)}
         <span class="leg-name">${esc(name)}${c.assumed ? '<span class="leg-tag" title="The default distance is an assumption. Adjust it.">assumed</span>' : ''}</span>
         <output class="leg-val">${valText(f)}</output>
-        <button class="leg-rm" data-act="del" aria-label="Remove condition: ${esc(name)}" title="Remove">${ICON.x}</button>
+        <button class="leg-rm" data-act="del" aria-label="Remove: ${esc(name)}" title="Remove">${ICON.x}</button>
       </div>
       ${isPin ? `<div class="leg-pin">
         <select data-act="mode" aria-label="How to measure ${esc(name)}"><option value="dist"${!time ? ' selected' : ''}>Distance</option><option value="time"${time ? ' selected' : ''}>Travel time</option></select>
@@ -2720,7 +2831,7 @@ function renderFilters() {
       <input type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${r.val}" style="--p:${pct}%" data-act="range" aria-label="${esc(name)} ${time ? 'minutes' : 'metres'}">
       <div class="leg-cap">${capText(f)}</div>
     </li>`;
-  }).join('') || '<li class="leg-empty">No conditions yet. Pick a person above, or add a condition below.</li>';
+  }).join('') || '<li class="leg-empty">Nothing chosen yet. Pick who will live here, or add something below.</li>';
   const n = state.filters.length;
   $('#fcount').textContent = n ? String(n) : '';
   renderAddOptions();
@@ -2731,7 +2842,33 @@ function renderFilters() {
 function syncOptions() {                             // reflect state.wheel / state.walk in the controls
   document.querySelectorAll('input[name=wheelMode]').forEach(r => { r.checked = r.value === state.wheel; });
   $('#walk').checked = state.walk;
+  $('#stepFreeRow').classList.toggle('hidden', state.wheel === 'off');
+  $('#stepFree').checked = state.wheel !== 'optimistic';
   if (state.filters.length) renderFilters();
+}
+const WICON = {
+  senior: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4.5" r="2"/><path d="M11 7.5v6l-2.5 7M11 13.5l2.5 7M8 11l3-2 3 2.5M17 10.5v10"/></svg>',
+  wheelchair: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="4.5" r="2"/><path d="M10 7.5v6h6l2 5"/><path d="M7.5 11.2a5.5 5.5 0 1 0 7.3 7.3"/></svg>',
+  other: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'
+};
+function setLarge(on) { document.documentElement.classList.toggle('large', !!on); }
+function showWelcome(on) {
+  state.welcome = !!on;
+  $('#welcome').classList.toggle('hidden', !on);
+  $('#panel').classList.toggle('welcoming', !!on);
+  if (on) {
+    $('#welcomeList').innerHTML = Object.entries(PERSONAS).map(([k, p]) =>
+      `<button class="wcard" type="button" data-who="${k}"><span class="wc-ic">${WICON[k] || ''}</span><span><b>${p.label.split('<br>')[0]}</b><span class="d">${esc(p.desc || '')}</span></span></button>`).join('');
+    sheetTo('full');
+  }
+}
+function choosePersona(k) {
+  if (!PERSONAS[k]) return;
+  state.who = k; setLarge(k === 'senior'); savePrefs();
+  const was = state.welcome;
+  showWelcome(false);
+  applyPersona(k);
+  if (was) { $('#panel').scrollTop = 0; if (isSheet()) { sheetTo('mini'); setTimeout(homeView, 480); } }   // phone: the map is the answer, the bar says it in one line
 }
 function applyPersona(k) {
   const p = PERSONAS[k]; if (!p) return;              // old share links may name a persona that no longer exists
@@ -2764,7 +2901,7 @@ function setSat(v, fromUI) {
 
 /* ---------- display-only settings: theme, zone colour, places on/off (remembered on this device) ---------- */
 const PREF_KEY = 'b4a_care_map_prefs';
-function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ theme: state.themeChosen ? state.theme : null, zc: state.zoneColor, pois: state.showPois, cell: state.cell, grid2: state.planGrid })); } catch (e) { /* ignore */ } }
+function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify({ who: state.who, theme: state.themeChosen ? state.theme : null, zc: state.zoneColor, pois: state.showPois, cell: state.cell, grid2: state.planGrid })); } catch (e) { /* ignore */ } }
 function loadPrefs() {
   let p = null; try { p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); } catch (e) { /* ignore */ }
   let dark = false; try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* ignore */ }
@@ -2773,7 +2910,8 @@ function loadPrefs() {
   if (p && /^#[0-9a-f]{6}$/i.test(p.zc || '')) state.zoneColor = p.zc;
   if (p && p.pois === false) state.showPois = false;
   if (p && CELL_SIZES.includes(p.cell)) state.cell = p.cell;
-  state.planGrid = !!(p && p.grid2 === true);          // off by default: the letters and numbers around the city are optional
+  state.planGrid = !!(p && p.grid2 === true);
+  if (p && PERSONAS[p.who]) state.who = p.who;          // off by default: the letters and numbers around the city are optional
 }
 function setTheme(t) {
   state.theme = t === 'dark' ? 'dark' : 'light';
@@ -2799,7 +2937,7 @@ function setShowPois(v) {
   state.showPois = !!v;
   syncPoisOut();
   const b = $('#poiBtn');
-  if (b) { b.setAttribute('aria-pressed', String(!state.showPois)); b.innerHTML = (state.showPois ? ICON.eye : ICON.eyeOff) + `<span>${state.showPois ? 'Places shown' : 'Places hidden'}</span>`; b.title = state.showPois ? 'Hide all place markers' : 'Show place markers'; }
+  if (b) { b.setAttribute('aria-pressed', String(!state.showPois)); b.innerHTML = (state.showPois ? ICON.eyeOff : ICON.eye) + `<span>${state.showPois ? 'Hide places' : 'Show places'}</span>`; b.title = state.showPois ? 'Hide all place markers' : 'Show place markers'; }
   const c = $('#showPois'); if (c) c.checked = state.showPois;
   savePrefs();
 }
@@ -2915,9 +3053,9 @@ function initSheet() {
   $('#miniBar').onclick = () => performance.now() - dragEnd < 300 ? null : sheetTo(sheetState === 'mini' ? 'peek' : 'mini');
   // the mini bar repeats the headline of the result card, so the collapsed sheet still says what the map shows
   const syncMini = () => {
-    const r = $('#results'), num = r.querySelector('.r-num'), note = r.querySelector('.note b, .note');
+    const r = $('#results'), num = r.querySelector('.verdict'), note = r.querySelector('.note b, .note');
     const n = state.filters.length, cond = n ? ` · ${n} condition${n > 1 ? 's' : ''}` : '';
-    $('#miniText').textContent = num ? num.textContent + ' ideal zone' + cond : note ? note.textContent.trim().replace(/s+/g, ' ').slice(0, 60) : (r.textContent.trim().slice(0, 60) || 'Loading…');
+    $('#miniText').textContent = num ? num.textContent : note ? note.textContent.trim().replace(/\s+/g, ' ').slice(0, 60) : (r.textContent.trim().slice(0, 60) || 'Loading…');
     $('#miniBar').classList.toggle('ok', !!num);
   };
   try { new MutationObserver(syncMini).observe($('#results'), { childList: true, subtree: true, characterData: true }); } catch (e) { /* no observer */ }
@@ -2948,7 +3086,10 @@ function initUI() {
   setPlanGrid(state.planGrid);
   renderPersonas(); renderFilters();
 
-  $('#personas').addEventListener('click', e => { const b = e.target.closest('[data-persona]'); if (b) applyPersona(b.dataset.persona); });
+  $('#personas').addEventListener('click', e => { const b = e.target.closest('[data-persona]'); if (b) choosePersona(b.dataset.persona); });
+  $('#welcomeList').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) choosePersona(b.dataset.who); });
+  $('#stepFree').onchange = (e) => { state.wheel = e.target.checked ? 'strict' : 'optimistic'; syncOptions(); schedule(); };
+  $('#addCompare').onclick = () => { $('#rowB').classList.remove('hidden'); $('#badgeA').classList.remove('hidden'); $('#addCompare').classList.add('hidden'); $('#addrB').focus(); };
   $('#customHint').addEventListener('click', e => {
     const b = e.target.closest('[data-tpl]'); if (!b) return;
     state.filters = TEMPLATES[b.dataset.tpl].f.map(([c, r]) => newFilter(c, r));
@@ -2977,7 +3118,7 @@ function initUI() {
   setSat(state.sat);
   $('#dim').onchange = (e) => { state.dim = e.target.checked; drawMask(state.lastZone); };
   $('#showLayers').onchange = (e) => { state.showLayers = e.target.checked; if (state.shape === 'grid') schedule(); else drawLayers(); };   // tiles: the outlines are made by the engine only on request
-  $('#wheel').addEventListener('change', e => { if (e.target.name === 'wheelMode') { state.wheel = e.target.value; schedule(); } });
+  $('#wheel').addEventListener('change', e => { if (e.target.name === 'wheelMode') { state.wheel = e.target.value; syncOptions(); schedule(); } });
   $('#walk').onchange = (e) => { state.walk = e.target.checked; renderFilters(); schedule(); };
   $('#walk').closest('label').title = `On: a 500 m slider reaches places about ${Math.round(500 / DETOUR)} m away in a straight line (walking distance ÷ ${DETOUR}). Off: sliders are straight-line metres.`;
   syncOptions();
@@ -2988,7 +3129,7 @@ function initUI() {
     const row = e.target.closest('.leg'); if (!row || e.target.dataset.act !== 'range') return;
     const f = state.filters.find(x => x.id == row.dataset.id); const v = +e.target.value;
     if (f.cat === 'pin' && f.mode === 'time') f.minutes = v; else f.radius = v;
-    row.querySelector('.leg-val').textContent = valText(f);
+    row.querySelector('.leg-val').innerHTML = valText(f);
     e.target.style.setProperty('--p', Math.round((v - +e.target.min) / (+e.target.max - +e.target.min) * 100) + '%');
     state.dragging = true;
     touched(); schedule(90);
@@ -3032,8 +3173,11 @@ function initUI() {
 
 function afterData() {
   banner('');
+  setLarge(state.who === 'senior');
   if (!state.hashApplied) { state.hashApplied = true; if (applyHash()) { schedule(); return; } }
+  if (state.who) { setLarge(state.who === 'senior'); applyPersona(state.who); return; }
   if (!state.filters.length && state.persona !== 'other') applyPersona('senior'); else schedule();
+  showWelcome(true);
 }
 
 boot();
