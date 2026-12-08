@@ -12,6 +12,9 @@
 <script>window.L||document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
 <script src="https://cdn.jsdelivr.net/npm/@turf/turf@7/turf.min.js"></script>
 <script>window.turf||document.write('<script src="https://unpkg.com/@turf/turf@7/turf.min.js"><\/script>')</script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
 <style>
   /* World (v9, minimal): white paper, near-black ink, hairlines. One accent, and it is the zone colour, so the brand and the data
      are the same thing: the swatch, the big number and the green area on the map. Chosen states are ink-filled (black in light, white in dark).
@@ -645,6 +648,15 @@
   @supports (animation-timeline:view()){
     .panel>.blk:not(#resBlk),.panel>.folds{animation:slide-in linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
   }
+
+  /* GSAP layer (v20): with GSAP loaded and motion allowed (html.gsap), the script at the end runs the welcome intro, the step strip and section reveals; the CSS motion above is the fallback */
+  .gsap #welcome:not(.hidden) :is(.hm-line,.hm-fill,h2,.welcome-sub),.gsap #welcome:not(.hidden) .welcome-how h3,.gsap .wcard,.gsap .panel>.blk:not(#resBlk),.gsap .panel>.folds{animation:none}
+  .gsap .hm-line{stroke-dasharray:1}
+  .gsap .w-mask{padding:0 .04em .14em;margin:0 -.04em -.14em}
+  .gsap .panel.welcoming .welcome-how{height:calc(280px + 80vh)}
+  .gsap .panel.welcoming .wh-pin{position:sticky;top:max(32px,calc(50vh - 150px));container-type:inline-size;overflow:hidden;padding-bottom:4px}
+  .gsap .panel.welcoming .welcome-how ol{flex-direction:row;width:max-content;gap:12px;animation:none;will-change:transform}
+  .gsap .panel.welcoming .welcome-how li{flex-direction:column;gap:12px;width:min(300px,80cqw);min-height:176px;padding:20px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
 
   .fold[open]>.fold-in{animation:rise-in 280ms var(--ease-out) both}
   .door{animation:rise-in 300ms var(--ease-out) 60ms both}
@@ -3765,5 +3777,62 @@ boot();
 })();
 </script>
 
+<script>
+/* GSAP motion layer (design, Emil). Animation only: reads the DOM app.js builds, changes no state. Without GSAP, or with reduced motion, the CSS motion above stays. */
+(() => {
+  const G = window.gsap, ST = window.ScrollTrigger, Split = window.SplitText;
+  const panel = document.getElementById('panel'), welcome = document.getElementById('welcome');
+  if (!G || !ST || !panel || !welcome) return;
+  G.registerPlugin(ST); if (Split) G.registerPlugin(Split);
+  const OUT = 'power4.out', INOUT = 'power4.inOut';   /* closest to --ease-out and --ease-in-out */
+  G.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const root = document.documentElement; root.classList.add('gsap');
+    ST.defaults({ scroller: panel });
+    let intro = null, split = null;
+    const $w = s => welcome.querySelector(s);
+
+    /* 1. welcome, first visit: outline draws, the question rises word by word from a mask, the cards follow as a wave */
+    function playIntro() {
+      if (intro) intro.kill(); if (split) { split.revert(); split = null; }
+      const words = [$w('h2'), $w('.welcome-sub')];
+      intro = G.timeline({ defaults: { ease: OUT } })
+        .fromTo($w('.hm-line'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.15, ease: INOUT }, 0.08)
+        .from($w('.hm-fill'), { opacity: 0, duration: 0.6, ease: 'none' }, 0.85);
+      if (Split) {
+        split = Split.create(words, { type: 'words', mask: 'words', wordsClass: 'w' });
+        intro.from(split.words, { yPercent: 115, duration: 0.8, stagger: { amount: 0.45, ease: 'power1.out' } }, 0.3);
+      } else intro.from(words, { opacity: 0, y: 12, duration: 0.7, stagger: 0.12 }, 0.3);
+      intro.from(welcome.querySelectorAll('.wcard'), { opacity: 0, y: 16, duration: 0.6, stagger: { amount: 0.16, ease: 'power2.out' }, clearProps: 'opacity,transform' }, 0.6)
+        .from($w('.welcome-how h3'), { opacity: 0, y: 12, duration: 0.7 }, 0.8)
+        .add(() => { if (split) { split.revert(); split = null; } });
+    }
+
+    /* 2. the three steps: a pinned strip that slides sideways while the panel scrolls, smoothed (scrub) so it trails the finger slightly */
+    const how = $w('.welcome-how'), pin = $w('.wh-pin'), ol = $w('.welcome-how ol');
+    const top = () => Math.max(32, window.innerHeight / 2 - 150);   /* same as the sticky top in CSS */
+    const howY = () => how.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
+    /* the strip ends where the panel can scroll to, even when little content follows it */
+    const strip = G.to(ol, { x: () => Math.min(0, pin.clientWidth - ol.offsetWidth), ease: 'none',
+      scrollTrigger: { trigger: how, start: () => howY() - top(), end: () => Math.min(howY() + how.offsetHeight - top() - pin.offsetHeight, ST.maxScroll(panel)), scrub: 0.6, invalidateOnRefresh: true } });
+
+    /* 3. sections slide in from the side once, as they come into view; set up only after the welcome is gone, so they enter with the result */
+    let batched = false;
+    const reveal = () => { if (batched) return; batched = true;
+      const els = [...panel.querySelectorAll(':scope>.blk:not(#resBlk):not(#welcome), :scope>.folds')].filter(e => e.offsetParent);
+      ST.batch(els, { start: 'top bottom', once: true,
+        onEnter: b => G.from(b, { x: 24, opacity: 0, duration: 0.6, ease: OUT, stagger: 0.06, clearProps: 'opacity,transform' }) }); };
+
+    const seen = () => !welcome.classList.contains('hidden');
+    let was = seen(); if (was) playIntro(); else reveal();
+    const mo = new MutationObserver(() => { const now = seen(); if (now && !was) playIntro(); was = now; requestAnimationFrame(() => { ST.refresh(); if (!now) reveal(); }); });
+    mo.observe(welcome, { attributes: true, attributeFilter: ['class'] });
+    /* re-measure when the strip or the panel changes size (fonts, cards, welcome shown, window resized) */
+    let rt = 0; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => ST.refresh(), 120); });
+    [pin, ol, panel].forEach(el => ro.observe(el));
+    window.addEventListener('load', () => ST.refresh()); if (document.fonts) document.fonts.ready.then(() => ST.refresh());
+    return () => { mo.disconnect(); ro.disconnect(); if (intro) intro.kill(); if (split) split.revert(); strip.scrollTrigger && strip.scrollTrigger.kill(); root.classList.remove('gsap'); };
+  });
+})();
+</script>
 </body>
 </html>
