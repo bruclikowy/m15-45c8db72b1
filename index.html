@@ -650,13 +650,33 @@
   }
 
   /* GSAP layer (v20): with GSAP loaded and motion allowed (html.gsap), the script at the end runs the welcome intro, the step strip and section reveals; the CSS motion above is the fallback */
-  .gsap #welcome:not(.hidden) :is(.hm-line,.hm-fill,h2,.welcome-sub),.gsap #welcome:not(.hidden) .welcome-how h3,.gsap .wcard,.gsap .panel>.blk:not(#resBlk),.gsap .panel>.folds{animation:none}
+  .gsap #welcome:not(.hidden) :is(.hm-line,.hm-fill,h2,.welcome-sub),.gsap #welcome:not(.hidden) .welcome-how h3,.gsap .wcard,.gsap .panel>.blk:not(#resBlk),.gsap .panel>.folds,.gsap .r-index>li{animation:none}
+  .gsap .v-num{font-variant-numeric:tabular-nums}
   .gsap .hm-line{stroke-dasharray:1}
   .gsap .w-mask{padding:0 .04em .14em;margin:0 -.04em -.14em}
-  .gsap .panel.welcoming .welcome-how{height:calc(280px + 80vh)}
-  .gsap .panel.welcoming .wh-pin{position:sticky;top:max(32px,calc(50vh - 150px));container-type:inline-size;overflow:hidden;padding-bottom:4px}
-  .gsap .panel.welcoming .welcome-how ol{flex-direction:row;width:max-content;gap:12px;animation:none;will-change:transform}
-  .gsap .panel.welcoming .welcome-how li{flex-direction:column;gap:12px;width:min(300px,80cqw);min-height:176px;padding:20px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
+  .gsap :is(.panel.welcoming,.welcome-ghost) .welcome-how{height:calc(280px + 80vh)}
+  .gsap :is(.panel.welcoming,.welcome-ghost) .wh-pin{position:sticky;top:max(32px,calc(50vh - 150px));container-type:inline-size;overflow:hidden;padding-bottom:4px}
+  .gsap :is(.panel.welcoming,.welcome-ghost) .welcome-how ol{flex-direction:row;width:max-content;gap:12px;animation:none;will-change:transform}
+  .gsap :is(.panel.welcoming,.welcome-ghost) .welcome-how li{flex-direction:column;gap:12px;width:min(300px,80cqw);min-height:176px;padding:20px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
+
+  /* v21 desktop: the first-visit welcome is a screen of its own over the map: one big question, three cards, a big drawn Warsaw, the steps strip below */
+  @media (min-width:768px){
+    .panel.welcoming{z-index:3000}
+    :is(.panel.welcoming #welcome,.welcome-ghost){position:fixed;inset:0;z-index:3000;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:clamp(40px,7vh,88px) clamp(32px,7vw,120px) 72px;background:var(--paper);
+      display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);column-gap:clamp(32px,6vw,112px);align-content:start}
+    :is(.panel.welcoming #welcome,.welcome-ghost)>*{grid-column:1}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .hero{grid-column:2;grid-row:1 / span 3;height:auto;margin:0;align-self:center;display:flex;justify-content:center}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .hero-map{position:static;width:100%;height:auto;max-height:min(70vh,640px);stroke-width:1.2}
+    :is(.panel.welcoming #welcome,.welcome-ghost) h2{display:block;margin:clamp(16px,8vh,96px) 0 20px;font-size:clamp(56px,5.6vw,96px);line-height:1;font-weight:300;letter-spacing:-.045em}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-sub{margin:0 0 36px;font-size:var(--fs-big)}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-list{gap:14px}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .wcard{min-height:96px;padding:20px 24px}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-how{grid-column:1 / -1;margin-top:clamp(56px,10vh,120px);padding-top:28px}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-how h3{font-size:var(--fs-big);font-weight:600}
+    .gsap :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-how li{width:min(560px,46cqw);min-height:240px;padding:28px;gap:20px;font-size:var(--fs-big)}
+    .gsap :is(.panel.welcoming #welcome,.welcome-ghost) .wh-n{font-size:64px;font-weight:300;line-height:1;letter-spacing:-.04em}
+    .welcome-ghost{pointer-events:none;will-change:clip-path}
+  }
 
   .fold[open]>.fold-in{animation:rise-in 280ms var(--ease-out) both}
   .door{animation:rise-in 300ms var(--ease-out) 60ms both}
@@ -3778,59 +3798,115 @@ boot();
 </script>
 
 <script>
-/* GSAP motion layer (design, Emil). Animation only: reads the DOM app.js builds, changes no state. Without GSAP, or with reduced motion, the CSS motion above stays. */
+/* GSAP motion layer (design, Emil). Animation only: reads the DOM app.js builds and changes no state.
+   Without GSAP, or with reduced motion, the CSS motion above stays. */
 (() => {
   const G = window.gsap, ST = window.ScrollTrigger, Split = window.SplitText;
-  const panel = document.getElementById('panel'), welcome = document.getElementById('welcome');
-  if (!G || !ST || !panel || !welcome) return;
+  const panel = document.getElementById('panel'), welcome = document.getElementById('welcome'), results = document.getElementById('results'), map = document.getElementById('map');
+  if (!G || !ST || !panel || !welcome || !results) return;
   G.registerPlugin(ST); if (Split) G.registerPlugin(Split);
   const OUT = 'power4.out', INOUT = 'power4.inOut';   /* closest to --ease-out and --ease-in-out */
+  const desk = matchMedia('(min-width: 768px)');
+  const sliding = () => !!document.querySelector('input[type=range]:active, input[type=range]:focus-visible');
+
   G.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const root = document.documentElement; root.classList.add('gsap');
-    ST.defaults({ scroller: panel });
-    let intro = null, split = null;
+    let intro = null, split = null, picked = null, lastScroll = 0;
     const $w = s => welcome.querySelector(s);
+    const seen = () => !welcome.classList.contains('hidden');
+    const scroller = () => (desk.matches ? welcome : panel);   /* desktop: the welcome is a full screen that scrolls itself */
 
-    /* 1. welcome, first visit: outline draws, the question rises word by word from a mask, the cards follow as a wave */
+    /* 1. welcome, first visit: Warsaw draws, the question rises word by word from a mask, the cards follow as a wave */
     function playIntro() {
       if (intro) intro.kill(); if (split) { split.revert(); split = null; }
-      const words = [$w('h2'), $w('.welcome-sub')];
+      const words = [$w('h2'), $w('.welcome-sub')], big = desk.matches;
       intro = G.timeline({ defaults: { ease: OUT } })
-        .fromTo($w('.hm-line'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 1.15, ease: INOUT }, 0.08)
-        .from($w('.hm-fill'), { opacity: 0, duration: 0.6, ease: 'none' }, 0.85);
+        .fromTo($w('.hm-line'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: big ? 1.8 : 1.15, ease: INOUT }, 0.1)
+        .from($w('.hm-fill'), { opacity: 0, duration: 0.8, ease: 'none' }, big ? 1.4 : 0.85);
+      if (big) intro.from($w('.hero-map'), { scale: 0.92, rotate: -4, transformOrigin: '50% 50%', duration: 2, ease: OUT }, 0);
       if (Split) {
         split = Split.create(words, { type: 'words', mask: 'words', wordsClass: 'w' });
-        intro.from(split.words, { yPercent: 115, duration: 0.8, stagger: { amount: 0.45, ease: 'power1.out' } }, 0.3);
-      } else intro.from(words, { opacity: 0, y: 12, duration: 0.7, stagger: 0.12 }, 0.3);
-      intro.from(welcome.querySelectorAll('.wcard'), { opacity: 0, y: 16, duration: 0.6, stagger: { amount: 0.16, ease: 'power2.out' }, clearProps: 'opacity,transform' }, 0.6)
-        .from($w('.welcome-how h3'), { opacity: 0, y: 12, duration: 0.7 }, 0.8)
+        intro.from(split.words, { yPercent: 120, duration: big ? 1 : 0.8, stagger: { amount: big ? 0.6 : 0.45, ease: 'power1.out' } }, 0.3);
+      } else intro.from(words, { opacity: 0, y: 16, duration: 0.8, stagger: 0.12 }, 0.3);
+      intro.from(welcome.querySelectorAll('.wcard'), { opacity: 0, x: big ? -48 : 0, y: big ? 0 : 16, duration: 0.8, stagger: { amount: 0.24, ease: 'power2.out' }, clearProps: 'opacity,transform' }, big ? 0.8 : 0.6)
+        .from($w('.welcome-how'), { opacity: 0, y: 32, duration: 0.9 }, big ? 1.1 : 0.8)
         .add(() => { if (split) { split.revert(); split = null; } });
     }
 
-    /* 2. the three steps: a pinned strip that slides sideways while the panel scrolls, smoothed (scrub) so it trails the finger slightly */
+    /* 2. the three steps: a pinned strip that slides sideways while its screen scrolls, smoothed so it trails the scroll */
     const how = $w('.welcome-how'), pin = $w('.wh-pin'), ol = $w('.welcome-how ol');
     const top = () => Math.max(32, window.innerHeight / 2 - 150);   /* same as the sticky top in CSS */
-    const howY = () => how.getBoundingClientRect().top - panel.getBoundingClientRect().top + panel.scrollTop;
-    /* the strip ends where the panel can scroll to, even when little content follows it */
-    const strip = G.to(ol, { x: () => Math.min(0, pin.clientWidth - ol.offsetWidth), ease: 'none',
-      scrollTrigger: { trigger: how, start: () => howY() - top(), end: () => Math.min(howY() + how.offsetHeight - top() - pin.offsetHeight, ST.maxScroll(panel)), scrub: 0.6, invalidateOnRefresh: true } });
+    const howY = () => { const sc = scroller(); return how.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; };
+    let strip = null;
+    function makeStrip() {
+      if (strip) { strip.scrollTrigger && strip.scrollTrigger.kill(); strip.kill(); G.set(ol, { clearProps: 'transform' }); }
+      const sc = scroller();
+      strip = G.to(ol, { x: () => Math.min(0, pin.clientWidth - ol.offsetWidth), ease: 'none',
+        scrollTrigger: { scroller: sc, trigger: how, start: () => howY() - top(), end: () => Math.min(howY() + how.offsetHeight - top() - pin.offsetHeight, ST.maxScroll(sc)), scrub: 0.8, invalidateOnRefresh: true } });
+    }
+    makeStrip(); desk.addEventListener('change', makeStrip);
+    welcome.addEventListener('scroll', () => { lastScroll = welcome.scrollTop; }, { passive: true });
+    welcome.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) picked = b.dataset.who; }, true);
 
-    /* 3. sections slide in from the side once, as they come into view; set up only after the welcome is gone, so they enter with the result */
+    /* 3. desktop: when a person is picked, the welcome screen lifts away (a copy of it, since app.js hides the real one at once) and the map settles in behind */
+    function exitWelcome() {
+      if (!desk.matches) return;
+      const ghost = welcome.cloneNode(true);
+      ghost.removeAttribute('id'); ghost.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+      ghost.classList.remove('hidden'); ghost.classList.add('welcome-ghost');
+      ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
+      document.body.appendChild(ghost); ghost.scrollTop = lastScroll;
+      const keep = picked && ghost.querySelector('[data-who="' + picked + '"]');
+      const rest = [...ghost.querySelectorAll('.hero, h2, .welcome-sub, .wcard, .welcome-how')].filter(n => n !== keep);
+      G.timeline({ onComplete: () => ghost.remove() })
+        .to(rest, { opacity: 0, y: -24, duration: 0.4, ease: 'power2.inOut', stagger: 0.03 }, 0)
+        .to(keep || [], { scale: 0.97, duration: 0.2, ease: 'power2.out' }, 0)
+        .to(ghost, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: INOUT }, 0.3);
+      enterApp(0.35);
+    }
+
+    /* 4. every visit: the map settles in, the panel follows */
+    function enterApp(at) {
+      if (map) G.fromTo(map, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 1.4, ease: OUT, delay: at, clearProps: 'opacity,transform' });
+      G.from(panel.querySelectorAll(':scope>.top, #resBlk'), { opacity: 0, y: 24, duration: 0.8, ease: OUT, stagger: 0.1, delay: at + 0.15, clearProps: 'opacity,transform' });
+    }
+
+    /* 5. sections slide in from the side once, as they come into view; set up only after the welcome is gone */
     let batched = false;
     const reveal = () => { if (batched) return; batched = true;
       const els = [...panel.querySelectorAll(':scope>.blk:not(#resBlk):not(#welcome), :scope>.folds')].filter(e => e.offsetParent);
-      ST.batch(els, { start: 'top bottom', once: true,
-        onEnter: b => G.from(b, { x: 24, opacity: 0, duration: 0.6, ease: OUT, stagger: 0.06, clearProps: 'opacity,transform' }) }); };
+      ST.batch(els, { scroller: panel, start: 'top bottom', once: true,
+        onEnter: b => G.from(b, { x: 48, opacity: 0, duration: 0.8, ease: OUT, stagger: 0.08, clearProps: 'opacity,transform' }) }); };
 
-    const seen = () => !welcome.classList.contains('hidden');
-    let was = seen(); if (was) playIntro(); else reveal();
-    const mo = new MutationObserver(() => { const now = seen(); if (now && !was) playIntro(); was = now; requestAnimationFrame(() => { ST.refresh(); if (!now) reveal(); }); });
+    /* 6. each new result (not while a slider moves): the figure counts to its value, the zone brightens in, the areas slide in one by one */
+    let shown = 0, count = null;
+    function onResult() {
+      const n = results.querySelector('.v-num'), rows = results.querySelectorAll('.r-index>li');
+      if (sliding()) { if (n) shown = parseFloat(n.textContent) || shown; return; }
+      if (n) {
+        const to = parseFloat(n.textContent); if (count) count.kill();
+        if (isFinite(to)) { const o = { v: shown }; n.textContent = Math.round(o.v) + '%';
+          count = G.to(o, { v: to, duration: 1.1, ease: 'power3.out', onUpdate: () => { n.textContent = Math.round(o.v) + '%'; } }); shown = to; }
+      }
+      if (rows.length) G.from(rows, { opacity: 0, x: -32, duration: 0.7, ease: OUT, stagger: { each: 0.07, ease: 'power1.in' }, delay: 0.15, clearProps: 'opacity,transform' });
+      const zone = document.querySelector('.leaflet-overlay-pane');
+      if (zone) G.fromTo(zone, { opacity: 0.2 }, { opacity: 1, duration: 0.9, ease: 'power2.out', clearProps: 'opacity' });
+    }
+    const ro2 = new MutationObserver(onResult); ro2.observe(results, { childList: true });
+    if (results.querySelector('.v-num')) onResult();
+
+    let was = seen();
+    if (was) playIntro(); else { reveal(); enterApp(0); }
+    const mo = new MutationObserver(() => { const now = seen();
+      if (now && !was) playIntro(); if (!now && was) exitWelcome(); was = now;
+      requestAnimationFrame(() => { ST.refresh(); if (!now) reveal(); }); });
     mo.observe(welcome, { attributes: true, attributeFilter: ['class'] });
-    /* re-measure when the strip or the panel changes size (fonts, cards, welcome shown, window resized) */
+
+    /* re-measure when the strip or a scroller changes size (fonts, cards, welcome shown, window resized) */
     let rt = 0; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => ST.refresh(), 120); });
-    [pin, ol, panel].forEach(el => ro.observe(el));
+    [pin, ol, panel, welcome].forEach(el => ro.observe(el));
     window.addEventListener('load', () => ST.refresh()); if (document.fonts) document.fonts.ready.then(() => ST.refresh());
-    return () => { mo.disconnect(); ro.disconnect(); if (intro) intro.kill(); if (split) split.revert(); strip.scrollTrigger && strip.scrollTrigger.kill(); root.classList.remove('gsap'); };
+    return () => { mo.disconnect(); ro.disconnect(); ro2.disconnect(); desk.removeEventListener('change', makeStrip); if (intro) intro.kill(); if (split) split.revert(); if (strip) strip.kill(); root.classList.remove('gsap'); };
   });
 })();
 </script>
