@@ -3197,15 +3197,43 @@ function initSheet() {
     } else target = order.reduce((m, st) => Math.abs(sheetY(st) - y) < Math.abs(sheetY(m) - y) ? st : m, order[0]);
     sheetTo(target);
   };
-  p.addEventListener('touchstart', (e) => { if (e.touches.length === 1) begin(e.touches[0].clientY, e.target); else if (dragging) end(); }, { passive: true });
+  // Touch: the sheet can be grabbed anywhere, buttons and cards included (a tap stays a tap, a swipe moves the sheet).
+  // Only text fields, lists and sliders keep the finger. At full height the content scrolls first; once it is at the top,
+  // a downward swipe takes the sheet with it.
+  let watch = false, ty0 = 0, tyPrev = 0, tTarget = null, topY = null, pulled = 0;
+  p.addEventListener('touchstart', (e) => {
+    if (e.touches.length !== 1) { if (dragging) end(); watch = false; return; }
+    const t = e.target;
+    watch = sheetMQ.matches && !t.closest('input, select, textarea, .leaflet-container');
+    ty0 = tyPrev = e.touches[0].clientY; tTarget = t; topY = null; pulled = 0;
+  }, { passive: true });
   p.addEventListener('touchmove', (e) => {
-    if (!dragging || e.touches.length !== 1) return;
+    if (!watch || e.touches.length !== 1) return;
     const y = e.touches[0].clientY;
-    if (!moved && sheetState === 'full' && y < y0 && !onHandle) { dragging = false; return; }   // upward at full height: let the content scroll
-    if (e.cancelable) e.preventDefault();                           // from the very first move, or Safari commits to scrolling the page
+    if (!dragging) {
+      const handle = !!tTarget.closest('#grab, #miniBar');
+      const atTop = p.scrollTop <= 0;
+      let go = false;
+      if (sheetState !== 'full' || handle) go = Math.abs(y - ty0) >= 4;
+      else if (atTop && y > tyPrev) go = true;                      // content at the top and the finger goes down: hand over to the sheet
+      tyPrev = y;
+      if (go && !e.cancelable) {                                     // the content scroll owns this gesture: note how far the finger pulls past the top
+        if (topY == null) topY = y; pulled = Math.max(pulled, y - topY);
+        return;
+      }
+      if (!go) return;
+      dragging = true; moved = true; onHandle = handle; y0 = lastY = y; t0 = lastT = performance.now(); vel = 0; start = cur();
+      p.classList.add('instant');
+    }
+    e.preventDefault();
     drag(y);
   }, { passive: false });
-  p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
+  p.addEventListener('click', (e) => { if (performance.now() - dragEnd < 350) { e.preventDefault(); e.stopPropagation(); } }, true);   // the finger lifted off a button after a drag: no click
+  p.addEventListener('touchend', () => {
+    watch = false;
+    if (!dragging && sheetState === 'full' && pulled > 70) { dragEnd = performance.now(); sheetTo(pulled > 220 ? 'mini' : 'half'); return; }   // pulled down past the top: close
+    end();
+  }); p.addEventListener('touchcancel', () => { watch = false; end(); });
   p.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; if (begin(e.clientY, e.target)) pid = e.pointerId; });
   window.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || e.pointerId !== pid) return; if (drag(e.clientY)) { try { p.setPointerCapture(pid); } catch (err) {} e.preventDefault(); } });
   const pUp = (e) => { if (e.pointerType === 'touch' || e.pointerId !== pid) return; pid = null; end(); };
