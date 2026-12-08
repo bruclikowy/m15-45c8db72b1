@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f7f4">
-<title>15-Minute Care &amp; Access Map · Warsaw</title>
+<title>Find your ideal place to live · Warsaw 15-minute city</title>
 <script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme?p.theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||''))document.documentElement.style.setProperty('--zone',p.zc);}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -505,8 +505,8 @@
       <button class="minibar" id="miniBar" type="button" aria-label="Collapse or open the panel"><i class="mb-sw" aria-hidden="true"></i><span id="miniText">Loading…</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 12.5 10 8l4.5 4.5"/></svg></button>
       <header class="top">
         <div class="ttl">
-          <h1>Where can you live well without a car?</h1>
-          <p class="where"><span class="where-mk" aria-hidden="true"></span><span><b id="areaName">Warsaw</b> · daily needs within a short walk</span></p>
+          <h1>Find your ideal place to live</h1>
+          <p class="where"><span class="where-mk" aria-hidden="true"></span><span><b id="areaName">Warsaw</b> · 15-minute city</span></p>
         </div>
         <button id="themeBtn" class="iconbtn" type="button"></button>
       </header>
@@ -3068,7 +3068,7 @@ function initSheet() {
 
 function initUI() {
   $('#areaName').textContent = AREA_NAME;
-  document.title = '15-Minute Care & Access Map · ' + AREA_NAME;
+  document.title = 'Find your ideal place to live · ' + AREA_NAME + ' 15-minute city';
   $('#themeBtn').onclick = () => { state.themeChosen = true; setTheme(state.theme === 'dark' ? 'light' : 'dark'); };
   setTheme(state.theme);
   $('#zoneSw').innerHTML = ZONE_COLORS.map(([c, n]) => `<button type="button" class="sw" data-zc="${c}" style="--c:${c}" aria-label="${n} zone" title="${n}" aria-pressed="false"></button>`).join('')
