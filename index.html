@@ -522,7 +522,7 @@
   @media (hover:hover) and (pointer:fine){.r-top .iconbtn:hover{background:var(--sunk);border-color:var(--rule-2)}}
   .r-lbl{margin:28px 0 4px;font-weight:600;color:var(--ink-2)}
   .r-index{border-top:1px solid var(--rule)}
-  .skel{background:linear-gradient(90deg,var(--sunk) 20%,var(--sheet) 50%,var(--sunk) 80%) 0 0/200% 100%;border:0;border-radius:20px}
+  .skel{background:var(--sunk);border:0;border-radius:20px}
   .rescue{color:var(--warn-ink);background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:20px;box-shadow:none}
   .rescue::after{display:none}
   .rescue p,.rescue .link{color:var(--warn-ink)}
@@ -562,17 +562,16 @@
   .ab-table td.best{background:var(--accent-soft)}
 
   /* welcome: a drawn Warsaw behind the question, numbered steps as quiet figures */
-  .hero{position:relative;height:200px;margin:0 0 20px;overflow:hidden}
-  .hero-word{position:absolute;left:-4px;bottom:-12px;font-size:112px;line-height:1;font-weight:300;letter-spacing:-.05em;color:var(--sunk);-webkit-text-stroke:1px var(--rule);white-space:nowrap}
-  .hero-map{position:absolute;right:8px;top:4px;width:auto;height:188px;overflow:visible;stroke-width:1.6}
+  .hero{position:relative;height:180px;margin:0 0 24px}
+  .hero-map{position:absolute;left:0;top:0;width:auto;height:180px;overflow:visible;stroke-width:1.6}
   .hm-fill{fill:var(--accent-soft);stroke:none}
   .hm-line{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
-  @media (max-width:767px){.hero{height:136px;margin-bottom:12px}.hero-word{font-size:80px}.hero-map{height:128px}}
+  @media (max-width:767px){.hero{height:128px;margin-bottom:16px}.hero-map{height:128px}}
   .wcard{min-height:88px;border:1px solid var(--rule);border-radius:16px}
   @media (hover:hover) and (pointer:fine){.wcard:hover{border-color:var(--ink);background:var(--sheet)}}
   .wcard b{font-weight:600}
   .wcard .wc-ic{color:var(--ink);background:var(--sunk);border-radius:12px;box-shadow:none}
-  .wh-n{width:auto;min-width:36px;height:auto;justify-content:flex-start;font-weight:300;letter-spacing:-.02em;color:var(--accent-text);background:none;border:0;font-variant-numeric:tabular-nums}
+  .wh-n{width:auto;min-width:24px;height:auto;justify-content:flex-start;font-weight:600;color:var(--ink-2);background:none;border:0;font-variant-numeric:tabular-nums}
 
   /* map: a grey base map, so the zone is the only colour on it */
   #map .leaflet-tile-pane{filter:saturate(calc(var(--sat,1.25) * .12)) contrast(.94) brightness(1.04)}
@@ -600,15 +599,16 @@
   .panel.welcoming .top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
   .panel.welcoming .top{justify-content:flex-end}
   /* area tour (needs app.js, see the note): the name of the area the map flies to, big and light over the map; app.js replaces the element on each stop so it re-enters */
-  .tour-name{position:absolute;z-index:1000;left:24px;bottom:104px;max-width:calc(100% - 48px);pointer-events:none;font-size:64px;line-height:.95;font-weight:300;letter-spacing:-.045em;color:var(--ink);text-shadow:0 0 18px var(--paper),0 0 2px var(--paper);animation:focus-in 560ms var(--ease-out) both}
+  .tour-name{position:absolute;z-index:1000;left:24px;bottom:104px;max-width:calc(100% - 48px);pointer-events:none;font-size:64px;line-height:.95;font-weight:300;letter-spacing:-.045em;color:var(--ink);text-shadow:0 0 18px var(--paper),0 0 2px var(--paper);animation:text-in 700ms var(--ease-out) both}
   .tour-name small{display:block;margin-top:8px;font-size:var(--fs);font-weight:600;letter-spacing:0;color:var(--accent-text)}
   @media (max-width:767px){.tour-name{top:calc(76px + env(safe-area-inset-top));bottom:auto;left:16px;font-size:40px}}
 
-  /* ---------- motion (v9): rare moments get the show, frequent ones stay quick ----------
-     welcome (first visit): Warsaw is drawn, the ghost word rises out of a blur, the zone fills the city, then the question and cards
-     result (every change): the card fades, the big number comes into focus (blur → sharp), the three largest areas follow as a short wave
-     scrolling the panel: each section lifts in as it enters (scroll-driven, only where the browser supports it)
-     map labels: blur → sharp, opacity only, because Leaflet owns their transform
+  /* ---------- motion (v19): the show happens once, the tool stays quick ----------
+     welcome (first visit): Warsaw is drawn and fills with the zone colour, the question and its line are uncovered slowly (a mask from below),
+       the cards follow as a short wave, and the three steps slide sideways as the panel scrolls (a pinned strip)
+     result (every change): the card fades, the one big number comes into focus (the only blur on the page), the sub line and three largest areas follow
+     panel sections below the first screen slide in from the side as they enter (scroll-driven, done by a third of the way in, so text is readable early)
+     map labels fade (Leaflet owns their transform); map zoom keeps Leaflet's 250 ms but on a stronger ease-out
      while a slider is held or moved by keyboard the result redraws every 90 ms: nothing enters then, the figures just change */
   .result,.rescue{animation:fade-in 200ms ease both}
   .verdict .v-num{animation:focus-in 520ms var(--ease-out) both}
@@ -616,26 +616,34 @@
   .r-index>li{animation:rise-in 320ms var(--ease-out) both}
   .r-index>li:nth-child(1){animation-delay:120ms} .r-index>li:nth-child(2){animation-delay:170ms} .r-index>li:nth-child(3){animation-delay:205ms} .r-index>li:nth-child(n+4){animation-delay:225ms}
   .addr-verdict{animation:rise-in 260ms var(--ease-out) both}
-  .addr-score{animation:focus-in 480ms var(--ease-out) 60ms both}
-  .leaflet-tooltip.zone-label{animation:blur-in 320ms var(--ease-out) both}
-  .skel{animation:shimmer 1.3s linear infinite}
+  .addr-score{animation:fade-in 300ms ease 60ms both}
+  .leaflet-tooltip.zone-label{animation:fade-in 240ms ease both}
   html:has(input[type=range]:active) :is(.result,.rescue,.v-num,.verdict-sub,.r-index>li,.leaflet-tooltip.zone-label),
   html:has(input[type=range]:focus-visible) :is(.result,.rescue,.v-num,.verdict-sub,.r-index>li,.leaflet-tooltip.zone-label){animation:none!important}
+  .leaflet-zoom-anim .leaflet-zoom-animated{transition-timing-function:var(--ease-out)!important}
 
-  /* welcome, first visit only: one sentence, about 1.2 s, read top to bottom */
+  /* welcome, first visit only: about 1.2 s, read top to bottom */
   #welcome:not(.hidden) .hm-line{stroke-dasharray:1;animation:draw 1150ms var(--ease-in-out) 80ms both}
-  #welcome:not(.hidden) .hero-word{animation:focus-in 900ms var(--ease-out) both}
-  #welcome:not(.hidden) .hm-fill{animation:fill-in 600ms ease 850ms both}
-  #welcome:not(.hidden) h2{animation:rise-in 460ms var(--ease-out) 260ms both}
-  #welcome:not(.hidden) .welcome-sub{animation:rise-in 460ms var(--ease-out) 320ms both}
+  #welcome:not(.hidden) .hm-fill{animation:fade-in 600ms ease 850ms both}
+  #welcome:not(.hidden) h2{animation:text-in 700ms var(--ease-out) 300ms both}
+  #welcome:not(.hidden) .welcome-sub{animation:text-in 700ms var(--ease-out) 420ms both}
   .wcard{animation:rise-in 480ms var(--ease-out) both}
-  .wcard:nth-child(1){animation-delay:380ms} .wcard:nth-child(2){animation-delay:440ms} .wcard:nth-child(3){animation-delay:485ms} .wcard:nth-child(n+4){animation-delay:515ms}
-  #welcome:not(.hidden) .welcome-how li{animation:rise-in 420ms var(--ease-out) both}
-  #welcome:not(.hidden) .welcome-how li:nth-child(1){animation-delay:560ms} #welcome:not(.hidden) .welcome-how li:nth-child(2){animation-delay:610ms} #welcome:not(.hidden) .welcome-how li:nth-child(3){animation-delay:645ms}
+  .wcard:nth-child(1){animation-delay:560ms} .wcard:nth-child(2){animation-delay:620ms} .wcard:nth-child(3){animation-delay:665ms} .wcard:nth-child(n+4){animation-delay:695ms}
+  #welcome:not(.hidden) .welcome-how h3{animation:text-in 700ms var(--ease-out) 760ms both}
 
-  /* sections lift in as the panel scrolls (Chrome, Edge, Safari 26; elsewhere they are simply there) */
+  /* the three steps as a strip that slides sideways while the panel scrolls (pinned); without support, or with reduced motion, it stays a list */
+  @media (prefers-reduced-motion:no-preference){
+    @supports (animation-timeline:view()) and (container-type:inline-size){
+      .panel.welcoming .welcome-how{height:calc(280px + 80vh);view-timeline:--how block}
+      .panel.welcoming .wh-pin{position:sticky;top:max(32px,calc(50vh - 150px));container-type:inline-size;overflow:hidden;padding-bottom:4px}
+      .panel.welcoming .welcome-how ol{flex-direction:row;width:max-content;gap:12px;animation:how-slide linear both;animation-timeline:--how;animation-range:contain 0% contain 100%}
+      .panel.welcoming .welcome-how li{flex-direction:column;gap:12px;width:min(300px,80cqw);min-height:176px;padding:20px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
+    }
+  }
+
+  /* sections below the first screen slide in from the side as they enter */
   @supports (animation-timeline:view()){
-    .panel>.blk:not(#resBlk),.panel>.folds{animation:lift linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+    .panel>.blk:not(#resBlk),.panel>.folds{animation:slide-in linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
   }
 
   .fold[open]>.fold-in{animation:rise-in 280ms var(--ease-out) both}
@@ -647,18 +655,17 @@
   @keyframes drop-in{from{opacity:0;transform:translateY(-8px)}}
   @keyframes plate-in{from{opacity:0;transform:translateY(6px)}}
   @keyframes rise-in{from{opacity:0;transform:translateY(12px)}}
-  @keyframes lift{from{opacity:.15;transform:translateY(28px)}}
+  @keyframes slide-in{from{opacity:.2;transform:translateX(24px)}}
+  @keyframes how-slide{from{transform:translateX(0)}to{transform:translateX(calc(100cqw - 100%))}}
   @keyframes fade-in{from{opacity:0}}
   @keyframes focus-in{from{opacity:0;transform:translateY(.12em);filter:blur(8px)}}
-  @keyframes blur-in{from{opacity:0;filter:blur(4px)}}
+  @keyframes text-in{from{opacity:0;transform:translateY(.45em);clip-path:inset(0 0 100% 0)}to{clip-path:inset(-.25em -.1em -.35em -.1em)}}
   @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-  @keyframes fill-in{from{opacity:0}}
-  @keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
 
   /* reduced motion: nothing moves or blurs; what explains a change still fades in */
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation:none!important;scroll-behavior:auto!important}
-    .result,.rescue,.addr-verdict,.wcard,.leaflet-tooltip.zone-label,.fold[open]>.fold-in,.door,.ab-win,.ab-table,.spot-card{animation:fade-in 160ms ease both!important}
+    .result,.rescue,.addr-verdict,.wcard,.leaflet-tooltip.zone-label,.fold[open]>.fold-in,.door,.ab-win,.ab-table,.spot-card,.tour-name{animation:fade-in 160ms ease both!important}
     .panel,.dock,.leaflet-bottom,.grab span,.iconbtn,.btn,.chip,.persona,.wcard,.mapbtn,.sw,.minibar svg,.fold>summary::after,input[type=range]::-webkit-slider-thumb{transition-duration:1ms!important}
     .btn:active,.chip:active,.persona:active,.wcard:active,.mapbtn:active,.iconbtn:active,.sw:active{transform:none!important}
   }
@@ -696,19 +703,20 @@
 
       <section id="welcome" class="blk welcome hidden" aria-labelledby="hWelcome">
         <div class="hero" aria-hidden="true">
-          <span class="hero-word">Warsaw</span>
           <svg class="hero-map" viewBox="-10 -10 400 420"><path class="hm-fill" d="M39.5 69.1L49.8 66.3L50.8 68.0L53.3 65.2L55.6 68.5L63.8 65.7L66.6 57.3L66.7 41.0L64.6 35.0L55.1 22.4L64.6 16.4L65.6 12.7L71.8 15.1L74.6 12.4L79.3 14.5L75.6 7.3L79.4 9.4L84.5 2.1L103.7 0.0L108.4 13.6L114.6 13.6L127.1 8.0L129.6 9.4L139.6 6.0L142.4 16.5L146.6 17.9L155.6 15.9L159.4 4.5L162.2 9.7L174.8 6.1L178.5 6.7L179.0 9.5L183.3 7.5L189.4 8.3L189.9 3.4L201.3 1.3L205.7 21.4L208.5 20.7L212.3 36.5L207.7 37.0L209.2 45.6L211.6 45.5L213.7 52.2L212.4 53.5L215.6 65.7L204.9 68.3L211.9 96.0L210.2 96.6L221.3 121.2L224.1 120.9L225.3 123.4L229.6 139.3L269.5 131.4L280.8 122.0L284.1 115.3L287.8 114.0L290.7 120.4L289.1 134.9L302.1 150.8L301.1 161.3L297.0 164.9L307.1 165.7L361.4 156.1L363.2 170.0L365.2 170.2L364.4 181.1L350.1 182.2L351.5 195.2L359.9 194.7L365.3 191.5L365.0 196.6L361.4 201.6L360.5 215.4L371.6 233.9L364.8 234.9L360.2 238.5L359.7 242.6L361.9 245.1L354.7 249.8L352.2 254.9L375.0 269.6L369.9 274.6L380.1 287.3L380.2 290.0L376.7 288.3L376.9 293.0L379.9 295.4L372.9 297.1L370.4 305.0L366.9 307.2L364.7 311.9L372.4 318.2L366.2 327.0L358.4 320.4L359.9 318.3L347.2 309.6L329.4 320.1L305.4 323.6L305.2 322.1L293.8 325.1L293.9 327.7L289.8 329.6L274.6 332.3L273.9 337.4L270.5 338.0L261.4 348.1L256.5 362.1L254.5 362.4L251.5 356.8L244.9 367.7L239.8 368.9L233.0 375.2L234.2 377.3L225.2 384.5L228.3 388.3L215.4 391.0L206.9 400.0L180.1 383.3L174.0 377.6L166.6 387.7L151.3 387.9L151.4 391.3L122.5 391.0L123.0 389.2L120.4 388.5L122.4 381.2L119.7 379.5L122.9 373.5L120.9 366.6L124.5 361.8L119.0 361.6L116.2 355.3L116.4 348.5L120.9 339.0L113.7 332.0L97.2 323.1L92.5 318.4L92.5 313.7L77.8 307.8L65.5 298.7L66.3 295.6L61.2 291.6L60.8 282.2L54.0 279.1L57.2 269.8L43.1 272.3L41.7 274.7L14.0 274.7L14.0 262.5L4.0 267.1L4.6 260.9L0.2 249.2L0.8 243.4L5.8 238.3L17.4 235.7L18.4 226.3L20.8 224.2L21.4 212.1L18.9 210.8L19.1 206.2L25.4 201.5L34.3 201.5L37.6 190.1L38.4 184.2L35.6 179.3L11.0 174.8L24.5 152.4L26.7 131.0L21.8 129.7L23.1 108.9L21.8 102.8L26.1 87.3L21.7 78.9L34.5 80.7L39.5 69.1Z"/><path class="hm-line" pathLength="1" d="M39.5 69.1L49.8 66.3L50.8 68.0L53.3 65.2L55.6 68.5L63.8 65.7L66.6 57.3L66.7 41.0L64.6 35.0L55.1 22.4L64.6 16.4L65.6 12.7L71.8 15.1L74.6 12.4L79.3 14.5L75.6 7.3L79.4 9.4L84.5 2.1L103.7 0.0L108.4 13.6L114.6 13.6L127.1 8.0L129.6 9.4L139.6 6.0L142.4 16.5L146.6 17.9L155.6 15.9L159.4 4.5L162.2 9.7L174.8 6.1L178.5 6.7L179.0 9.5L183.3 7.5L189.4 8.3L189.9 3.4L201.3 1.3L205.7 21.4L208.5 20.7L212.3 36.5L207.7 37.0L209.2 45.6L211.6 45.5L213.7 52.2L212.4 53.5L215.6 65.7L204.9 68.3L211.9 96.0L210.2 96.6L221.3 121.2L224.1 120.9L225.3 123.4L229.6 139.3L269.5 131.4L280.8 122.0L284.1 115.3L287.8 114.0L290.7 120.4L289.1 134.9L302.1 150.8L301.1 161.3L297.0 164.9L307.1 165.7L361.4 156.1L363.2 170.0L365.2 170.2L364.4 181.1L350.1 182.2L351.5 195.2L359.9 194.7L365.3 191.5L365.0 196.6L361.4 201.6L360.5 215.4L371.6 233.9L364.8 234.9L360.2 238.5L359.7 242.6L361.9 245.1L354.7 249.8L352.2 254.9L375.0 269.6L369.9 274.6L380.1 287.3L380.2 290.0L376.7 288.3L376.9 293.0L379.9 295.4L372.9 297.1L370.4 305.0L366.9 307.2L364.7 311.9L372.4 318.2L366.2 327.0L358.4 320.4L359.9 318.3L347.2 309.6L329.4 320.1L305.4 323.6L305.2 322.1L293.8 325.1L293.9 327.7L289.8 329.6L274.6 332.3L273.9 337.4L270.5 338.0L261.4 348.1L256.5 362.1L254.5 362.4L251.5 356.8L244.9 367.7L239.8 368.9L233.0 375.2L234.2 377.3L225.2 384.5L228.3 388.3L215.4 391.0L206.9 400.0L180.1 383.3L174.0 377.6L166.6 387.7L151.3 387.9L151.4 391.3L122.5 391.0L123.0 389.2L120.4 388.5L122.4 381.2L119.7 379.5L122.9 373.5L120.9 366.6L124.5 361.8L119.0 361.6L116.2 355.3L116.4 348.5L120.9 339.0L113.7 332.0L97.2 323.1L92.5 318.4L92.5 313.7L77.8 307.8L65.5 298.7L66.3 295.6L61.2 291.6L60.8 282.2L54.0 279.1L57.2 269.8L43.1 272.3L41.7 274.7L14.0 274.7L14.0 262.5L4.0 267.1L4.6 260.9L0.2 249.2L0.8 243.4L5.8 238.3L17.4 235.7L18.4 226.3L20.8 224.2L21.4 212.1L18.9 210.8L19.1 206.2L25.4 201.5L34.3 201.5L37.6 190.1L38.4 184.2L35.6 179.3L11.0 174.8L24.5 152.4L26.7 131.0L21.8 129.7L23.1 108.9L21.8 102.8L26.1 87.3L21.7 78.9L34.5 80.7L39.5 69.1Z"/></svg>
         </div>
         <h2 id="hWelcome">Who will live here?</h2>
         <p class="welcome-sub">Pick one. You can change it any time.</p>
         <div class="welcome-list" id="welcomeList"></div>
         <div class="welcome-how">
+          <div class="wh-pin">
           <h3>What the map will show</h3>
           <ol>
-            <li><span class="wh-n" aria-hidden="true">01</span><span>A green area on the map where everything this person needs is a short walk away.</span></li>
-            <li><span class="wh-n" aria-hidden="true">02</span><span>How much of Warsaw fits, with the largest areas by name.</span></li>
-            <li><span class="wh-n" aria-hidden="true">03</span><span>A check for any address: is this flat OK?</span></li>
+            <li><span class="wh-n" aria-hidden="true">1</span><span>A green area on the map where everything this person needs is a short walk away.</span></li>
+            <li><span class="wh-n" aria-hidden="true">2</span><span>How much of Warsaw fits, with the largest areas by name.</span></li>
+            <li><span class="wh-n" aria-hidden="true">3</span><span>A check for any address: is this flat OK?</span></li>
           </ol>
+          </div>
         </div>
       </section>
 
