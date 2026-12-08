@@ -92,6 +92,7 @@
     .spot-x:hover{background:var(--sheet);border-color:var(--ink-2)}
   }
   @media (max-width:767px){
+    html:not(.large){--fs:17.5px; --fs-big:20px; --fs-h:20px; --fs-verdict:28px}   /* phone, not Senior: about 8% smaller type */
     .app{display:block}
     .stage{position:fixed;inset:0}
     .panel{position:fixed;left:0;right:0;bottom:0;height:calc(100dvh - 48px);border-right:0;border-radius:20px 20px 0 0;box-shadow:0 -1px 0 var(--rule),0 -14px 34px -14px rgba(5,36,42,.4);
@@ -151,6 +152,7 @@
   .r-top>.r-sw{grid-area:1/1} .r-top .verdict{grid-area:1/2} .r-top>.iconbtn{grid-area:1/3} .r-top .verdict-sub{grid-column:1/-1;grid-row:2}
   .r-sw{width:22px;height:22px;flex:none;margin-top:6px;border-radius:5px;background:var(--z);box-shadow:0 0 0 2px #fff}
   .verdict{font-size:var(--fs-verdict);line-height:1.1;font-weight:700;letter-spacing:-.01em;text-wrap:balance}
+  .verdict .v-num{font-size:1.6em;line-height:.9;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}   /* Stasiek v10: simple big number, Emil to polish */
   .verdict-sub{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.28);font-size:var(--fs);line-height:1.45;color:var(--plate-sub);text-wrap:pretty}
   .verdict-sub .r-num,.r-num{font-size:inherit;line-height:inherit;font-weight:700;letter-spacing:0;color:var(--plate-ink)}
   .r-top .iconbtn{position:relative;z-index:1;width:44px;height:44px;color:var(--plate-ink);background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.55)}
@@ -897,6 +899,7 @@ map.createPane('filters').style.zIndex = 410;
 map.createPane('mask').style.zIndex = 415;
 map.createPane('zone').style.zIndex = 420;
 map.createPane('pois').style.zIndex = 430;
+map.createPane('spot').style.zIndex = 645;                    // the clicked spot: above the zone and markers, under labels
 const gFilters = L.layerGroup().addTo(map);
 const gMask = L.layerGroup().addTo(map);
 const gZone = L.layerGroup().addTo(map);
@@ -2364,12 +2367,12 @@ function render(res) {
   const approx = state.filters.filter(f => f.approx);
   const nc = state.filters.length;
   const pct = cityArea() ? total / cityArea() * 100 : 0;
-  const verdict = pct >= 1 ? `About ${Math.round(pct)}% of ${esc(AREA_NAME)} fits` : pct > 0 ? `A small part of ${esc(AREA_NAME)} fits` : `${apx}${fmtArea(total)} fits`;
+  const verdict = pct >= 1 ? `About <b class="v-num">${Math.round(pct)}%</b> of ${esc(AREA_NAME)} fits` : pct > 0 ? `A small part of ${esc(AREA_NAME)} fits` : `${apx}${fmtArea(total)} fits`;
   box.innerHTML = `<div class="result">
       <div class="r-top">
         <span class="r-sw" style="--z:${state.zoneColor}" aria-hidden="true"></span>
         <div><div class="verdict">${verdict}</div>
-        <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span> in ${nParts} area${nParts > 1 ? 's' : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met</div></div>
+        <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span> in ${nParts} area${nParts > 1 ? 's' : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met${state.shape === 'grid' ? ` · ${state.cell} m tiles` : ''}</div></div>
         <button id="fitZone" class="iconbtn" title="Zoom to the zone" aria-label="Zoom to the zone">${ICON.focus}</button>
       </div>
       ${index.length ? `<p class="r-lbl">Largest areas</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtArea(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
@@ -2521,9 +2524,7 @@ function openSpot(ll, html, w) {
   // the clicked spot gets a light pin that jumps to the next click.
   const desk = !isSheet();
   closeSpot(); map.closePopup();
-  spotMk = desk
-    ? L.circleMarker(ll, { radius: 7, color: '#fff', weight: 2, fillColor: '#0d5560', fillOpacity: 0.85, interactive: false }).addTo(map)
-    : L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#16201d', fillOpacity: 1, interactive: false }).addTo(map);
+  spotMk = L.circleMarker(ll, { radius: 11, color: '#fff', weight: 3, fillColor: '#e0201b', fillOpacity: 1, interactive: false, pane: 'spot' }).addTo(map);   // strong red: must stand out on the green zone
   const c = document.createElement('div');
   c.id = 'spotCard'; c.className = 'spot-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'This spot');
   c.innerHTML = '<button type="button" class="spot-x" aria-label="Close">×</button><div class="spot-in">' + html + '</div>';
