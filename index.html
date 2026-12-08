@@ -827,14 +827,16 @@ const gridSpecCache = new Map();
 let sheetState = 'peek';                            // phone bottom sheet: 'mini' | 'peek' | 'half' | 'full'                      // tile size -> grid geometry
 
 /* ---------- map + basemap with automatic fallback ---------- */
-const map = L.map('map', AREA ? { preferCanvas: true, maxBoundsViscosity: 0.7, zoomSnap: 0.25, zoomDelta: 0.5 } : { preferCanvas: true, zoomSnap: 0.25 });
+const map = L.map('map', AREA ? { preferCanvas: true, maxBoundsViscosity: 0, zoomSnap: 0.25, zoomDelta: 0.5 } : { preferCanvas: true, zoomSnap: 0.25 });
 function homeView() {
   if (!AREA) { map.setView(CENTER, 12); return; }
   const b = AREA_BOX;
   map.fitBounds([[b[1], b[0]], [b[3], b[2]]], typeof mapPad === 'function' ? mapPad(12) : { padding: [12, 12] });
 }
 homeView();
-if (AREA) { const m = padBox(AREA_BOX, 15000); map.setMaxBounds([[m[1], m[0]], [m[3], m[2]]]); }
+// The bounds must stay larger than the screen at the whole-city zoom: on a tall phone (iPhone) a 15 km margin was smaller than the view,
+// so Leaflet pinned the map to the centre and it could not be moved. 40 km margin, viscosity 0 = free drag that eases back on release.
+if (AREA) { const m = padBox(AREA_BOX, 40000); map.setMaxBounds([[m[1], m[0]], [m[3], m[2]]]); }
 map.createPane('filters').style.zIndex = 410;
 map.createPane('mask').style.zIndex = 415;
 map.createPane('zone').style.zIndex = 420;
@@ -869,7 +871,16 @@ if (AREA) {                                          // permanent mask: everythi
 // The map box changes size when a phone rotates, when the address bar collapses, when the panel layout switches and after the first paint:
 // every one of those gets an invalidateSize (merged into one call per frame).
 let sizeRaf = 0;
-function fixMapSize() { if (sizeRaf) return; sizeRaf = requestAnimationFrame(() => { sizeRaf = 0; try { map.invalidateSize({ animate: false }); } catch (e) { /* ignore */ } }); }
+let mapMoving = false;
+map.on('movestart', () => { mapMoving = true; }); map.on('moveend', () => { mapMoving = false; });
+function fixMapSize() {
+  if (sizeRaf) return;
+  sizeRaf = requestAnimationFrame(() => {
+    sizeRaf = 0;
+    if (mapMoving) { map.once('moveend', fixMapSize); return; }      // iOS fires resize while the address bar slides during a pan
+    try { map.invalidateSize({ animate: false, pan: false }); } catch (e) { /* ignore */ }
+  });
+}
 [0, 150, 600, 1500].forEach(ms => setTimeout(fixMapSize, ms));
 window.addEventListener('load', fixMapSize);
 window.addEventListener('resize', fixMapSize);
@@ -3143,47 +3154,62 @@ function mapPad(px) {
 }
 function initSheet() {
   const p = $('#panel'), grab = $('#grab'), handleZone = $('#sheetPeek');
-  let y0 = 0, t0 = 0, start = 0, dragging = false, pid = null, moved = false, dragEnd = 0, lastY = 0;
+  // One drag engine, two inputs: touch events on phones (iOS Safari ignores touch-action on a transformed panel and takes the swipe
+  // as a page scroll, so pointer events got cancelled), pointer events for a mouse or pen.
+  let y0 = 0, t0 = 0, start = 0, dragging = false, moved = false, dragEnd = 0, lastY = 0, lastT = 0, vel = 0, pid = null, onHandle = false;
   const cur = () => { const m = /translateY\(([-\d.]+)px\)/.exec(p.style.transform); return m ? +m[1] : 0; };
-  const down = (e) => {
-    if (!sheetMQ.matches || dragging) return;                       // one finger only
-    if (e.target.closest('button:not(#grab):not(#miniBar), input, select, a, summary, label')) return;
-    if (sheetState === 'full' && p.scrollTop > 0) return;           // at full height the content scrolls first
-    dragging = true; moved = false; pid = e.pointerId; y0 = lastY = e.clientY; t0 = performance.now(); start = cur();
-    p.classList.add('instant');
+  const begin = (y, target) => {
+    if (!sheetMQ.matches || dragging) return false;
+    if (target.closest('button:not(#grab):not(#miniBar), input, select, textarea, a, summary, label, .leaflet-container')) return false;
+    const handle = !!target.closest('#grab, #miniBar');            // the grab bar and the summary bar always move the sheet
+    if (sheetState === 'full' && p.scrollTop > 0 && !handle) return false;   // elsewhere at full height the content scrolls first
+    dragging = true; moved = false; onHandle = handle; y0 = lastY = y; t0 = lastT = performance.now(); vel = 0; start = cur();
+    return true;
   };
-  const move = (e) => {
-    if (!dragging || e.pointerId !== pid) return;
-    lastY = e.clientY; let dy = e.clientY - y0;
-    if (Math.abs(dy) > 4 && !moved) { moved = true; try { p.setPointerCapture(pid); } catch (err) {} }
-    if (!moved) return;
-    let y = start + dy;
-    if (y < 0) y = -Math.pow(-y, 0.6);                              // friction above the top instead of a hard stop
-    const maxY = sheetY('mini'); if (y > maxY) y = maxY + Math.pow(y - maxY, 0.6);
-    p.style.transform = `translateY(${y}px)`;
-    e.preventDefault();
+  const drag = (y) => {                                             // returns true while the sheet follows the finger
+    if (!dragging) return false;
+    const dy = y - y0;
+    if (!moved) {
+      if (Math.abs(dy) < 5) return false;
+      if (sheetState === 'full' && dy < 0) { dragging = false; return false; }   // at full height an upward swipe scrolls the content
+      moved = true; p.classList.add('instant');
+    }
+    const now = performance.now();
+    vel = 0.7 * vel + 0.3 * ((y - lastY) / Math.max(1, now - lastT));            // smoothed px/ms, for the flick
+    lastY = y; lastT = now;
+    let ny = start + dy;
+    if (ny < 0) ny = -Math.pow(-ny, 0.6);                           // friction above the top instead of a hard stop
+    const maxY = sheetY('mini'); if (ny > maxY) ny = maxY + Math.pow(ny - maxY, 0.6);
+    p.style.transform = `translateY(${ny}px)`;
+    return true;
   };
-  const up = (e) => {
-    if (!dragging || e.pointerId !== pid) return;
+  const end = () => {
+    if (!dragging) return;
     dragging = false; p.classList.remove('instant');
     if (!moved) return;
     dragEnd = performance.now();
-    const endY = e.type === 'pointercancel' ? lastY : e.clientY;          // a cancelled pointer reports no usable position
-    const dy = endY - y0, v = e.type === 'pointercancel' ? 0 : dy / Math.max(1, performance.now() - t0);   // px per ms; a quick flick is enough
-    const y = cur(), snaps = ['full', 'half', 'peek', 'mini'].map(s => [s, sheetY(s)]);
+    const y = cur(), order = ['full', 'half', 'peek', 'mini'];
     let target;
-    if (Math.abs(v) > 0.45) {
-      const order = ['full', 'half', 'peek', 'mini'], i = order.indexOf(sheetState);
-      target = v < 0 ? order[Math.max(0, i - 1)] : order[Math.min(3, i + 1)];
-      if (v < 0 && y < sheetY('half') - 40) target = 'full';
-    } else target = snaps.reduce((a, b) => Math.abs(b[1] - y) < Math.abs(a[1] - y) ? b : a)[0];
+    if (Math.abs(vel) > 0.35) {                                     // a flick goes to the next stop in its direction
+      const ys = order.map(st => [st, sheetY(st)]);
+      const ahead = vel < 0 ? ys.filter(q => q[1] < y - 8).sort((m, n) => n[1] - m[1]) : ys.filter(q => q[1] > y + 8).sort((m, n) => m[1] - n[1]);
+      target = ahead.length ? ahead[0][0] : (vel < 0 ? 'full' : 'mini');
+    } else target = order.reduce((m, st) => Math.abs(sheetY(st) - y) < Math.abs(sheetY(m) - y) ? st : m, order[0]);
     sheetTo(target);
   };
-  handleZone.addEventListener('pointerdown', down);
-  p.addEventListener('pointerdown', (e) => { if (sheetMQ.matches && sheetState !== 'full' && !handleZone.contains(e.target)) down(e); });
-  window.addEventListener('pointermove', move, { passive: false });
-  window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
-  p.addEventListener('touchmove', (e) => { if (dragging && moved && e.cancelable) e.preventDefault(); }, { passive: false });
+  p.addEventListener('touchstart', (e) => { if (e.touches.length === 1) begin(e.touches[0].clientY, e.target); else if (dragging) end(); }, { passive: true });
+  p.addEventListener('touchmove', (e) => {
+    if (!dragging || e.touches.length !== 1) return;
+    const y = e.touches[0].clientY;
+    if (!moved && sheetState === 'full' && y < y0 && !onHandle) { dragging = false; return; }   // upward at full height: let the content scroll
+    if (e.cancelable) e.preventDefault();                           // from the very first move, or Safari commits to scrolling the page
+    drag(y);
+  }, { passive: false });
+  p.addEventListener('touchend', end); p.addEventListener('touchcancel', end);
+  p.addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') return; if (begin(e.clientY, e.target)) pid = e.pointerId; });
+  window.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch' || e.pointerId !== pid) return; if (drag(e.clientY)) { try { p.setPointerCapture(pid); } catch (err) {} e.preventDefault(); } });
+  const pUp = (e) => { if (e.pointerType === 'touch' || e.pointerId !== pid) return; pid = null; end(); };
+  window.addEventListener('pointerup', pUp); window.addEventListener('pointercancel', pUp);
   grab.onclick = () => performance.now() - dragEnd < 300 ? null : sheetTo(sheetState === 'mini' || sheetState === 'peek' ? 'half' : sheetState === 'half' ? 'full' : 'mini');
   $('#miniBar').onclick = () => performance.now() - dragEnd < 300 ? null : sheetTo(sheetState === 'mini' ? 'peek' : 'mini');
   // the mini bar repeats the headline of the result card, so the collapsed sheet still says what the map shows
@@ -3197,7 +3223,7 @@ function initSheet() {
   syncMini();
   const apply = () => { if (sheetMQ.matches) sheetTo(sheetState, true); else { p.style.transform = ''; p.dataset.sheet = ''; document.documentElement.style.removeProperty('--sheet-vis'); } fixMapSize(); };
   try { sheetMQ.addEventListener('change', apply); } catch (e) { /* old Safari */ }
-  window.addEventListener('resize', () => { if (sheetMQ.matches) sheetTo(sheetState, true); });
+  window.addEventListener('resize', () => { if (sheetMQ.matches && !dragging) sheetTo(sheetState, true); });   // iOS resizes while the address bar slides
   apply();
 }
 
