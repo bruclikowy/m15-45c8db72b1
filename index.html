@@ -647,6 +647,22 @@
       <div id="addrResult" class="mt-2" role="status" aria-live="polite"></div>
       <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
     </section>
+
+    <section class="blk" id="swapBlk" aria-labelledby="hSwap">
+      <h2 id="hSwap">Swap your flat</h2>
+      <p class="fine-note">Sell the flat you have, buy a smaller one where every wish is met: see how much money is left.</p>
+      <form id="swapForm" autocomplete="off" novalidate>
+        <div class="addrrow mt-2">
+          <input id="swapAddr" type="text" enterkeyhint="go" maxlength="120" placeholder="Your flat now, e.g. ul. Puławska 300" aria-label="Address of the flat you have now">
+          <button id="swapBtn" class="btn primary" type="submit">Count</button>
+        </div>
+        <div class="addrrow mt-2">
+          <label class="small" for="swapNow">Now, m²</label><input id="swapNow" type="text" inputmode="numeric" maxlength="3" value="72">
+          <label class="small" for="swapNew">New, m²</label><input id="swapNew" type="text" inputmode="numeric" maxlength="3" value="48">
+        </div>
+      </form>
+      <div id="swapResult" class="mt-2" role="status" aria-live="polite"></div>
+    </section>
     <div class="folds">
       <details class="fold">
         <summary>Places in the green area <span class="cnt" id="poiCount"></span></summary>
@@ -2300,6 +2316,7 @@ function render(res) {
   $('#pois').style.opacity = light ? '.45' : '';
   if (!light) $('#poiCount').textContent = '';
   state.lastZone = null; state.lastGrid = null; state.lastEmpty = !!(res.empty || res.error);
+  if (state.swap && !light) queueMicrotask(swapRun);   // re-price the swap once this render has set the new zone
   $('#nearList').innerHTML = ''; $('#exportBtn').disabled = true;
   state.lastLayers = res.layers || [];
 
@@ -2796,7 +2813,7 @@ function priceDoorRow(pr) { return `<div class="door-row door-price"><span class
 function priceSource(pr) { return `<div class="door-c">Flat price: median of ${pr.n} real flat sales within ${pr.radius} m, ${pr.from.slice(0, 4)}–${pr.to.slice(0, 4)}. Source: Rejestr Cen Nieruchomości (GUGiK).</div>`; }
 function priceBlock(lat, lon) {
   const pr = priceAt(lat, lon);
-  return pr ? `<div class="door">${priceDoorRow(pr)}${priceSource(pr)}</div>` : '';
+  return pr ? `<div class="door">${priceDoorRow(pr)}${swapLine(lat, lon)}${priceSource(pr)}</div>` : '';
 }
 function doorReport(a) {
   const pt = turf.point([a.lon, a.lat]);
@@ -2957,6 +2974,119 @@ async function checkAddress() {
     gAddr.clearLayers(); state.addr = null; state.addrB = null;
     addrMessage(geoFail(e), 'warn');
   } finally { nomBusy = false; $('#addrBtn').disabled = false; }
+}
+
+/* ---------- swap: sell the flat you have, buy a smaller one inside the green area ---------- */
+// Uses only the RCN medians already in data.json (d.price): value now = median zł/m² at the address × m²,
+// then every 200 m price cell inside the green area is priced at the wanted size. Medians, never single sales.
+map.createPane('swap').style.zIndex = 425;               // over the zone fill, under places and the clicked spot
+const gSwap = L.layerGroup().addTo(map);
+const swapRenderer = L.canvas({ pane: 'swap', padding: 0.3 });
+const SWAP_LOT = '#1d4f91', SWAP_KEEP = '#5b8fd0', SWAP_SHORT = '#e0a21b';   // tile colours, not green so they stand apart from the zone (Emil may tune)
+function from2180(e, n) {                                // PL-1992 -> WGS84 by Newton steps on to2180 (cm-exact in Warsaw after 4 steps)
+  let lat = 52.23, lon = 21.01;
+  for (let it = 0; it < 5; it++) {
+    const p = to2180(lat, lon), h = 1e-4, pl = to2180(lat + h, lon), po = to2180(lat, lon + h);
+    const a = (pl.e - p.e) / h, b = (po.e - p.e) / h, c = (pl.n - p.n) / h, d = (po.n - p.n) / h;
+    const re = e - p.e, rn = n - p.n, det = a * d - b * c;
+    lat += (d * re - b * rn) / det; lon += (a * rn - c * re) / det;
+  }
+  return { lat, lon };
+}
+function priceCells() {                                  // [{ lat, lon, pm2, n }] for every price cell, computed once
+  const p = builtinPrice(); if (!p || !p.c) return [];
+  if (!p.cells) {
+    p.cells = [];
+    for (let k = 0; k < p.c.length; k += 4) {
+      const ll = from2180(p.e0 + (p.c[k] + 0.5) * p.cell, p.n0 + (p.c[k + 1] + 0.5) * p.cell);
+      p.cells.push({ lat: ll.lat, lon: ll.lon, pm2: p.c[k + 2], n: p.c[k + 3] });
+    }
+  }
+  return p.cells;
+}
+const zlNb = (v) => zlFmt(v).replace(/ /g, ' ');           // keeps "16 830" on one line
+const zlRound = (v) => zlNb(Math.round(v / 1000) * 1000) + ' zł';
+const swapKeep = (v) => (v >= 0 ? '+' : '−') + zlRound(Math.abs(v));
+function swapLine(lat, lon) {                            // extra row for the clicked-spot card while a swap is set
+  const s = state.swap; if (!s) return '';
+  const pr = priceAt(lat, lon); if (!pr) return '';
+  const keep = s.value - pr.pm2 * s.want;
+  return `<div class="door-row door-price"><span class="door-k">Swap</span><span class="door-n">${s.want} m² here ≈ ${zlRound(pr.pm2 * s.want)}</span><span class="door-m">${swapKeep(keep)}</span></div>`;
+}
+function swapRun() {
+  gSwap.clearLayers();
+  const s = state.swap, box = $('#swapResult'); if (!s || !box) return;
+  const head = `<div class="door"><div class="door-h">Your flat now</div>
+    <div class="door-row door-price"><span class="door-k">Value</span><span class="door-n"></span><span class="door-m">≈ ${zlRound(s.value)}</span></div>
+    <div class="door-c">${s.now} m² × ${zlNb(s.pm2)} zł/m² · ${esc(s.name.split(',').slice(0, 3).join(',').trim())} · median of ${s.n} real flat sales within ${s.radius} m.</div></div>`;
+  const note = `<div class="pp-note">Not a valuation: medians of real flat sales within 500 m (Rejestr Cen Nieruchomości, GUGiK, ${s.from.slice(0, 4)}–${s.to.slice(0, 4)}). Floor, condition and the market change the real price. The address is looked up on OpenStreetMap and not saved.</div>`;
+  L.marker([s.lat, s.lon], { title: 'Your flat now', keyboard: false, icon: L.divIcon({ className: 'addrmark', html: '<i>⌂</i>', iconSize: [28, 28], iconAnchor: [14, 14] }) }).bindPopup(`<b>Your flat now</b><br>${esc(s.name)}`).addTo(gSwap);
+  const zone = state.lastZone;
+  if (!zone || zone.error || state.lastEmpty) { box.innerHTML = head + `<div class="note mt-2">There is no green area right now, so there is nothing to swap into. Loosen a wish to see prices.</div>` + note; return; }
+  let bb; try { bb = turf.bbox(zone); } catch (e) { return; }
+  const inside = priceCells().filter(c => c.lon >= bb[0] && c.lon <= bb[2] && c.lat >= bb[1] && c.lat <= bb[3] && pointInZoneLL(zone, c.lon, c.lat));
+  if (!inside.length) { box.innerHTML = head + `<div class="note mt-2">The green area has too few flat sales (fewer than 10 within 500 m of any spot) to compare prices.</div>` + note; return; }
+  const dLat = 100 / 111320;
+  let ok = 0;
+  const groups = new Map();
+  for (const c of inside) {
+    const keep = s.value - c.pm2 * s.want;
+    if (keep >= 0) ok++;
+    if (keep >= -0.1 * s.value) {
+      const dLon = dLat / Math.cos(c.lat * Math.PI / 180);
+      L.rectangle([[c.lat - dLat, c.lon - dLon], [c.lat + dLat, c.lon + dLon]], { renderer: swapRenderer, pane: 'swap', interactive: false, stroke: false, fillColor: keep >= 0.25 * s.value ? SWAP_LOT : keep >= 0 ? SWAP_KEEP : SWAP_SHORT, fillOpacity: 0.55 }).addTo(gSwap);
+    }
+    const nm = placeName(c.lat, c.lon) || 'Unnamed area';
+    const g = groups.get(nm);
+    if (!g || c.pm2 < g.pm2) groups.set(nm, { nm, pm2: c.pm2, lat: c.lat, lon: c.lon, keep });
+  }
+  const best = [...groups.values()].sort((a, b) => b.keep - a.keep).slice(0, 5);
+  const pct = Math.round(100 * ok / inside.length);
+  const top = best[0];
+  const sum = ok
+    ? `In <b>${pct}%</b> of the green area with known prices you keep money. Best: <b>${esc(top.nm)}</b>, ${zlFmt(top.pm2)} zł/m², you keep about <b>${zlRound(top.keep)}</b>.`
+    : `Everywhere in the green area a ${s.want} m² flat costs more than yours is worth. Closest: <b>${esc(top.nm)}</b>, about <b>${zlRound(-top.keep)}</b> short. Try a smaller flat.`;
+  box.innerHTML = head + `<p class="r-lbl">A ${s.want} m² flat inside the green area</p><div class="pp-note">${sum}</div>
+    <ol class="r-index all">${best.map((g, i) => `<li><button class="r-row" type="button" data-swapfly="${g.lat},${g.lon}"><span class="ref">${i + 1}</span><span class="nm">${esc(g.nm)}<small class="ab-sub">${zlNb(g.pm2)} zł/m² · up to ${Math.floor(s.value / g.pm2)} m²</small></span><span class="ar">${swapKeep(g.keep)}</span></button></li>`).join('')}</ol>
+    <div class="pp-note">On the map: <b style="color:${SWAP_LOT}">dark blue tiles</b> = you keep a quarter of the money or more, <b style="color:${SWAP_KEEP}">light blue</b> = you keep some, <b style="color:${SWAP_SHORT}">yellow</b> = up to 10% short.</div>` + note;
+}
+function swapNum(el, lo, hi) { const v = parseFloat(String(el.value).replace(',', '.')); return v >= lo && v <= hi ? Math.round(v) : null; }
+async function checkSwap() {
+  const box = $('#swapResult');
+  const msg = (h) => { box.innerHTML = `<div class="note warn">${h}</div>`; };
+  const q = $('#swapAddr').value.trim().replace(/\s+/g, ' ');
+  const now = swapNum($('#swapNow'), 12, 400), want = swapNum($('#swapNew'), 12, 400);
+  if (q.length < 3) { msg('Type the address of the flat you have now (street and number).'); return; }
+  if (!now || !want) { msg('Type both sizes in m², between 12 and 400.'); return; }
+  if (nomBusy) return;
+  const left = nomBlockedUntil - Date.now();
+  if (left > 0) { msg(`Nominatim asked this page to slow down. Try again in ${Math.ceil(left / 1000)} s.`); return; }
+  nomBusy = true; $('#swapBtn').disabled = true; box.innerHTML = '<div class="note">Looking up the address…</div>';
+  try {
+    const hit = await geocode(q);
+    if (!hit) { msg('Nominatim found nothing for this text. Try the street and the house number, for example “Puławska 15”.'); return; }
+    if (hit.outside || !inArea(hit)) { msg(`Found <b>${esc(hit.name)}</b>, but it lies outside ${esc(AREA_NAME)}.`); return; }
+    const pr = priceAt(hit.lat, hit.lon);
+    if (!pr) { msg(`Found <b>${esc(hit.name)}</b>, but there are fewer than 10 flat sales within 500 m, so there is no fair median. Try a nearby street.`); return; }
+    state.swap = { lat: hit.lat, lon: hit.lon, name: hit.name, now, want, pm2: pr.pm2, n: pr.n, radius: pr.radius, from: pr.from, to: pr.to, value: pr.pm2 * now };
+    swapRun();
+  } catch (e) { msg(geoFail(e)); }
+  finally { nomBusy = false; $('#swapBtn').disabled = false; }
+}
+function initSwap() {
+  const f = $('#swapForm'); if (!f) return;
+  f.addEventListener('submit', e => { e.preventDefault(); checkSwap(); });
+  $('#swapResult').addEventListener('click', e => {
+    const b = e.target.closest('[data-swapfly]'); if (!b) return;
+    const [lat, lon] = b.dataset.swapfly.split(',').map(Number);
+    map.flyTo([lat, lon], 15); sheetTo('peek');
+  });
+  // a new size re-prices at once (no new lookup); the address needs Count again
+  for (const id of ['#swapNow', '#swapNew']) $(id).addEventListener('change', () => {
+    const s = state.swap; if (!s) return;
+    const now = swapNum($('#swapNow'), 12, 400), want = swapNum($('#swapNew'), 12, 400);
+    if (now && want) { s.now = now; s.want = want; s.value = s.pm2 * now; swapRun(); }
+  });
 }
 
 /* ---------- UI ---------- */
@@ -3421,6 +3551,7 @@ function initUI() {
   };
   $('#sat').oninput = (e) => setSat(e.target.value, true);
   $('#addrForm').addEventListener('submit', e => { e.preventDefault(); checkAddress(); });
+  initSwap();
   $('#addrB').addEventListener('input', syncAddrBtn);     // Enter or the button; never on input
   $('#placeForm').addEventListener('submit', e => { e.preventDefault(); addPlaceByAddress(); });
   setShape(state.shape);
