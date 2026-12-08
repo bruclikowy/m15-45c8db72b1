@@ -2892,10 +2892,20 @@ function showCompare(a, b) {
   const head = win
     ? `<b>${win} is the better fit</b><span>${win === 'A' ? A.met : B.met} of ${n} wishes met vs ${win === 'A' ? B.met : A.met} · score ${win === 'A' ? A.score : B.score} vs ${win === 'A' ? B.score : A.score}</span>`
     : `<b>A and B are about even</b><span>${A.met} of ${n} wishes met each · score ${A.score} vs ${B.score}</span>`;
+  // flat prices (RCN): shown next to the fit, never part of the score
+  const pa = priceAt(a.lat, a.lon), pb = priceAt(b.lat, b.lon);
+  const zl = (p) => p ? Math.round(p.pm2).toLocaleString('pl-PL').replace(/ /g, ' ') : '—';
+  const priceRow = (pa || pb) ? `<tr class="ab-price"><th scope="row">Flat price<span class="ab-sub">zł/m²</span></th><td><b>${zl(pa)}</b></td><td><b>${zl(pb)}</b></td></tr>` : '';
+  let priceNote = '';
+  if (pa && pb) {
+    const d = Math.round(Math.abs(pa.pm2 - pb.pm2) / Math.max(pa.pm2, pb.pm2) * 100);
+    const cheap = pa.pm2 < pb.pm2 ? 'A' : 'B';
+    priceNote = `<div class="pp-note"><b>${d < 3 ? 'Prices are about the same.' : `${cheap} is about ${d}% cheaper per m².`}</b> Median of real flat sales within ${pa.radius} m, ${pa.from.slice(0, 4)}–${pa.to.slice(0, 4)} (${pa.n} sales near A, ${pb.n} near B). Source: Rejestr Cen Nieruchomości (GUGiK).</div>`;
+  } else if (pa || pb) priceNote = `<div class="pp-note">“—”: fewer than 10 flat sales within 500 m, so no price. Source: Rejestr Cen Nieruchomości (GUGiK).</div>`;
   box.innerHTML = `<div class="ab-win ${win ? 'w' : ''}">${win ? `<span class="ab-badge${win === 'B' ? ' b' : ''}">${win}</span>` : ''}<div>${head}</div></div>
     <table class="ab-table"><thead><tr><th scope="col">Condition</th><th scope="col"><span class="ab-badge">A</span></th><th scope="col"><span class="ab-badge b">B</span></th></tr></thead>
     <tbody>${body}</tbody>
-    <tfoot><tr><th scope="row">Met</th><td>${A.met}/${n}</td><td>${B.met}/${n}</td></tr><tr><th scope="row">Score</th><td><b>${A.score}</b></td><td><b>${B.score}</b></td></tr></tfoot></table>
+    <tfoot><tr><th scope="row">Met</th><td>${A.met}/${n}</td><td>${B.met}/${n}</td></tr><tr><th scope="row">Score</th><td><b>${A.score}</b></td><td><b>${B.score}</b></td></tr>${priceRow}</tfoot></table>${priceNote}
     <div class="ab-names small muted"><div><b>A</b> ${esc(a.name)}</div><div><b>B</b> ${esc(b.name)}</div></div>
     <div class="pp-note">Score 0–100: 50 means exactly at every limit, 100 means everything on the doorstep. The highlighted cell is closer. ${state.walk ? `Distances “on foot” are estimates (straight-line × ${DETOUR}).` : 'Straight-line distances.'} Screening only: check both places on site.</div>`;
   gAddr.clearLayers();
