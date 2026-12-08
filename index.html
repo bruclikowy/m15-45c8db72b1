@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6f7f4">
 <title>Find your ideal place to live · Warsaw 15-minute city</title>
-<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme?p.theme:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||''))document.documentElement.style.setProperty('--zone',p.zc);}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||''))document.documentElement.style.setProperty('--zone',p.zc);}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.L||document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
@@ -264,6 +264,13 @@
   .addr-verdict.ok{background:var(--accent-soft);border-color:var(--accent-line)}
   .addr-verdict.no{background:var(--danger-bg);border-color:var(--danger-line)}
   .addr-miss{margin-top:8px;font-size:14px}
+  .door{margin-top:12px;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--r-sm)}
+  .door-h{font-weight:600;font-size:14px;margin-bottom:4px}
+  .door-row{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:14px;padding:3px 0}
+  .door-k{color:var(--mute)}
+  .door-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .door-m{font-variant-numeric:tabular-nums;font-weight:600}
+  .door-c{margin-top:6px;font-size:13px;color:var(--mute)}
   .addrrow{align-items:center}
   .addr-verdict{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .addr-score{font-size:20px;line-height:1;white-space:nowrap}.addr-score small{font-size:12px;font-weight:700;color:var(--mute)}
@@ -2587,6 +2594,40 @@ function addrMarker(a, letter, inside) {
 }
 function inArea(a) { return !AREA || turf.booleanPointInPolygon(turf.point([a.lon, a.lat]), AREA); }
 
+// "What is by the door": nearest named place per everyday category, walking minutes (straight-line × DETOUR),
+// counts within 500 m, and the nearest metro entrance for a thin line on the map. Independent of the user's wishes.
+const DOOR = [['metro', 'Metro'], ['tram', 'Tram'], ['bus', 'Bus'], ['shop', 'Shop'], ['pharmacy', 'Pharmacy'], ['clinic', 'Doctor'], ['school_primary', 'School'], ['park', 'Park']];
+const stopName = (s) => (s || '').replace(/\s+\d{1,2}$/, '').trim();     // "Emilii Plater 05" -> "Emilii Plater": one stop, many platforms
+function doorReport(a) {
+  const pt = turf.point([a.lon, a.lat]);
+  const kx = Math.cos(a.lat * Math.PI / 180) * DEG_M, ky = DEG_M;
+  const dist = (lon, lat) => Math.hypot((lon - a.lon) * kx, (lat - a.lat) * ky);
+  const rows = [];
+  for (const [cat, label] of DOOR) {
+    const n = nearest({ cat }, pt);
+    const nm = (cat === 'bus' || cat === 'tram') ? stopName(n && n.name) : n && n.name;
+    if (n && n.d <= 2500) rows.push(`<div class="door-row"><span class="door-k">${label}</span><span class="door-n">${esc(nm || CATS[cat].label)}</span><span class="door-m">${walkMin(n.d * DETOUR)} min</span></div>`);
+  }
+  const stops = new Set();
+  for (const cat of ['bus', 'tram']) for (const o of objectsFor(cat, state.wheel)) if (o.lon != null && dist(o.lon, o.lat) <= 500) stops.add(stopName(o.name) || o.lon + ',' + o.lat);
+  const near = (cat) => objectsFor(cat, state.wheel).filter(o => {
+    if (o.rings) return o.rings.some(r => r.some(v => dist(v[0], v[1]) <= 500));
+    if (o.line) return o.line.some(v => dist(v[0], v[1]) <= 500);
+    return dist(o.lon, o.lat) <= 500;
+  }).length;
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+  const counts = [plural(near('shop'), 'shop', 'shops'), plural(near('pharmacy'), 'pharmacy', 'pharmacies'), plural(stops.size, 'stop', 'stops'), plural(near('park'), 'park', 'parks')];
+  let metro = null, best = Infinity;
+  for (const o of objectsFor('metro', state.wheel)) if (o.lon != null) { const d = dist(o.lon, o.lat); if (d < best) { best = d; metro = o; } }
+  if (best > 2500) metro = null;
+  const html = rows.length ? `<div class="door"><div class="door-h">Near the door</div>${rows.join('')}<div class="door-c">Within 500 m: ${counts.join(' · ')}</div></div>` : '';
+  return { html, metro };
+}
+function drawMetroLine(a, metro) {
+  if (!metro) return;
+  L.polyline([[a.lat, a.lon], [metro.lat, metro.lon]], { color: CATS.metro.color, weight: 3, opacity: .9, dashArray: '6 6', interactive: false }).addTo(gAddr);
+}
+
 // verdict for the stored address(es), recomputed from the loaded data whenever the conditions change (no network)
 function showAddress() {
   const a = state.addr, b = state.addrB; if (!a && !b) return;
@@ -2597,6 +2638,7 @@ function showAddress() {
   const one = a || b, letter = a ? 'A' : 'B';
   if (!inArea(one)) { addrMessage(`This address is outside ${esc(AREA_NAME)}, which is the only area this app evaluates.`, 'warn'); return; }
   const { rows, score, inside } = scoreAddress(one);
+  const door = doorReport(one);
   const failed = rows.filter(r => !r.pass);
   const k = state.walk ? 'on foot' : 'straight-line';
   const line = (r) => {
@@ -2617,9 +2659,10 @@ function showAddress() {
   }
   const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? ' (none in the data)' : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
   box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span>${inside ? 'Good: inside the green area' : 'Not inside the green area'}</span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
-    <div class="small muted mt-1">${letter} · ${esc(one.name)}</div>${miss}${rows.map(line).join('')}${drawn}
+    <div class="small muted mt-1">${letter} · ${esc(one.name)}</div>${miss}${door.html}${rows.map(line).join('')}${drawn}
     <div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'} ${state.builtin ? 'Distances are exact, but taken from the built-in <b>starter set</b> (generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.' : 'Distances are exact, taken from the OpenStreetMap places loaded in this page.'} Screening only: check the place on site.</div>`;
   gAddr.clearLayers();
+  drawMetroLine(one, door.metro);
   addrMarker(one, letter, inside);
 }
 
@@ -2769,7 +2812,7 @@ function renderPersonas() {
 
 function renderHint() {
   const h = $('#customHint');
-  if (state.persona !== 'other') { h.classList.add('hidden'); h.innerHTML = ''; return; }
+  h.classList.add('hidden'); h.innerHTML = ''; return;   // the template box was removed: the + Add list and the persona cards are enough
   h.classList.remove('hidden');
   h.innerHTML = `<p><b>Your own setup.</b> Add categories below, or start from a template:</p>
     <div class="tpls">${Object.entries(TEMPLATES).map(([k, t]) => `<button class="chip" data-tpl="${k}">${esc(t.label)}</button>`).join('')}</div>`;
@@ -2906,7 +2949,7 @@ function loadPrefs() {
   let p = null; try { p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); } catch (e) { /* ignore */ }
   let dark = false; try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* ignore */ }
   state.themeChosen = !!(p && (p.theme === 'dark' || p.theme === 'light'));     // an explicit choice wins; otherwise follow the system
-  state.theme = state.themeChosen ? p.theme : (dark ? 'dark' : 'light');
+  state.theme = state.themeChosen ? p.theme : 'light';                            // light unless the user picked dark
   if (p && /^#[0-9a-f]{6}$/i.test(p.zc || '')) state.zoneColor = p.zc;
   if (p && p.pois === false) state.showPois = false;
   if (p && CELL_SIZES.includes(p.cell)) state.cell = p.cell;
