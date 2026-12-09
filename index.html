@@ -1058,6 +1058,7 @@ const TEMPLATES = {
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtM = (m) => m < 1000 ? `${m} m` : `${+(m/1000).toFixed(2)} km`;
+const fmtAreaR = (m2) => m2 >= 1e6 ? `${Math.round(m2 / 1e6)} km²` : `${Math.round(m2 / 1e4)} ha`;   // rounded, for lists and the tour name
 const fmtArea = (m2) => m2 >= 1e6 ? `${(m2/1e6).toFixed(2)} km²` : `${(m2/1e4).toFixed(m2 < 1e5 ? 1 : 0)} ha`;
 const r5 = (v) => Math.round(v * 1e5) / 1e5;
 const avg = (pts) => ({ lat: pts.reduce((a,p)=>a+p.lat,0)/pts.length, lon: pts.reduce((a,p)=>a+p.lon,0)/pts.length });
@@ -1089,6 +1090,24 @@ let sheetState = 'peek';                            // phone bottom sheet: 'mini
 
 /* ---------- map + basemap with automatic fallback ---------- */
 const map = L.map('map', AREA ? { preferCanvas: true, maxBoundsViscosity: 0, zoomSnap: 0.25, zoomDelta: 0.5 } : { preferCanvas: true, zoomSnap: 0.25 });
+// Map moves the person can follow (Emil v18/v19): a 1.2–1.4 s glide; a plain jump with reduced motion and in lite mode
+// (Messenger & co.: a flight redraws the canvas zone every frame).
+function glideTo(target, dur = 1.2) {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
+  if (Array.isArray(target)) calm ? map.setView(target, 15) : map.flyTo(target, 15, { duration: dur });
+  else calm ? map.fitBounds(target, mapPad(30)) : map.flyToBounds(target, Object.assign({ duration: dur }, mapPad(30)));
+}
+// The big area name on the map during a tour (style .tour-name in shell.html): a new element each time, so its entry replays;
+// it goes 3 s after the glide ends, or as soon as the person moves the map.
+let tourT = 0;
+function tourName(name, sub) {
+  document.querySelectorAll('.tour-name').forEach(e => e.remove()); clearTimeout(tourT);
+  const el = document.createElement('div'); el.className = 'tour-name'; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `${esc(name)}<small>${esc(sub)}</small>`;
+  document.querySelector('.stage').appendChild(el);
+  const gone = () => { clearTimeout(tourT); map.off('movestart', gone); el.remove(); };
+  tourT = setTimeout(() => { if (!el.isConnected) return; map.once('movestart', gone); tourT = setTimeout(gone, 3000); }, 1300);   // after the 1.2 s glide (no moveend comes when the map is already there)
+}
 function homeView() {
   if (!AREA) { map.setView(CENTER, 12); return; }
   const b = AREA_BOX;
@@ -2372,14 +2391,14 @@ function drawLayers() {
 
 /* everything outside the overlap is dimmed: a world-sized polygon with the zone rings as holes (even-odd fill) */
 // 0.45 = the highest opacity at which black map labels keep 4.7:1 against the veiled land (0.50 gives 3.9:1). Computed on OSM standard colours, see the report.
-const MASK_COLOR = '#f6f7f4', MASK_OPACITY = 0.45, MASK_DARK = '#0b1210', MASK_DARK_OPACITY = 0.5;
+const MASK_COLOR = '#f6f7f4', MASK_OPACITY = 0.55, MASK_DARK = '#0b1210', MASK_DARK_OPACITY = 0.5;
 
 /* ---------- tiles mode drawing: one canvas path per colour, never thousands of SVG elements ---------- */
 const gridRenderer = L.canvas({ pane: 'zone', padding: 0.3 });
 // zone colours follow the chosen swatch; the outline gets a halo in the paper colour so it reads on any basemap
 function zoneStyle() {
   const dark = state.theme === 'dark';
-  return { fill: state.zoneColor, fillOpacity: dark ? 0.48 : 0.42, line: dark ? state.zoneColor : shade(state.zoneColor, -0.35), halo: dark ? '#0b1210' : '#ffffff' };
+  return { fill: state.zoneColor, fillOpacity: 0.5, line: dark ? state.zoneColor : shade(state.zoneColor, -0.35), halo: dark ? '#0b1210' : '#ffffff' };
 }
 function shade(hex, k) {                              // k < 0 darker, k > 0 lighter (mix with black / white)
   const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -2405,8 +2424,7 @@ function drawGridZone(res) {
   const z = zoneStyle();
   if (g.nFull) L.polygon(hexRings(g, g.full), { pane: 'zone', renderer: gridRenderer, stroke: false, fillColor: z.fill, fillOpacity: z.fillOpacity, interactive: false }).addTo(gZone);
   const lines = zoneOutline(res.zone);
-  L.polyline(lines, { pane: 'zone', renderer: gridRenderer, interactive: false, color: z.halo, weight: 8, opacity: 0.95, lineJoin: 'round', smoothFactor: 0 }).addTo(gZone);
-  L.polyline(lines, { pane: 'zone', renderer: gridRenderer, interactive: false, color: z.line, weight: 3, lineJoin: 'round', smoothFactor: 0 }).addTo(gZone);
+  L.polyline(lines, { pane: 'zone', renderer: gridRenderer, interactive: false, color: z.line, weight: 2, lineJoin: 'round', smoothFactor: 0 }).addTo(gZone);   // variant A (Emil): no white halo, 2 px line
 }
 function showDebug(raw, engineMs, renderMs) {          // ?debug=1: where the time goes, in this browser
   const el = $('#debug'); if (!el) return;
@@ -2584,9 +2602,8 @@ function render(res) {
   if (grid) drawGridZone(res);
   else {
     const z = zoneStyle();
-    L.geoJSON(zone, { pane: 'zone', interactive: false, style: { color: z.halo, weight: 8, fill: false, opacity: 0.95 } }).addTo(gZone);
     L.geoJSON(zone, { pane: 'zone', interactive: false,
-      style: { color: z.line, weight: 3, fillColor: z.fill, fillOpacity: z.fillOpacity } }).addTo(gZone);
+      style: { color: z.line, weight: 2, fillColor: z.fill, fillOpacity: z.fillOpacity } }).addTo(gZone);
   }
 
   const index = [], labelled = [];                   // the plan's index: named areas with their grid square, largest first
@@ -2598,7 +2615,7 @@ function render(res) {
     if (labelled.length < 3 && !crowded) labelled.push({ lat: c[1], lon: c[0] });
     else return;
     L.tooltip({ permanent: true, direction: 'center', className: 'zone-label' })
-      .setLatLng([c[1], c[0]]).setContent(`<span class="zl-ref">${ref}</span>${esc(nm || 'Ideal zone')} · ${apx}${fmtArea(x.a)}`).addTo(gZone);
+      .setLatLng([c[1], c[0]]).setContent(`<span class="zl-ref">${ref}</span>${esc(nm || 'Ideal zone')}`).addTo(gZone);   // name only: on a phone the area figure covered the zone (Emil)
   });
 
   const approx = state.filters.filter(f => f.approx);
@@ -2612,15 +2629,22 @@ function render(res) {
         <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span> in ${nParts} area${nParts > 1 ? 's' : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met${state.shape === 'grid' ? ` · ${state.cell} m tiles` : ''}</div></div>
         <button id="fitZone" class="iconbtn" title="Zoom to the zone" aria-label="Zoom to the zone">${ICON.focus}</button>
       </div>
-      ${index.length ? `<p class="r-lbl">Largest areas</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtArea(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
+      ${index.length ? `<p class="r-lbl">Largest areas</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtAreaR(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
       ${approx.length ? `<p class="r-note warn">${approx.map(f => esc(f.name)).join(', ')}: straight-line estimate, not a routed trip.</p>` : ''}
     </div>
     ${wcNote()}`;
   if (!light) announce(`${grid ? 'About ' : ''}${fmtArea(total)} qualify in ${nParts} separate area${nParts > 1 ? 's' : ''}; all ${nc} active condition${nc > 1 ? 's' : ''} hold.`);
-  $('#fitZone').onclick = () => { try { map.fitBounds(L.geoJSON(zone).getBounds(), mapPad(30)); } catch (e) {} };
+  $('#fitZone').onclick = () => { try { glideTo(L.geoJSON(zone).getBounds()); } catch (e) {} };
+  if (state.glideNext) {                              // just picked a person on the welcome: glide from all of Warsaw into the zone
+    state.glideNext = false;
+    try { const bb = L.geoJSON(zone).getBounds(); setTimeout(() => glideTo(bb, 1.4), Math.max(0, state.glideAt - performance.now())); } catch (e) {}
+  }
   const more = $('#resMore');
   if (more) more.onclick = () => { state.resAll = !state.resAll; box.querySelector('.r-index').classList.toggle('all', state.resAll); more.setAttribute('aria-expanded', String(state.resAll)); more.textContent = state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`; };
-  box.querySelectorAll('[data-fly]').forEach(b => b.onclick = () => { const [la, lo] = b.dataset.fly.split(',').map(Number); map.flyTo([la, lo], 15); sheetTo('peek'); });
+  box.querySelectorAll('[data-fly]').forEach((b, i) => b.onclick = () => {
+    const [la, lo] = b.dataset.fly.split(',').map(Number), r = index[i];
+    sheetTo('peek'); glideTo([la, lo]); if (r) tourName(r.nm, apx + fmtAreaR(r.a));
+  });
   if (light) return;
 
   // real places: markers for active categories, highlight those inside the zone
@@ -3453,7 +3477,7 @@ function choosePersona(k) {
   const was = state.welcome;
   showWelcome(false);
   applyPersona(k);
-  if (was) { $('#panel').scrollTop = 0; if (isSheet()) { sheetTo('mini'); setTimeout(homeView, 480); } }   // phone: the map is the answer, the bar says it in one line
+  if (was) { $('#panel').scrollTop = 0; state.glideNext = true; state.glideAt = performance.now() + (isSheet() ? 600 : 250); if (isSheet()) { sheetTo('mini'); setTimeout(homeView, 480); } }   // phone: the map is the answer, the bar says it in one line
 }
 function applyPersona(k) {
   const p = PERSONAS[k]; if (!p) return;              // old share links may name a persona that no longer exists
@@ -3503,7 +3527,7 @@ function setTheme(t) {
   document.documentElement.dataset.theme = state.theme;
   const b = $('#themeBtn');
   if (b) { b.innerHTML = state.theme === 'dark' ? ICON.sun : ICON.moon; b.setAttribute('aria-label', state.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'); b.title = b.getAttribute('aria-label'); }
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = state.theme === 'dark' ? '#0b1416' : '#f3f5f7';
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = state.theme === 'dark' ? '#0e0f11' : '#fafafa';
   if (areaVeil) areaVeil.setStyle(state.theme === 'dark' ? { color: '#9fb3aa', fillColor: '#000000', fillOpacity: 0.45 } : { color: '#16201d', fillColor: '#16201d', fillOpacity: 0.22 });
   if (gPlan.getLayers().length) drawPlanGrid();
   if (state.lastRes && !state.running) render(state.lastRes);
@@ -3579,11 +3603,13 @@ function sheetHeights() {
 }
 function sheetY(st) {
   if (!document.getElementById('panel')) return 0; const h = sheetHeights(); return st === 'full' ? 0 : st === 'mini' ? h.mini : st === 'peek' ? h.peek : Math.min(h.half, h.peek); }
-function sheetTo(st, instant) {
+function sheetTo(st, instant, flick) {
   if (!sheetMQ.matches) return;
   sheetState = st;
   if (st !== 'mini') closeSpot();                                  // opening the panel puts the tapped-spot card away
   const p = $('#panel');
+  const from = +((p.style.transform.match(/translateY\(([-\d.]+)px/) || [])[1] || sheetY(st));
+  document.documentElement.style.setProperty('--sheet-dur', (flick ? 220 : Math.min(420, Math.max(220, Math.abs(sheetY(st) - from) / 1.6))) + 'ms');   // short hop fast, long ride slower (Emil)
   p.classList.toggle('instant', !!instant);
   p.style.transform = `translateY(${sheetY(st)}px)`;
   p.dataset.sheet = st;
@@ -3689,7 +3715,7 @@ function initSheet() {
       const ahead = vel < 0 ? ys.filter(q => q[1] < y - 8).sort((m, n) => n[1] - m[1]) : ys.filter(q => q[1] > y + 8).sort((m, n) => m[1] - n[1]);
       target = ahead.length ? ahead[0][0] : (vel < 0 ? 'full' : 'mini');
     } else target = order.reduce((m, st) => Math.abs(sheetY(st) - y) < Math.abs(sheetY(m) - y) ? st : m, order[0]);
-    sheetTo(target);
+    sheetTo(target, false, Math.abs(vel) > 0.35);
   };
   // Touch: the sheet can be grabbed anywhere, buttons and cards included (a tap stays a tap, a swipe moves the sheet).
   // Only text fields, lists and sliders keep the finger. At full height the content scrolls first; once it is at the top,
