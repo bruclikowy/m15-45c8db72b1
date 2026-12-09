@@ -680,7 +680,7 @@
 
   /* v25 (Stasiek) tabs under the result: one group at a time; the bar sticks to the top of the panel while it scrolls.
      Undo: git tag przed-zakladkami. Emil: the look is yours to refine. */
-  .tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:8px 20px;background:var(--paper);border-bottom:1px solid var(--rule)}
+  .tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;padding:8px 20px;background:var(--paper);border-bottom:1px solid var(--rule)}
   .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:6px 1px;border:1px solid transparent;border-radius:12px;background:transparent;
        color:var(--ink-2);font:inherit;font-size:max(14px,calc(var(--fs) - 4px));font-weight:600;line-height:1.1;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .tab svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -879,9 +879,6 @@
   @media (max-width:767px){.tabs{padding:4px 8px 0;gap:0}.tab{min-height:56px}}
 
   /* "Coming soon": a quiet empty state, not a blank tab */
-  #soonBlk{display:grid;justify-items:center;gap:8px;padding:48px 24px;text-align:center}
-  #soonBlk h2{display:block;margin:0;font-size:var(--fs-big)}
-  #soonBlk .fine-note{max-width:22em;margin:0}
   .soon-ic{width:56px;height:56px;fill:none;stroke:var(--zone);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--zone) 45%,transparent))}
   .lite .soon-ic{filter:none}
 
@@ -892,7 +889,7 @@
   @media (max-width:767px){.tabs{--tpad:8px;--tgap:0px}}
   .tab::after{display:none}
   .tabs::after{content:"";position:absolute;left:var(--tpad);bottom:0;height:3px;border-radius:3px;background:var(--zone);pointer-events:none;
-               width:calc((100% - 2 * var(--tpad) - 4 * var(--tgap)) / 5 * .64);
+               width:calc((100% - 2 * var(--tpad) - 2 * var(--tgap)) / 3 * .64);   /* v33: 3 tabs (Result, Wishes, More) */
                transform:translateX(calc(var(--ix,0) * (156.25% + var(--tgap)) + 28.125%));box-shadow:0 0 8px color-mix(in srgb,var(--zone) 60%,transparent)}
   .tabs[data-on]::after{transition:transform 300ms cubic-bezier(.23,1,.32,1)}
   .lite .tabs::after{box-shadow:none}
@@ -1020,6 +1017,19 @@
   .map-hint+.r-lbl{margin-top:20px}
   .tab[data-tab=flat] span{white-space:nowrap}   /* v37 (Emil): "Check flat" fits one line like the other tabs (v34 "Current flat" took two) */
   .start-over{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:16px;font-size:var(--fs);font-weight:700}
+  .leg-min{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(92px,1.1fr);gap:8px;margin-top:12px}
+  .leg-min .chip{min-height:52px;padding:6px 4px;white-space:nowrap}
+  .leg-min .chip[aria-pressed=true]{color:var(--plate-ink);background:var(--plate);border-color:var(--plate)}
+  .leg-mbox{display:flex;align-items:center;gap:6px;min-height:52px;padding:0 10px;border:1.5px solid var(--rule-2);border-radius:12px;font-size:var(--fs);color:var(--ink-2)}
+  .leg-mbox:focus-within{outline:3px solid var(--ink);outline-offset:1px}
+  .leg-mbox input{width:100%;min-width:0;border:0;padding:0;background:transparent;font:inherit;font-weight:700;color:var(--ink);text-align:center;-moz-appearance:textfield}
+  .leg-mbox input:focus{outline:none}
+  .leg-mbox input::-webkit-inner-spin-button,.leg-mbox input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .leg-exact{margin-top:6px}
+  .leg-exact>summary{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs);color:var(--ink-2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .v-best{display:block;margin-top:6px;font-size:var(--fs);font-weight:600;line-height:1.3;color:var(--ink)}
+  .r-row .nm small{display:block;font-size:max(14px,calc(var(--fs) - 4px));font-weight:400;color:var(--ink-2)}
+  .r-row .ar small{font-size:max(14px,calc(var(--fs) - 4px));font-weight:400;color:var(--ink-2)}
   .start-over svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
@@ -1171,8 +1181,6 @@
     <div class="tabs" id="tabs" role="tablist" aria-label="Panel sections">
       <button class="tab" type="button" role="tab" data-tab="result" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Result</span></button>
       <button class="tab" type="button" role="tab" data-tab="wishes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Wishes</span></button>
-      <button class="tab" type="button" role="tab" data-tab="flat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Check flat</span></button>
-      <button class="tab" type="button" role="tab" data-tab="soon" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Soon</span></button>
       <button class="tab" type="button" role="tab" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>More</span></button>
     </div>
 
@@ -1213,7 +1221,7 @@
       <button class="btn start-over" id="startOver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Start over</button>
     </section>
 
-    <section class="blk" id="addrBlk" aria-labelledby="hAddr" data-tab="flat">
+    <section class="blk" id="addrBlk" aria-labelledby="hAddr" data-tab="more">
       <h2 id="hAddr">Is this flat OK?</h2>
       <form id="addrForm" autocomplete="off" novalidate>
         <div class="addrrow"><span class="ab-badge hidden" id="badgeA" aria-hidden="true">A</span>
@@ -1229,8 +1237,8 @@
       <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
     </section>
 
-    <section class="blk" id="swapBlk" aria-labelledby="hSwap" data-tab="flat">
-      <h2 id="hSwap">Swap your flat</h2>
+    <section class="blk" id="swapBlk" aria-labelledby="hSwap" data-tab="more">
+      <h2 id="hSwap">Selling your flat? See what you can buy</h2>
       <p class="fine-note">Sell the flat you have and buy one where every wish is met: see how much money is left, or how much more you need.</p>
       <form id="swapForm" autocomplete="off" novalidate>
         <div class="addrrow mt-2">
@@ -1243,11 +1251,6 @@
         </div>
       </form>
       <div id="swapResult" class="mt-2" role="status" aria-live="polite"></div>
-    </section>
-    <section class="blk soon" id="soonBlk" aria-labelledby="hSoon" data-tab="soon">
-      <svg class="soon-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 14v10l7 4"/></svg>
-      <h2 id="hSoon">Coming soon</h2>
-      <p class="fine-note">New tools to help you choose a flat are on the way.</p>
     </section>
     <div class="folds">
       <details class="fold" data-tab="more">
@@ -1438,11 +1441,14 @@ const CATS = {
   library:  { label: 'Library',             color: '#1B7F8C', wc: true },   // OSM amenity=library (public libraries; access=private/no dropped)
   // "away from" wish: the zone is everything at least the slider's distance from a busy road, a railway line or an airport runway
   quiet:    { label: 'Quiet: away from busy roads', color: '#4B5D73', wc: false, away: true },
+  // v33: not a place but a limit: the median price per m² of nearby flat sales (RCN, ≥ 10 sales within 500 m) must be at most the slider value
+  price:    { label: 'Flat price', color: '#8F6A00', wc: false, glyph: 'zł' },
   pin:     { label: 'Pin',                 color: '#12201c' }
 };
-const ADDABLE = ['pharmacy','clinic','park','metro','train','bus','tram','shop','bike','bikeshare','school_primary','school_secondary','university','gym','library','quiet'];
-const POI_CATS = ADDABLE.filter(c => c !== 'quiet');
-const DEFAULT_R = { pharmacy: 500, clinic: 600, park: 500, metro: 600, train: 700, bus: 300, tram: 300, shop: 600, bike: 200, bikeshare: 400, school_primary: 600, school_secondary: 1000, university: 1500, gym: 600, library: 800, quiet: 150 };
+const ADDABLE = ['pharmacy','clinic','park','metro','train','bus','tram','shop','bike','bikeshare','school_primary','school_secondary','university','gym','library','quiet','price'];
+const POI_CATS = ADDABLE.filter(c => c !== 'quiet' && c !== 'price');
+const PRICE_MIN = 8000, PRICE_MAX = 35000, PRICE_STEP = 500;   // v33: the price wish's slider (zł/m²); f.radius holds the limit
+const DEFAULT_R = { pharmacy: 500, clinic: 600, park: 500, metro: 600, train: 700, bus: 300, tram: 300, shop: 600, bike: 200, bikeshare: 400, school_primary: 600, school_secondary: 1000, university: 1500, gym: 600, library: 800, quiet: 150, price: 16000 };
 const AIR_M = 3000;                                    // airport runways count as noise this far out, whatever the slider says (approach paths are loud)
 const QUIET_KIND = { r: 'busy road', t: 'railway line', a: 'airport runway' };
 // links and saved data from before metro / train / bus / tram were split
@@ -1889,6 +1895,7 @@ function setData(d, source, fetchedAt) {
   wcStats.clear();
   for (const k of Object.keys(emptyData())) if (!d[k]) d[k] = [];
   if (!d.quiet.length) d.quiet = builtinQuiet();       // live / cached OSM data has no noise sources: they come from the embedded snapshot only
+  if (!d.price) { try { d.price = builtinJSON().price || null; } catch (e) { d.price = null; } }   // v33: same for the flat prices (the price wish needs them in the worker)
   state.data = d; state.source = source; state.fetchedAt = fetchedAt; state.builtin = false;                    // the embedded set is a real OpenStreetMap snapshot, not generated starter data
   bufCache.clear(); zoneCache.clear(); gridMaskCache.clear();
   if (worker) worker.postMessage({ type: 'data', data: state.data });
@@ -2132,6 +2139,7 @@ function layerKey(f, wheel, walk) {
 }
 
 function objectsFor(cat, wheel) {
+  if (cat === 'price') return [];
   let out = [];
   for (const c of expand(cat)) out = out.concat(state.data[c] || []);
   // strict: only wheelchair=yes; optimistic: yes + untagged (drops "no" and "limited"); categories without a wheelchair tag are never filtered
@@ -2179,6 +2187,12 @@ function bufferFor(f, wheel, walk) {
       }
       f.approx = false;
       return turf.circle([f.lon, f.lat], R, { steps: 48, units: 'meters' });
+    }
+    if (f.cat === 'price') {                            // v33: smooth mode takes the price tiles' outline (prices exist per 200 m cell only)
+      const G = gridSpec(50), m = gridMaskFor(f, wheel, walk, G);
+      const res = m && !m.error ? gridFeature(traceCells(G, m)) : null;
+      cacheSet(bufCache, key, res, 80);
+      return res;
     }
     const objs = objectsFor(f.cat, wheel);
     if (!objs.length) { cacheSet(bufCache, key, null, 80); return null; }
@@ -2259,7 +2273,7 @@ function clipToArea(zone) {                          // AREA null: unchanged. El
 function findRelax(fs, wheel, walk) {
   let best = null;
   for (const f of fs) {
-    if ((f.cat === 'pin' && f.mode === 'time') || f.cat === 'quiet') continue;   // a larger distance from noise never helps
+    if ((f.cat === 'pin' && f.mode === 'time') || f.cat === 'quiet' || f.cat === 'price') continue;   // a larger distance from noise never helps; a higher price limit is the user's call
     for (const inc of [100, 200, 300, 500, 800]) {
       if (f.radius + inc > RADIUS_MAX) break;
       const tmp = fs.map(g => g === f ? Object.assign({}, g, { radius: g.radius + inc }) : g);
@@ -2365,6 +2379,15 @@ function gridMaskFor(f, wheel, walk, G) {
           for (const p of polys) fillRing(G, mask, p[0].map(q => gridXY(G, q)));
         } else { f.approx = true; splatDisc(G, mask, px, py, SPEED_M_PER_MIN[f.profile] * f.minutes / DETOUR); }
       } else { f.approx = false; splatDisc(G, mask, px, py, walk ? f.radius / DETOUR : f.radius); }
+    } else if (f.cat === 'price') {                   // v33: tiles whose median flat price (200 m RCN cells) is at most the limit; no price known = not included
+      const p = state.data && state.data.price;
+      if (!p || !p.c) { cacheSet(gridMaskCache, key, null, 160); return null; }
+      if (!p.idx) { p.idx = new Map(); for (let k = 0; k < p.c.length; k += 4) p.idx.set(p.c[k] + ',' + p.c[k + 1], k); }
+      for (let i = 0; i < G.N; i++) {
+        const q = to2180(G.lat0 + G.cy[i] / G.ky, G.lon0 + G.cx[i] / G.kx);
+        const k = p.idx.get(Math.floor((q.e - p.e0) / p.cell) + ',' + Math.floor((q.n - p.n0) / p.cell));
+        if (k != null && p.c[k + 2] <= f.radius) mask[i] = 1;
+      }
     } else {
       const objs = objectsFor(f.cat, wheel);
       if (!objs.length) { cacheSet(gridMaskCache, key, null, 160); return null; }
@@ -2559,7 +2582,7 @@ function gridEngine(req, fs) {
 function gridRelax(fs, req, G) {                       // smallest radius increase that makes some cell satisfy everything (same search as findRelax)
   let best = null;
   for (const f of fs) {
-    if ((f.cat === 'pin' && f.mode === 'time') || f.cat === 'quiet') continue;   // a larger distance from noise never helps
+    if ((f.cat === 'pin' && f.mode === 'time') || f.cat === 'quiet' || f.cat === 'price') continue;   // a larger distance from noise never helps; a higher price limit is the user's call
     for (const inc of [100, 200, 300, 500, 800]) {
       if (f.radius + inc > RADIUS_MAX) break;
       const tmp = fs.map(g => g === f ? Object.assign({}, g, { radius: g.radius + inc }) : g);
@@ -2653,7 +2676,7 @@ const pending = new Map();
 function buildWorkerSource() {
   const fns = [areaOf, safeIntersect, safeUnion, dedupePoints, simplifyCoords, simplifyFeature, objectsFor, isoKey, cacheGet, cacheSet, layerKey,
                bufferFor, computeZone, clipToArea, findRelax, computeNearMiss,
-               gridSpec, hexNb, splatDisc, splatSeg, pipXY, fillRing, gridXY, gridMaskFor, ringContainsLL, areaMask, traceCells, gridComponents, centresOf,
+               to2180, gridSpec, hexNb, splatDisc, splatSeg, pipXY, fillRing, gridXY, gridMaskFor, ringContainsLL, areaMask, traceCells, gridComponents, centresOf,
                gridFeature, gridHasFull, gridEngine, gridRelax, engineRun].map(f => f.toString()).join('\n');
   return `importScripts(${JSON.stringify(TURF_URL)});
 const CATS=${JSON.stringify(CATS)};
@@ -2791,7 +2814,7 @@ async function recompute() {
 
 function activeCats() {
   const s = new Set();
-  state.filters.forEach(f => { if (f.cat !== 'pin' && f.cat !== 'quiet') expand(f.cat).forEach(c => s.add(c)); });
+  state.filters.forEach(f => { if (f.cat !== 'pin' && f.cat !== 'quiet' && f.cat !== 'price') expand(f.cat).forEach(c => s.add(c)); });
   return [...s];
 }
 
@@ -3128,7 +3151,8 @@ function render(res) {
   parts.slice(0, 5).forEach((x, idx) => {
     let c = x.c; if (!c) { try { c = turf.pointOnFeature(x.p).geometry.coordinates; } catch (e) { return; } }
     const nm = placeName(c[1], c[0]), ref = gridRef(c[1], c[0]);
-    index.push({ nm: nm || 'Unnamed area', named: !!nm, ref, a: x.a, lat: c[1], lon: c[0] });
+    const pr = priceAt(c[1], c[0]);                  // v33: the median flat price at the area's centre (null: fewer than 10 sales near)
+    index.push({ nm: nm || 'Unnamed area', named: !!nm, ref, a: x.a, lat: c[1], lon: c[0], pm2: pr ? pr.pm2 : null });
     const crowded = labelled.some(p => mDist(p, { lat: c[1], lon: c[0] }) < 2800);   // labels closer than 2.8 km would overlap at city zoom
     if (labelled.length < 3 && !crowded) labelled.push({ lat: c[1], lon: c[0] });
     else return;
@@ -3140,15 +3164,18 @@ function render(res) {
   const approx = state.filters.filter(f => f.approx);
   const nc = state.filters.length;
   const pct = cityArea() ? total / cityArea() * 100 : 0;
-  const verdict = pct >= 1 ? `About <b class="v-num">${Math.round(pct)}%</b> of ${esc(AREA_NAME)} fits` : pct > 0 ? `A small part of ${esc(AREA_NAME)} fits` : `${apx}${fmtArea(total)} fits`;
+  // v33 (tester): one sentence about flats, not a bare percentage: how many areas fit, the largest one and its price
+  const top = index[0];
+  const verdict = `<b class="v-num">${nParts}</b> area${nParts > 1 ? 's fit' : ' fits'}` + (top && top.named ? `<span class="v-best">Largest: ${esc(top.nm)}${top.pm2 ? `, about ${zlFmt(top.pm2)} zł/m²` : ''}</span>` : '');
+  const pctTxt = pct >= 1 ? `about ${Math.round(pct)}% of ${esc(AREA_NAME)}` : pct > 0 ? `a small part of ${esc(AREA_NAME)}` : '';
   box.innerHTML = `<div class="result">
       <div class="r-top">
         <span class="r-sw" style="--z:${state.zoneColor}" aria-hidden="true"></span>
         <div><div class="verdict">${verdict}</div>
-        <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span> in ${nParts} area${nParts > 1 ? 's' : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met</div></div>
+        <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span>${pctTxt ? ' · ' + pctTxt : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met</div></div>
         <button id="fitZone" class="iconbtn" title="Zoom to the zone" aria-label="Zoom to the zone">${ICON.focus}</button>
       </div>
-      ${MAP_HINT}${index.length ? `<p class="r-lbl">Largest areas</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtAreaR(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
+      ${MAP_HINT}${index.length ? `<p class="r-lbl">Areas that fit, with flat prices</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}<small>${apx}${fmtAreaR(r.a)}</small></span><span class="ar">${r.pm2 ? `${zlFmt(r.pm2)} zł/m²` : '<small>no price data</small>'}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
       ${approx.length ? `<p class="r-note warn">${approx.map(f => esc(f.name)).join(', ')}: straight-line estimate, not a routed trip.</p>` : ''}
     </div>
     ${wcNote()}`;
@@ -3286,6 +3313,10 @@ function evalConditions(lat, lon, usePolygons) {
         pass = d * k <= f.radius; shortM = pass ? 0 : Math.ceil(d * k - f.radius);
       }
       name = f.name;
+    } else if (f.cat === 'price') {                   // v33: d = median zł/m² here, shortM = zł/m² over the limit, null = no price known
+      const pr = priceAt(lat, lon);
+      limit = 'up to ' + zlFmt(f.radius) + ' zł/m²';
+      if (pr) { d = pr.pm2; name = pr.n + ' sales nearby'; pass = pr.pm2 <= f.radius; shortM = pass ? 0 : pr.pm2 - f.radius; } else shortM = null;
     } else if (f.cat === 'quiet') {
       const q = quietCheck(lat, lon, f.radius);
       limit = 'at least ' + fmtM(f.radius) + ' away';
@@ -3295,7 +3326,7 @@ function evalConditions(lat, lon, usePolygons) {
       limit = fmtM(f.radius) + (state.walk ? ' on foot' : ' straight-line');
       if (n) { d = n.d; name = n.name; pass = d * k <= f.radius; shortM = pass ? 0 : Math.ceil(d * k - f.radius); } else shortM = null;   // null: no such object in the data
     }
-    if (usePolygons && poly && f.cat !== 'pin') pass = turf.booleanPointInPolygon(pt, poly);     // smooth mode: the drawn buffer decides
+    if (usePolygons && poly && f.cat !== 'pin' && f.cat !== 'price') pass = turf.booleanPointInPolygon(pt, poly);     // smooth mode: the drawn buffer decides
     rows.push({ f, d, name, pass, shortM, limit, need });
   }
   return rows;
@@ -3332,10 +3363,11 @@ function wishRow(r) {
   const f = r.f, label = f.cat === 'pin' ? f.name : catLabel(f.cat);
   let val, sub = '';
   if (f.cat === 'quiet') { val = r.d == null ? '—' : fmtM(Math.round(r.d)); sub = r.name ? 'nearest ' + esc(r.name) : ''; }
+  else if (f.cat === 'price') { val = r.d == null ? 'no data' : zlFmt(r.d) + ' zł/m²'; sub = r.d == null ? 'too few sales nearby' : r.pass ? esc(r.name) : 'wanted up to ' + zlFmt(f.radius); }
   else if (f.cat === 'pin' && f.mode === 'time') val = r.pass ? 'in reach' : 'too far';
   else if (r.d == null) val = 'none';
   else { val = walkMin(Math.round(r.d * DETOUR)) + ' min'; sub = r.name && f.cat !== 'pin' ? esc(r.name) : ''; }
-  if (!r.pass && f.cat !== 'quiet' && !(f.cat === 'pin' && f.mode === 'time') && f.radius) sub = (sub ? sub + ' · ' : '') + 'wanted within ' + walkMin(state.walk ? f.radius : f.radius * DETOUR) + ' min';
+  if (!r.pass && f.cat !== 'quiet' && f.cat !== 'price' && !(f.cat === 'pin' && f.mode === 'time') && f.radius) sub = (sub ? sub + ' · ' : '') + 'wanted within ' + walkMin(state.walk ? f.radius : f.radius * DETOUR) + ' min';
   return `<li class="wr ${r.pass ? 'ok' : 'no'}"><span class="wr-ic">${r.pass ? SVG_TICK : SVG_CROSS}</span><span class="wr-n">${esc(label)}${sub ? `<small>${sub}</small>` : ''}</span><span class="wr-m">${val}<span class="sr-only">${r.pass ? ', close enough' : ', too far'}</span></span></li>`;
 }
 function addrLine(name) {                            // "Centrum Finansowe Puławska, 15, Puławska, Stary Mokotów, Mokotów, Warszawa, …" -> "Puławska 15, Stary Mokotów"
@@ -3364,6 +3396,7 @@ function probe(ll) {
       let detail;
       if (f.cat === 'pin') detail = f.mode === 'time' ? (r.pass ? 'inside the travel-time area' : 'outside the travel-time area') + ` (${fmtM(Math.round(r.d))} straight-line)` : both(Math.round(r.d));
       else if (f.cat === 'quiet') detail = quietText(r);
+      else if (f.cat === 'price') detail = r.d != null ? `median ${zlFmt(r.d)} zł/m² (${esc(r.name)})` : 'too few flat sales nearby to tell';
       else detail = r.d != null ? `${both(Math.round(r.d))}${r.name ? ' · ' + esc(r.name) : ''}` : 'none in the data';
       rows.push(`<div class="pp-row"><span class="st ${r.pass ? 'ok' : 'no'}">${r.pass ? 'Met' : 'Not met'}</span><span><b>${esc(label)}</b>: ${detail} <span class="muted">(limit ${esc(r.limit)})</span></span></div>`);
     }
@@ -3436,7 +3469,7 @@ function applyHash() {
     if (o.c) setCell(o.c);
     (o.f || []).forEach(([c0, r]) => {
       if (LEGACY_MULTI[c0]) { LEGACY_MULTI[c0].forEach(cc => fs.push(newFilter(cc, clamp(r, 100, RADIUS_MAX)))); return; }
-      const c = LEGACY_CATS[c0] || c0; if (ADDABLE.includes(c)) fs.push(newFilter(c, clamp(r, 100, RADIUS_MAX)));
+      const c = LEGACY_CATS[c0] || c0; if (ADDABLE.includes(c)) fs.push(newFilter(c, c === 'price' ? r : clamp(r, 100, RADIUS_MAX)));
     });
     (o.p || []).forEach((p, i) => {
       const f = newFilter('pin', clamp(p.r, 100, RADIUS_MAX));
@@ -3539,6 +3572,7 @@ function clearAddress() { state.addr = null; state.addrB = null; gAddr.clearLaye
 // 0-100 closeness score per condition: at the limit = 50, on the spot = 100, twice the limit or more = 0.
 // Same rule for every address, so scores stay comparable (A/B now, a list of listings later).
 function condScore(r) {
+  if (r.f.cat === 'price') return { s: r.d == null ? 0.5 : r.pass ? 1 : Math.max(0, 0.5 * (2 - r.d / Math.max(1, r.f.radius))), ratio: r.d == null ? null : r.d / r.f.radius };   // v33: met = full marks (cheaper is not "better")
   if (r.f.cat === 'quiet') {                           // at the limit = 50, twice the distance or more = 100, on the road = 0
     if (r.d == null || !r.need) return { s: 1, ratio: null };
     const x = r.d / r.need;                            // 1 = exactly at the limit
@@ -3630,6 +3664,7 @@ function showAddress() {
     let detail;
     if (r.d == null) detail = 'no such place in the data';
     else if (r.f.cat === 'quiet') detail = quietText(r);
+    else if (r.f.cat === 'price') detail = `median ${zlFmt(r.d)} zł/m² (${esc(r.name)})` + (r.pass ? '' : ` — <b>${zlFmt(r.shortM)} zł/m² over</b>`);
     else if (r.f.cat === 'pin' && r.f.mode === 'time') detail = r.pass ? 'inside the travel-time area' : `outside the travel-time area${r.shortM ? `, about ${fmtM(r.shortM)} too far on foot (estimate)` : ''}`;
     else {
       const have = Math.round(r.d * (state.walk ? DETOUR : 1));
@@ -3642,7 +3677,7 @@ function showAddress() {
     const inTiles = pointInZoneLL(state.lastZone, one.lon, one.lat);
     if (inTiles !== inside) drawn = `<div class="small muted mt-1">This spot is within one tile of the zone border, so the map and this exact check can disagree.</div>`;
   }
-  const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? ' (none in the data)' : r.f.cat === 'quiet' ? ` (${fmtM(r.shortM)} too close to a ${esc(r.name)})` : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
+  const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? (r.f.cat === 'price' ? ' (no price known here)' : ' (none in the data)') : r.f.cat === 'price' ? ` (${zlFmt(r.shortM)} zł/m² over)` : r.f.cat === 'quiet' ? ` (${fmtM(r.shortM)} too close to a ${esc(r.name)})` : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
   const nOk = rows.length - failed.length;           // v31 (Emil): a calm verdict (no alarm red for a 79/100 flat), short address, wishes in minutes, details folded
   box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span class="av-t"><b>${inside ? 'Good: inside the highlighted area' : 'Outside the highlighted area'}</b><small>${nOk} of ${rows.length} wishes are close</small></span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
     <div class="addr-line" title="${esc(one.name)}"><span class="addr-pin" aria-hidden="true">${letter}</span>${esc(addrLine(one.name))}</div><ul class="wrs">${rows.map(wishRow).join('')}</ul>${door.html}
@@ -3668,6 +3703,7 @@ function showCompare(a, b) {
     if (r.d == null) v = '—';
     else if (r.f.cat === 'pin' && r.f.mode === 'time') v = r.pass ? 'in time' : 'too far';
     else if (r.f.cat === 'quiet') v = fmtM(Math.round(r.d));
+    else if (r.f.cat === 'price') v = zlFmt(r.d) + ' zł/m²';
     else v = fmtM(Math.round(r.d * k));
     return `<span class="ab-v ${r.pass ? 'ok' : 'no'}"><i aria-hidden="true"></i>${v}<span class="sr-only">${r.pass ? ', met' : ', missing'}</span></span>${r.f.cat === 'quiet' && r.d != null ? '<small class="ab-sub">from noise</small>' : ''}`;
   };
@@ -3675,7 +3711,7 @@ function showCompare(a, b) {
     const rb = B.rows[i], sa = condScore(ra).s, sb = condScore(rb).s;
     const best = Math.abs(sa - sb) < 0.02 ? '' : sa > sb ? 'A' : 'B';
     const label = ra.f.cat === 'pin' ? ra.f.name : catLabel(ra.f.cat);
-    return `<tr><th scope="row"><div class="cn">${dot(ra.f.cat, ra.f.color)}<span><b>${esc(label)}</b><span class="muted">${ra.f.cat === 'quiet' ? '' : '≤ '}${esc(ra.limit)}</span></span></div></th>
+    return `<tr><th scope="row"><div class="cn">${dot(ra.f.cat, ra.f.color)}<span><b>${esc(label)}</b><span class="muted">${ra.f.cat === 'quiet' || ra.f.cat === 'price' ? '' : '≤ '}${esc(ra.limit)}</span></span></div></th>
       <td class="${best === 'A' ? 'best' : ''}">${cell(ra)}</td><td class="${best === 'B' ? 'best' : ''}">${cell(rb)}</td></tr>`;
   }).join('');
   const head = win
@@ -3883,6 +3919,7 @@ function banner(html, isErr) {
 }
 
 function newFilter(cat, radius) {
+  if (cat === 'price') return { id: ++state.fid, cat, radius: Math.min(PRICE_MAX, Math.max(PRICE_MIN, radius || DEFAULT_R.price)), visible: true, color: CATS[cat].color };   // v33: radius = zł/m² limit
   return { id: ++state.fid, cat, radius: Math.min(radius || 400, cat === 'pin' ? PIN_MAX : SLIDER_MAX), visible: true, color: CATS[cat].color };
 }
 function touched() { if (state.persona && state.persona !== 'other') { state.persona = null; renderPersonas(); } }
@@ -3956,7 +3993,7 @@ try {   // open on a computer, closed on a phone; crossing the width (rotating a
   lgMQ.addEventListener('change', e => { legendOpen = e.matches; renderLegend(); });
 } catch (e) { /* keep open */ }
 function renderLegend() {
-  const cats = [...new Set(state.filters.filter(f => f.cat !== 'pin' && f.cat !== 'quiet').map(f => f.cat))];
+  const cats = [...new Set(state.filters.filter(f => f.cat !== 'pin' && f.cat !== 'quiet' && f.cat !== 'price').map(f => f.cat))];
   const box = $('#legend'), ul = $('#legendList'), btn = $('#legendBtn');
   box.classList.toggle('hidden', !cats.length);
   ul.innerHTML = cats.map(c => `<li>${dot(c)}${esc(CATS[c].label)}</li>`).join('');
@@ -3992,6 +4029,7 @@ function rangeOf(f) {
   const isPin = f.cat === 'pin', time = isPin && f.mode === 'time';
   if (time) return { min: 5, max: TIME_MAX, step: 1, val: f.minutes };
   if (f.cat === 'quiet') return { min: 50, max: 600, step: 25, val: f.radius };
+  if (f.cat === 'price') return { min: PRICE_MIN, max: PRICE_MAX, step: PRICE_STEP, val: f.radius };
   if (isPin) return { min: 100, max: PIN_MAX, step: 100, val: f.radius };
   return { min: 100, max: SLIDER_MAX, step: 50, val: f.radius };
 }
@@ -3999,8 +4037,25 @@ function valText(f) {
   const isPin = f.cat === 'pin';
   if (isPin && f.mode === 'time') return `${f.minutes} min`;
   if (f.cat === 'quiet') return `<span>at least ${fmtM(f.radius)}</span><small>from busy roads</small>`;
+  if (f.cat === 'price') return `<span>up to ${zlFmt(f.radius)}</span><small>zł per m²</small>`;
   if (!isPin && state.walk) return `<span>${walkMin(f.radius)} min walk</span><small>${fmtM(f.radius)}</small>`;
   return fmtM(f.radius);
+}
+// v33 (tester): walking wishes are set in minutes: three big buttons (5 / 10 / 15 min) and a box for an exact number; the metre slider
+// moves under "Exactly". Minutes are walking minutes at 4.5 km/h (75 m per minute), the same rule as walkMin.
+const MIN_CHOICES = [5, 10, 15];
+const exactOpen = new Set();                         // ids of wishes whose "Exactly" slider is open (kept across re-renders)
+const byMin = (f) => f.cat !== 'pin' && f.cat !== 'quiet' && f.cat !== 'price';
+const minMax = () => Math.floor((state.walk ? SLIDER_MAX : SLIDER_MAX * DETOUR) / 75);
+const minutesOf = (f) => walkMin(state.walk ? f.radius : f.radius * DETOUR);
+function setMinutes(f, m) {
+  m = Math.max(1, Math.min(minMax(), Math.round(m)));
+  f.radius = state.walk ? m * 75 : Math.round(m * 75 / DETOUR);
+}
+function minPicker(f, name) {
+  const cur = minutesOf(f);
+  return `<div class="leg-min" role="group" aria-label="${esc(name)}: how many minutes on foot">${MIN_CHOICES.map(m =>
+    `<button type="button" class="chip" data-act="min" data-m="${m}" aria-pressed="${cur === m}">${m} min</button>`).join('')}<label class="leg-mbox"><input type="number" inputmode="numeric" min="1" max="${minMax()}" step="1" value="${cur}" data-act="mins" aria-label="${esc(name)}: exact minutes on foot"><span>min</span></label></div>`;
 }
 function capText(f) {
   const isPin = f.cat === 'pin';
@@ -4043,8 +4098,9 @@ function renderFiltersNow() {
         <select data-act="mode" aria-label="How to measure ${esc(name)}"><option value="dist"${!time ? ' selected' : ''}>Distance</option><option value="time"${time ? ' selected' : ''}>Travel time</option></select>
         ${time ? `<select data-act="profile" aria-label="Transport to ${esc(name)}">${Object.entries(PROFILE_LABEL).map(([k, l]) => `<option value="${k}"${f.profile === k ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
       </div>` : ''}
-      <input type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${r.val}" style="--p:${pct}%" data-act="range" aria-label="${esc(name)} ${time ? 'minutes' : 'metres'}">
-      <div class="leg-cap">${capText(f)}</div>
+      ${byMin(f) ? `${minPicker(f, name)}<details class="leg-exact"${exactOpen.has(f.id) ? ' open' : ''}><summary>Exactly</summary>` : ''}
+      <input type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${r.val}" style="--p:${pct}%" data-act="range" aria-label="${esc(name)} ${f.cat === 'price' ? 'zł per m²' : time ? 'minutes' : 'metres'}">
+      <div class="leg-cap">${capText(f)}</div>${byMin(f) ? '</details>' : ''}
     </li>`;
   }).join('') || '<li class="leg-empty">Nothing chosen yet. Pick who will live here, or add something below.</li>';
   const n = state.filters.length;
@@ -4278,7 +4334,7 @@ function initRangeGuard(root) {
   };
   root.addEventListener('touchend', end); root.addEventListener('touchcancel', end);
 }
-// Tabs (v26): Result / Wishes / Your flat / Coming soon / More, right under the title; Result opens on every load. Sections carry data-tab; the other groups get .tab-off.
+// Tabs (v26, v33: three): Result / Wishes / More (the flat check and Swap moved into More), right under the title; Result opens on every load. Sections carry data-tab; the other groups get .tab-off.
 // The last tab is remembered. Undo the whole thing: git tag przed-zakladkami.
 function showTab(t, scroll) {
   const bar = $('#tabs'); if (!bar || !bar.querySelector(`[data-tab="${t}"]`)) return;
@@ -4480,6 +4536,7 @@ function initUI() {
   $('#orsKey').oninput = (e) => { state.orsKey = e.target.value.trim(); schedule(); };
 
   const fl = $('#filters');
+  fl.addEventListener('toggle', e => { const d = e.target; if (!d.classList || !d.classList.contains('leg-exact')) return; const id = +d.closest('.leg').dataset.id; if (d.open) exactOpen.add(id); else exactOpen.delete(id); }, true);
   initRangeGuard(fl);
   initTabs();
   fl.addEventListener('input', e => {
@@ -4487,6 +4544,7 @@ function initUI() {
     const f = state.filters.find(x => x.id == row.dataset.id); const v = +e.target.value;
     if (f.cat === 'pin' && f.mode === 'time') f.minutes = v; else f.radius = v;
     row.querySelector('.leg-val').innerHTML = valText(f);
+    if (byMin(f)) { const m = minutesOf(f); row.querySelectorAll('[data-act=min]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.m === m))); const box = row.querySelector('[data-act=mins]'); if (box) box.value = m; }
     e.target.style.setProperty('--p', Math.round((v - +e.target.min) / (+e.target.max - +e.target.min) * 100) + '%');
     state.dragging = true;
     touched(); schedule(90);
@@ -4497,11 +4555,13 @@ function initUI() {
     if (e.target.dataset.act === 'mode') { f.mode = e.target.value; renderFilters(); schedule(); }
     if (e.target.dataset.act === 'profile') { f.profile = e.target.value; renderFilters(); schedule(); }
     if (e.target.dataset.act === 'range') endDrag();     // slider released: draw places, near misses and the relax hint
+    if (e.target.dataset.act === 'mins' && f && e.target.value !== '') { setMinutes(f, +e.target.value); touched(); renderFilters(); schedule(); }   // v33: typed minutes, applied on Enter or leaving the box
   });
   fl.addEventListener('click', e => {
     const btn = e.target.closest('button[data-act]'); if (!btn) return;
     const row = btn.closest('.leg'); const f = state.filters.find(x => x.id == row.dataset.id);
     if (btn.dataset.act === 'del' && f) removeFilter(f);
+    if (btn.dataset.act === 'min' && f) { setMinutes(f, +btn.dataset.m); touched(); renderFilters(); schedule(); }
   });
 
   $('#pois').addEventListener('click', e => {
@@ -4740,9 +4800,9 @@ boot();
       if (results.dataset.quiet) { if (n) shown = parseFloat(n.textContent) || shown; const aq = results.querySelector('.r-num'), mq = aq && /([\d.]+) km²/.exec(aq.textContent); if (mq) shownKm = parseFloat(mq[1]); return; }   /* v31: theme switch, nothing enters */
       if (sliding()) { if (n) shown = parseFloat(n.textContent) || shown; const a0 = results.querySelector('.r-num'), m0 = a0 && /([\d.]+) km²/.exec(a0.textContent); if (m0) shownKm = parseFloat(m0[1]); return; }
       if (n) {
-        const to = parseFloat(n.textContent); if (count) count.kill();
-        if (isFinite(to)) { const o = { v: shown }; n.textContent = Math.round(o.v) + '%';
-          count = G.to(o, { v: to, duration: 1.1, ease: 'power3.out', onUpdate: () => { n.textContent = Math.round(o.v) + '%'; } }); shown = to; }
+        const to = parseFloat(n.textContent), suf = (n.textContent.match(/[^\d.\s]+$/) || [''])[0]; if (count) count.kill();   /* v33: the unit comes from the text ("100" areas now, "14%" before) */
+        if (isFinite(to)) { const o = { v: shown }; n.textContent = Math.round(o.v) + suf;
+          count = G.to(o, { v: to, duration: 1.1, ease: 'power3.out', onUpdate: () => { n.textContent = Math.round(o.v) + suf; } }); shown = to; }
       }
       if (rows.length) G.from(rows, { opacity: 0, x: -32, duration: 0.7, ease: OUT, stagger: { each: 0.07, ease: 'power1.in' }, delay: 0.15, clearProps: 'opacity,transform' });
       /* v30: the km² figure counts too (only km² to km², same decimals; the text node keeps its fixed tabular cell). The zone itself
