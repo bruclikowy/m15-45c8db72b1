@@ -872,6 +872,102 @@
   #soonBlk .fine-note{max-width:22em;margin:0}
   .soon-ic{width:56px;height:56px;fill:none;stroke:var(--zone);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--zone) 45%,transparent))}
   .lite .soon-ic{filter:none}
+
+  /* ---------- v30 (Emil) stage 4: motion when the map or the wishes change ----------
+     transform/opacity only; nothing moves while a slider is held (html.range-drag); reduced motion = no slides */
+  /* one cobalt line slides between the tabs (app.js showTab sets --ix; [data-on] after the first paint, so it never slides in on load) */
+  .tabs{--tpad:20px;--tgap:4px}
+  @media (max-width:767px){.tabs{--tpad:8px;--tgap:0px}}
+  .tab::after{display:none}
+  .tabs::after{content:"";position:absolute;left:var(--tpad);bottom:0;height:3px;border-radius:3px;background:var(--zone);pointer-events:none;
+               width:calc((100% - 2 * var(--tpad) - 4 * var(--tgap)) / 5 * .64);
+               transform:translateX(calc(var(--ix,0) * (156.25% + var(--tgap)) + 28.125%));box-shadow:0 0 8px color-mix(in srgb,var(--zone) 60%,transparent)}
+  .tabs[data-on]::after{transition:transform 300ms cubic-bezier(.23,1,.32,1)}
+  .lite .tabs::after{box-shadow:none}
+  /* one ink plate slides under the chosen person (app.js renderPersonas sets --ix) */
+  .personas{position:relative}
+  .persona{position:relative;z-index:1}
+  .persona[aria-pressed=true],[data-theme=dark] .persona[aria-pressed=true]{background:transparent;box-shadow:none;transition:color 200ms ease}
+  .personas::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px) / 3);border-radius:12px;background:var(--plate);
+                    box-shadow:0 1px 2px rgba(17,18,20,.18);transform:translateX(calc(var(--ix,0) * (100% + 4px)));opacity:0;pointer-events:none}
+  .personas[data-on]::before{opacity:1;transition:transform 320ms cubic-bezier(.23,1,.32,1)}
+  /* computing: the old result stays in place, dimmed (no jump), a thin cobalt line runs along its top after 0.3 s */
+  #results{position:relative}
+  #results[data-stale="1"]>*{opacity:.45;transition:opacity 200ms ease}
+  #results[data-pending="1"]::before{content:"";position:absolute;z-index:2;left:16px;right:16px;top:0;height:3px;border-radius:3px;background:var(--zone);
+                                     transform:scaleX(0);animation:calc-run 1.2s .3s cubic-bezier(.65,0,.35,1) infinite both}
+  @keyframes calc-run{0%{transform:scaleX(0);transform-origin:0 0}49%{transform:scaleX(1);transform-origin:0 0}51%{transform:scaleX(1);transform-origin:100% 0}100%{transform:scaleX(0);transform-origin:100% 0}}
+  html.range-drag #results::before{display:none}
+
+  /* ---------- v31 (Emil) stage 5: the cards answer in minutes ---------- */
+  /* verdict line of the spot card: a ring marker (cobalt and lit when everything is close, ink ring otherwise, dashed outside Warsaw) */
+  .sp-v{display:flex;align-items:center;gap:12px;margin:0 52px 8px 0;font-size:var(--fs-big);font-weight:600;line-height:1.25;color:var(--ink)}
+  .sp-v i{flex:none;width:16px;height:16px;border-radius:50%;border:2.5px solid var(--ink-2)}
+  .sp-v.all i{border-color:var(--zone);background:color-mix(in srgb,var(--zone) 22%,transparent);box-shadow:0 0 8px color-mix(in srgb,var(--zone) 55%,transparent)}
+  .sp-v.out i{border-style:dashed}
+  .lite .sp-v.all i{box-shadow:none}
+  /* one wish per row: tick (cobalt) or cross (ink 2), the wish and the place, the walk in minutes in a tabular cell */
+  .wrs{margin:0;padding:0;list-style:none}
+  .wr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--rule)}
+  .wr:first-child{border-top:0}
+  .wr-ic{display:flex;padding-top:1px}
+  .wr-ic svg{width:24px;height:24px;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .wr.ok .wr-ic svg{stroke:var(--zone)}
+  .wr.no .wr-ic svg{stroke:var(--ink-2)}
+  .wr-n{min-width:0;font-weight:600;overflow-wrap:anywhere}
+  .wr-n small{display:block;margin-top:2px;font-size:max(15px,calc(var(--fs) - 3px));font-weight:400;line-height:1.35;color:var(--ink-2)}
+  .wr-m{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .wr.no .wr-m{color:var(--ink-2)}
+  /* the exact numbers stay one tap away */
+  .sp-more{margin-top:8px;border-top:1px solid var(--rule)}
+  .sp-more>summary{display:flex;align-items:center;min-height:48px;font-weight:600;color:var(--ink);cursor:pointer;list-style:none}
+  .sp-more>summary::-webkit-details-marker{display:none}
+  .sp-more>summary::after{content:"";width:8px;height:8px;margin:0 0 4px 12px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform 200ms cubic-bezier(.23,1,.32,1)}
+  .sp-more[open]>summary::after{margin-bottom:-4px;transform:rotate(-135deg)}
+  .sp-more>summary:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:6px}
+  .sp-more .pp-row,.sp-more .addr-miss{font-size:max(15px,calc(var(--fs) - 2px))}
+  .sp-more .pp-note{margin-bottom:8px}
+  /* address verdict: calm. Inside = a cobalt tint and a cobalt score; outside = neutral (no alarm red for a 79/100 flat) */
+  .addr-verdict,[data-theme=dark] .addr-verdict{align-items:center;color:var(--ink);background:color-mix(in srgb,var(--zone) 9%,var(--sheet));border:1.5px solid color-mix(in srgb,var(--zone) 45%,transparent)}
+  .addr-verdict.no,[data-theme=dark] .addr-verdict.no{color:var(--ink);background:var(--sunk);border-color:var(--rule-2)}
+  .av-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .av-t small{font-size:max(15px,calc(var(--fs) - 3px));font-weight:400;color:var(--ink-2)}
+  .addr-verdict .addr-score{color:var(--zone)}
+  .addr-verdict.no .addr-score{color:var(--ink)}
+  .addr-line{display:flex;align-items:center;gap:12px;margin:16px 0 4px;font-weight:600;overflow-wrap:anywhere}
+  .addr-pin{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:15px;font-weight:700;color:var(--plate-ink);background:var(--plate);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--zone)}
+  #addrResult .wrs{margin-top:4px}
+  /* the letter pin on the map gets the same cobalt ring */
+  .addrmark i{box-shadow:0 0 0 3px #fff,0 0 0 5.5px var(--zone),0 2px 8px rgba(17,18,20,.25)}
+  /* "Near the door": long names wrap instead of "Politechnika…" */
+  .door-n{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
+  .door-n:empty{display:none}
+  /* the price row: label and figure on one line, "72 sales nearby" under them (it was squeezed to nothing in the narrow spot card) */
+  .door-price{grid-template-columns:minmax(0,1fr) auto;row-gap:0}
+  .door-price .door-k{grid-row:1;grid-column:1}
+  .door-price .door-m{grid-row:1;grid-column:2}
+  .door-price .door-n{grid-row:2;grid-column:1 / -1;font-size:max(15px,calc(var(--fs) - 3px));color:var(--ink-2)}
+  /* Swap list: a bar per area in its tile colour, scaled to the best one; the bars grow once from the left */
+  .sw-bar{display:block;width:calc(var(--w) * 1%);height:5px;margin-top:6px;border-radius:3px;background:var(--c);transform-origin:0 50%;animation:bar-grow 700ms cubic-bezier(.23,1,.32,1) calc(var(--i,0) * 60ms + 150ms) both}
+  @keyframes bar-grow{from{transform:scaleX(0)}}
+  .sw-list .ar{min-width:11ch;text-align:right;font-variant-numeric:tabular-nums}
+  .sw-list .r-row .nm{white-space:normal;overflow:visible}
+  .sw-list .ab-sub{overflow-wrap:break-word}
+  @media (prefers-reduced-motion:reduce){.sw-bar{animation:none}}
+  /* empty start (Choose myself): the everyday wishes as tiles, two columns, 64 px tall */
+  .wish-empty{padding:4px 0}
+  .we-h{margin:0;font-size:var(--fs-big);font-weight:600;color:var(--ink)}
+  .we-sub{margin:4px 0 16px;color:var(--ink-2)}
+  .wish-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .wtile{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 14px;font:inherit;font-weight:600;text-align:left;color:var(--ink);background:var(--sheet);border:1.5px solid var(--rule-2);border-radius:14px;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1),border-color 160ms ease}
+  .wtile span{min-width:0;overflow-wrap:anywhere;line-height:1.25}
+  .wtile:active{transform:scale(.97)}
+  @media (hover:hover) and (pointer:fine){.wtile:hover{border-color:var(--ink-2)}}
+  .wtile:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  @media (prefers-reduced-motion:reduce){
+    .tabs[data-on]::after,.personas[data-on]::before{transition:none}
+    #results[data-pending="1"]::before{animation:none;transform:none;opacity:.6}
+  }
 </style>
 </head>
 <body>
@@ -2712,14 +2808,52 @@ map.on('zoomend', () => {
   if (d.glow) d.glow.setStyle({ weight: z.weight * 3.6 }); if (d.core) d.core.setStyle({ weight: Math.max(0.8, z.weight * 0.3) });
   if (litArea) lightArea(litArea, true);
 });
+// v30 (Emil) stage 4: motion helpers for the map layers. Only the opacity of whole panes moves (composited, cheap on a weak phone);
+// nothing moves while a slider is held (state.dragging), reduced motion gets a 160 ms fade.
+const calmMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+const paneT = {};
+function paneFade(name, from, to, ms, keep) {         // keep: leave the end value inline (else CSS rules take over again afterwards)
+  const el = map.getPane(name); if (!el) return;
+  clearTimeout(paneT[name]); el.style.transition = 'none'; el.style.opacity = String(from);
+  if (ms > 0) { void el.offsetWidth; el.style.transition = 'opacity ' + ms + 'ms cubic-bezier(.23,1,.32,1)'; el.style.opacity = String(to); }
+  else el.style.opacity = String(to);
+  if (!keep) paneT[name] = setTimeout(() => { el.style.transition = ''; el.style.opacity = ''; }, ms + 40);
+}
+// the old zone hands over to the new one: a faint copy (fill + tube) stays in its own pane and goes out while the new zone lights
+map.createPane('zoneOld').style.zIndex = 419;
+const oldRenderer = L.canvas({ pane: 'zoneOld', padding: 0.3 });
+const gOld = L.layerGroup().addTo(map);
+let ghostT = 0;
+function ghostZone(level) {                          // level 1 = as it was (a crossfade follows), 0.35 = dimmed while a new zone is computed
+  if (!zoneDrawn || !gZone.hasLayer(zoneDrawn.fill) || state.dragging) return false;
+  clearTimeout(ghostT); gOld.clearLayers();
+  const z = zoneStyle(), ll = zoneDrawn.fill.getLatLngs(), base = { pane: 'zoneOld', renderer: oldRenderer, interactive: false, lineJoin: 'round', lineCap: 'round' };
+  L.polygon(ll, Object.assign({}, base, { stroke: false, fillColor: z.fill, fillOpacity: z.fillOpacity })).addTo(gOld);
+  L.polygon(ll, Object.assign({}, base, { fill: false, color: z.line, weight: z.weight, opacity: 1 })).addTo(gOld);
+  paneFade('zoneOld', 1, level, level < 1 && !calmMQ.matches ? 300 : 0, true);
+  return true;
+}
+function handOver() {                                // the new zone switches on; the ghost (if any) goes out
+  const ms = state.dragging ? 0 : calmMQ.matches ? 160 : 560;
+  paneFade('zone', ms ? 0 : 1, 1, ms);
+  if (gOld.getLayers().length) {
+    const el = map.getPane('zoneOld'); paneFade('zoneOld', +(el.style.opacity || 1), 0, ms ? Math.round(ms * 0.8) : 0, true);
+    clearTimeout(ghostT); ghostT = setTimeout(() => gOld.clearLayers(), ms + 80);
+  }
+}
 // v29 (Emil, zone only): pointing at a row of "Largest areas" lights that area brighter on the map; a click keeps it lit while its tour runs
+// v30: the light lives in its own pane, so it eases in (200 ms) and out instead of blinking
+map.createPane('lit').style.zIndex = 421;
+const litRenderer = L.canvas({ pane: 'lit', padding: 0.3 });
 const gLit = L.layerGroup().addTo(map);
-let litArea = null, litHold = 0;
+let litArea = null, litHold = 0, litOffT = 0;
 function lightArea(p, keep) {
-  if (!p) { if (!keep && Date.now() < litHold) return; gLit.clearLayers(); litArea = null; return; }
-  gLit.clearLayers(); litArea = p;
+  if (!p) { if (!keep && Date.now() < litHold) return; if (!litArea) return; litArea = null;
+    clearTimeout(litOffT); const ms = calmMQ.matches ? 0 : 200; paneFade('lit', 1, 0, ms, true); litOffT = setTimeout(() => { if (!litArea) gLit.clearLayers(); }, ms + 30); return; }
+  const again = litArea === p; clearTimeout(litOffT); gLit.clearLayers(); litArea = p;
+  if (!again) paneFade('lit', 0, 1, calmMQ.matches ? 0 : 200, true); else paneFade('lit', 1, 1, 0, true);
   const z = zoneStyle(), polys = zonePolys(p, state.shape === 'grid' ? 3 : 0), lite = document.documentElement.classList.contains('lite');
-  const base = { pane: 'zone', renderer: gridRenderer, interactive: false, lineJoin: 'round', lineCap: 'round' };
+  const base = { pane: 'lit', renderer: litRenderer, interactive: false, lineJoin: 'round', lineCap: 'round' };
   L.polygon(polys, Object.assign({}, base, { stroke: false, fillColor: z.fill, fillOpacity: Math.min(0.3, z.fillOpacity * 1.1) })).addTo(gLit);   // on top of the zone's own fill
   if (!lite) L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: (z.weight + 1.5) * 3.6, opacity: 0.22 })).addTo(gLit);
   L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: z.weight + 1.5, opacity: 1 })).addTo(gLit);
@@ -2814,9 +2948,12 @@ function setPending(on) {
   }, slow ? 30000 : 8000);
 }
 function clearResultsNow() {                       // instant feedback after add/remove, before the recalculation ends
+  ghostZone(0.35);                                   // v30: the old zone dims instead of vanishing while the new one is computed
   gFilters.clearLayers(); gMask.clearLayers(); gZone.clearLayers(); gPois.clearLayers(); gPoisOut.clearLayers(); gNear.clearLayers();
   state.lastZone = null; $('#exportBtn').disabled = true; $('#nearList').innerHTML = '';
-  $('#results').innerHTML = '<div class="muted">Recalculating the overlap…</div>';
+  const rb = $('#results');                         // v30: the old result stays in place, dimmed, with a progress line (no jump); text only on first run
+  if (rb.querySelector('.result')) { rb.dataset.stale = '1'; announce('Recalculating the overlap…'); }
+  else rb.innerHTML = '<div class="muted">Recalculating the overlap…</div>';
   setPending(true);
   $('#pois').innerHTML = '<p class="pnone">Waiting for the zone…</p>'; $('#poiCount').textContent = '';
 }
@@ -2830,7 +2967,10 @@ function render(res) {
   const light = !!(state.dragging && res.zone);
   setPending(false);
   state.lastRes = res;
+  if (!light) ghostZone(1);                          // v30: the zone that is going away stays as a ghost for the crossfade
   gFilters.clearLayers(); gMask.clearLayers(); gZone.clearLayers(); gPins.clearLayers(); gNear.clearLayers();
+  handOver();
+  delete $('#results').dataset.stale;
   if (!light) { gPois.clearLayers(); gPoisOut.clearLayers(); syncPoisOut(); }
   $('#pois').style.opacity = light ? '.45' : '';
   if (!light) $('#poiCount').textContent = '';
@@ -2855,9 +2995,10 @@ function render(res) {
   const box = $('#results'), list = $('#pois');
 
   if (res.none) {
-    box.innerHTML = state.persona === 'other'
-      ? `<div class="note"><b>Choose what must be nearby.</b> Use “+ Add something nearby” below. The highlighted area appears as soon as there is one wish.</div>`
+    box.innerHTML = state.persona === 'other'   // v31 (Emil): an empty start shows the everyday wishes as big tiles, one tap adds one
+      ? `<div class="wish-empty"><p class="we-h">What must be a short walk away?</p><p class="we-sub">Tap one to start. The highlighted area appears with the first wish.</p><div class="wish-tiles">${['pharmacy', 'clinic', 'park', 'shop', 'bus', 'tram', 'metro', 'school_primary'].map(c => `<button type="button" class="wtile" data-addcat="${c}">${dot(c)}<span>${esc(CATS[c].label)}</span></button>`).join('')}</div></div>`
       : 'Add at least one wish.';
+    box.querySelectorAll('[data-addcat]').forEach(b => b.onclick = () => { const sel = $('#addCat'); sel.value = b.dataset.addcat; if (sel.onchange) sel.onchange(); });
     list.textContent = '—';
     if (!state.dragging) announce('No conditions selected.');
     return;
@@ -3103,7 +3244,11 @@ function openSpot(ll, html, w) {
   // the clicked spot gets a light pin that jumps to the next click.
   const desk = !isSheet();
   closeSpot(); map.closePopup();
-  spotMk = L.circleMarker(ll, { radius: 11, color: '#fff', weight: 3, fillColor: '#e0201b', fillOpacity: 1, interactive: false, pane: 'spot' }).addTo(map);   // strong red: must stand out on the green zone
+  const dk = state.theme === 'dark';                // v31 (Emil): an ink pin with a cobalt ring (red read as an alarm on a good spot); reads on the cobalt zone and the base map
+  spotMk = L.layerGroup([
+    L.circleMarker(ll, { radius: 19, color: state.zoneColor, weight: 2.5, opacity: 0.9, fill: false, interactive: false, pane: 'spot' }),
+    L.circleMarker(ll, { radius: 10, color: dk ? '#0e0f11' : '#fff', weight: 3, fillColor: dk ? '#f4f5f7' : '#111214', fillOpacity: 1, interactive: false, pane: 'spot' })
+  ]).addTo(map);
   const c = document.createElement('div');
   c.id = 'spotCard'; c.className = 'spot-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'This spot');
   c.innerHTML = '<button type="button" class="spot-x" aria-label="Close">×</button><div class="spot-in">' + html + '</div>';
@@ -3113,20 +3258,42 @@ function openSpot(ll, html, w) {
   const pt = map.latLngToContainerPoint(ll), top = c.getBoundingClientRect().bottom + 16;   // the dot must not hide under the card
   if (pt.y < top) map.panBy([0, pt.y - top - 30], { animate: true });
 }
+// v31 (Emil) stage 5: the cards answer in minutes. One wish per row (tick or cross, the place, the walk in minutes);
+// the exact distances and limits fold under "Exact distances". The pass/fail verdict itself is unchanged (evalConditions / scoreAddress).
+const SVG_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const SVG_CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>';
+function wishRow(r) {
+  const f = r.f, label = f.cat === 'pin' ? f.name : catLabel(f.cat);
+  let val, sub = '';
+  if (f.cat === 'quiet') { val = r.d == null ? '—' : fmtM(Math.round(r.d)); sub = r.name ? 'nearest ' + esc(r.name) : ''; }
+  else if (f.cat === 'pin' && f.mode === 'time') val = r.pass ? 'in reach' : 'too far';
+  else if (r.d == null) val = 'none';
+  else { val = walkMin(Math.round(r.d * DETOUR)) + ' min'; sub = r.name && f.cat !== 'pin' ? esc(r.name) : ''; }
+  if (!r.pass && f.cat !== 'quiet' && !(f.cat === 'pin' && f.mode === 'time') && f.radius) sub = (sub ? sub + ' · ' : '') + 'wanted within ' + walkMin(state.walk ? f.radius : f.radius * DETOUR) + ' min';
+  return `<li class="wr ${r.pass ? 'ok' : 'no'}"><span class="wr-ic">${r.pass ? SVG_TICK : SVG_CROSS}</span><span class="wr-n">${esc(label)}${sub ? `<small>${sub}</small>` : ''}</span><span class="wr-m">${val}<span class="sr-only">${r.pass ? ', close enough' : ', too far'}</span></span></li>`;
+}
+function addrLine(name) {                            // "Centrum Finansowe Puławska, 15, Puławska, Stary Mokotów, Mokotów, Warszawa, …" -> "Puławska 15, Stary Mokotów"
+  const p = String(name || '').split(',').map(x => x.trim()).filter(Boolean);
+  const i = p.findIndex((x, k) => k < p.length - 1 && /^\d+[a-z]?(\/\d+)?$/i.test(x));
+  if (i < 0) return shortAddr(name);
+  const rest = p.slice(i + 2).filter(x => !/^(warszawa|województwo|polska|\d{2}-\d{3})/i.test(x));
+  return [p[i + 1] + ' ' + p[i]].concat(rest.slice(0, 1)).join(', ');
+}
 function probe(ll) {
   if (!state.data || !state.filters.length) return;
   if (isSheet() && sheetState !== 'mini') sheetTo('mini');          // phone: the tapped spot gets the screen, the sheet steps aside
   try {
     const pt = turf.point([ll.lng, ll.lat]);
     if (AREA && !turf.booleanPointInPolygon(pt, AREA)) {
-      openSpot(ll, `<span class="pp-head">Outside ${esc(AREA_NAME)}</span><div class="pp-note">This app only evaluates places inside the area.</div>`, 260);
+      openSpot(ll, `<p class="sp-v out"><i aria-hidden="true"></i>Outside ${esc(AREA_NAME)}</p><div class="pp-note">This map only checks places inside ${esc(AREA_NAME)}.</div>`, 260);
       return;
     }
-    let ok = 0; const rows = [];
+    let ok = 0; const rows = [], wr = [];
     const both = (d) => `${fmtM(d)} straight-line · ≈ ${fmtM(Math.round(d * DETOUR))} on foot`;
     for (const r of evalConditions(ll.lat, ll.lng, state.shape !== 'grid')) {
       const f = r.f;
       if (r.pass) ok++;
+      wr.push(wishRow(r));
       const label = f.cat === 'pin' ? f.name : catLabel(f.cat);
       let detail;
       if (f.cat === 'pin') detail = f.mode === 'time' ? (r.pass ? 'inside the travel-time area' : 'outside the travel-time area') + ` (${fmtM(Math.round(r.d))} straight-line)` : both(Math.round(r.d));
@@ -3134,8 +3301,9 @@ function probe(ll) {
       else detail = r.d != null ? `${both(Math.round(r.d))}${r.name ? ' · ' + esc(r.name) : ''}` : 'none in the data';
       rows.push(`<div class="pp-row"><span class="st ${r.pass ? 'ok' : 'no'}">${r.pass ? 'Met' : 'Not met'}</span><span><b>${esc(label)}</b>: ${detail} <span class="muted">(limit ${esc(r.limit)})</span></span></div>`);
     }
-    const head = ok === state.filters.length ? '<span class="pp-head all">Everything needed is close here</span>' : `<span class="pp-head">${ok} of ${state.filters.length} conditions hold here</span>`;
-    openSpot(ll, `${head}${rows.join('')}<div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'}${state.shape === 'grid' ? ' The verdict uses exact distances; the drawn zone is made of tiles, so spots right at its border can differ by one tile.' : ''}</div>${priceBlock(ll.lat, ll.lng)}`, 320);
+    const n = state.filters.length;
+    const head = ok === n ? '<p class="sp-v all"><i aria-hidden="true"></i>Everything on your list is close</p>' : `<p class="sp-v"><i aria-hidden="true"></i>${ok} of ${n} wishes are close</p>`;
+    openSpot(ll, `${head}<ul class="wrs">${wr.join('')}</ul><details class="sp-more"><summary>Exact distances</summary>${rows.join('')}<div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'}${state.shape === 'grid' ? ' The verdict uses exact distances; the drawn zone is made of tiles, so spots right at its border can differ by one tile.' : ''}</div></details>${priceBlock(ll.lat, ll.lng)}`, 320);
   } catch (e) { console.error('probe failed', e); }
 }
 
@@ -3328,7 +3496,7 @@ function scoreAddress(a) {
 }
 function addrMarker(a, letter, inside) {
   const mk = L.marker([a.lat, a.lon], { title: 'Address ' + letter, keyboard: false, icon: L.divIcon({ className: 'addrmark' + (letter === 'B' ? ' b' : ''), html: `<i>${letter}</i>`, iconSize: [28, 28], iconAnchor: [14, 14] }) });
-  mk.bindPopup(`<b>${letter}: ${inside ? 'Good: inside the highlighted area' : 'Not inside the highlighted area'}</b><br>${esc(a.name)}`).addTo(gAddr);
+  mk.bindPopup(`<b>${letter}: ${inside ? 'Good: inside the highlighted area' : 'Outside the highlighted area'}</b><br>${esc(addrLine(a.name))}`).addTo(gAddr);
 }
 function inArea(a) { return !AREA || turf.booleanPointInPolygon(turf.point([a.lon, a.lat]), AREA); }
 
@@ -3409,9 +3577,11 @@ function showAddress() {
     if (inTiles !== inside) drawn = `<div class="small muted mt-1">This spot is within one tile of the zone border, so the map and this exact check can disagree.</div>`;
   }
   const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? ' (none in the data)' : r.f.cat === 'quiet' ? ` (${fmtM(r.shortM)} too close to a ${esc(r.name)})` : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
-  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span>${inside ? 'Good: inside the highlighted area' : 'Not inside the highlighted area'}</span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
-    <div class="small muted mt-1">${letter} · ${esc(one.name)}</div>${miss}${door.html}${rows.map(line).join('')}${drawn}
-    <div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'} ${state.builtin ? 'Distances are exact, but taken from the built-in <b>starter set</b> (generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.' : 'Distances are exact, taken from the OpenStreetMap places loaded in this page.'} Screening only: check the place on site.</div>`;
+  const nOk = rows.length - failed.length;           // v31 (Emil): a calm verdict (no alarm red for a 79/100 flat), short address, wishes in minutes, details folded
+  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span class="av-t"><b>${inside ? 'Good: inside the highlighted area' : 'Outside the highlighted area'}</b><small>${nOk} of ${rows.length} wishes are close</small></span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
+    <div class="addr-line" title="${esc(one.name)}"><span class="addr-pin" aria-hidden="true">${letter}</span>${esc(addrLine(one.name))}</div><ul class="wrs">${rows.map(wishRow).join('')}</ul>${door.html}
+    <details class="sp-more"><summary>Exact distances</summary>${miss}${rows.map(line).join('')}${drawn}
+    <div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'} ${state.builtin ? 'Distances are exact, but taken from the built-in <b>starter set</b> (generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.' : 'Distances are exact, taken from the OpenStreetMap places loaded in this page.'} Screening only: check the place on site.</div></details>${state.builtin ? '<div class="note warn mt-1">Demonstration data: the verdict uses the built-in starter set until live data loads.</div>' : ''}`;
   gAddr.clearLayers();
   drawMetroLine(one, door.metro);
   addrMarker(one, letter, inside);
@@ -3578,14 +3748,26 @@ function swapRun() {
   }
   const best = [...groups.values()].sort((a, b) => b.keep - a.keep).slice(0, 5);
   const pct = Math.round(100 * ok / inside.length);
-  const top = best[0];
+  const top = best[0], maxKeep = Math.max(1, ...best.map(g => Math.abs(g.keep)));   // v31 (Emil): bars in the list, scaled to the best row
   const sum = ok
     ? `In <b>${pct}%</b> of the highlighted area with known prices you keep money. Best: <b>${esc(top.nm)}</b>, ${zlFmt(top.pm2)} zł/m², you keep about <b>${zlRound(top.keep)}</b>.`
     : `Everywhere in the highlighted area a ${s.want} m² flat costs more than yours is worth. Closest: <b>${esc(top.nm)}</b>, about <b>${zlRound(-top.keep)}</b> short. Try fewer m² or loosen a wish.`;
   box.innerHTML = head + `<p class="r-lbl">A ${s.want} m² flat inside the highlighted area</p><div class="pp-note">${sum}</div>
-    <ol class="r-index all">${best.map((g, i) => `<li><button class="r-row" type="button" data-swapfly="${g.lat},${g.lon}"><span class="ref">${i + 1}</span><span class="nm">${esc(g.nm)}<small class="ab-sub">${zlNb(g.pm2)} zł/m² · up to ${Math.floor(s.value / g.pm2)} m²</small></span><span class="ar">${swapKeep(g.keep)}</span></button></li>`).join('')}</ol>
+    <ol class="r-index all sw-list">${best.map((g, i) => `<li style="--i:${i}"><button class="r-row" type="button" data-swapfly="${g.lat},${g.lon}"><span class="ref">${i + 1}</span><span class="nm">${esc(g.nm)}<small class="ab-sub">${zlNb(g.pm2)} zł/m² · up to ${Math.floor(s.value / g.pm2)} m²</small><span class="sw-bar" aria-hidden="true" style="--w:${Math.max(4, Math.round(100 * Math.abs(g.keep) / maxKeep))};--c:${g.keep >= 0.25 * s.value ? SWAP_LOT : g.keep >= 0 ? SWAP_KEEP : SWAP_SHORT}"></span></span><span class="ar" data-v="${Math.round(g.keep)}">${swapKeep(g.keep)}</span></button></li>`).join('')}</ol>
     <div class="pp-note">On the map: <i class="pp-sw" style="background:${SWAP_LOT}"></i><b>dark teal tiles</b> = you keep a quarter of the money or more, <i class="pp-sw" style="background:${SWAP_KEEP}"></i><b>light teal</b> = you keep some, <i class="pp-sw" style="background:${SWAP_SHORT}"></i><b>amber</b> = up to 10% short.</div>` + note;
 }
+// v31 (Emil) stage 5: the amounts count up once (0.9 s) in a fixed tabular cell; not with reduced motion
+(function swapCount() {
+  const box = document.getElementById('swapResult'); if (!box || !window.MutationObserver) return;
+  new MutationObserver(() => {
+    if (calmMQ.matches) return;
+    const els = [...box.querySelectorAll('.sw-list .ar[data-v]')].filter(e => !e.dataset.done); if (!els.length) return;
+    const t0 = performance.now(), D = 900, ease = t => 1 - Math.pow(1 - t, 3);
+    els.forEach(e => { e.dataset.done = '1'; });
+    const step = now => { const k = ease(Math.min(1, (now - t0) / D)); els.forEach(e => { const v = +e.dataset.v; e.textContent = swapKeep(k >= 1 ? v : Math.round(v * k / 1000) * 1000); }); if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }).observe(box, { childList: true });
+})();
 function swapNum(el, lo, hi) { const v = parseFloat(String(el.value).replace(',', '.')); return v >= lo && v <= hi ? Math.round(v) : null; }
 async function checkSwap() {
   const box = $('#swapResult');
@@ -3690,6 +3872,8 @@ function renderPersonas() {
     const parts = p.label.split('<br>');
     return `<button class="persona" data-persona="${k}" aria-pressed="${state.persona === k}"><span class="p-name">${parts[0]}</span><span class="p-sub">${parts[1] || ''}</span></button>`;
   }).join('');
+  const ix = Object.keys(PERSONAS).indexOf(state.persona), box = $('#personas');   // v30: one ink plate slides under the chosen person (shell.html .personas::before)
+  if (ix >= 0) { box.style.setProperty('--ix', ix); requestAnimationFrame(() => box.dataset.on = '1'); } else delete box.dataset.on;
 }
 
 function renderHint() {
@@ -3719,9 +3903,10 @@ function renderLegend() {
 // and comes back when the map moves or the key closes. Pure layout check, no effect on the result.
 function dodgeLabels() {
   const blocks = [...document.querySelectorAll('.dock .legend, .dock button, .dock .tile-help, #poiBtn, #spotCard')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.width);
-  document.querySelectorAll('.leaflet-tooltip.zone-label').forEach(t => {
-    const r = t.getBoundingClientRect();
-    t.classList.toggle('zl-off', blocks.some(b => r.left < b.right + 6 && r.right > b.left - 6 && r.top < b.bottom + 6 && r.bottom > b.top - 6));
+  const hit = (r, b) => r.left < b.right + 6 && r.right > b.left - 6 && r.top < b.bottom + 6 && r.bottom > b.top - 6;
+  document.querySelectorAll('.leaflet-tooltip.zone-label').forEach(t => {   // largest area first (render order): a smaller one that overlaps it steps out too
+    const r = t.getBoundingClientRect(), off = blocks.some(b => hit(r, b));
+    t.classList.toggle('zl-off', off); if (!off) blocks.push(r);
   });
 }
 map.on('moveend zoomend', () => requestAnimationFrame(dodgeLabels));
@@ -3755,7 +3940,26 @@ function capText(f) {
   if (isPin) return state.walk ? 'walking distance from this place' : 'straight line from this place';
   return '';                                       // categories: the walking/straight-line switch under the list says it once
 }
+// v30 (Emil) stage 4: the wish list moves instead of jumping. Rows that stay slide to their new place, new rows rise in; FLIP with
+// the Web Animations API (transform + opacity only). Not while a slider is held, not with reduced motion, not while the list is hidden.
+function flipSnap() {
+  const ul = $('#filters'); if (state.dragging || calmMQ.matches || !ul.offsetParent) return null;
+  const m = new Map(); ul.querySelectorAll(':scope>li[data-id]').forEach(li => m.set(li.dataset.id, li.getBoundingClientRect().top)); return m;
+}
+function flipPlay(before) {
+  if (!before || !before.size) return;
+  let k = 0;
+  $('#filters').querySelectorAll(':scope>li[data-id]').forEach(li => {
+    const was = before.get(li.dataset.id), now = li.getBoundingClientRect().top;
+    if (was == null) li.animate([{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: 40 * k++, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' });
+    else if (Math.abs(was - now) > 1) li.animate([{ transform: `translateY(${was - now}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.23,1,.32,1)' });
+  });
+}
 function renderFilters() {
+  const before = flipSnap();
+  try { renderFiltersNow(); } finally { flipPlay(before); }
+}
+function renderFiltersNow() {
   const pins = state.filters.filter(x => x.cat === 'pin');
   $('#filters').innerHTML = state.filters.map(f => {
     const c = CATS[f.cat], isPin = f.cat === 'pin', time = isPin && f.mode === 'time', r = rangeOf(f);
@@ -4006,7 +4210,8 @@ function initRangeGuard(root) {
 function showTab(t, scroll) {
   const bar = $('#tabs'); if (!bar || !bar.querySelector(`[data-tab="${t}"]`)) return;
   state.tab = t;
-  bar.querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  bar.querySelectorAll('[data-tab]').forEach((b, i) => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) bar.style.setProperty('--ix', i); });
+  requestAnimationFrame(() => bar.dataset.on = '1');   // v30: the cobalt line slides between tabs (shell.html .tabs::after); no slide on the first paint
   document.querySelectorAll('#panel [data-tab]:not(.tab)').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== t));
   const folds = $('#panel .folds'); if (folds) folds.classList.toggle('tab-off', !folds.querySelector(`[data-tab="${t}"]`));
   const p = $('#panel');
@@ -4446,18 +4651,23 @@ boot();
       panel.querySelectorAll(':scope>.blk:not(#resBlk):not(#welcome), :scope>.folds').forEach(el => io.observe(el)); };
 
     /* 6. each new result (not while a slider moves): the figure counts to its value, the zone brightens in, the areas slide in one by one */
-    let shown = 0, count = null;
+    let shown = 0, count = null, shownKm = NaN, km = null;
     function onResult() {
       const n = results.querySelector('.v-num'), rows = results.querySelectorAll('.r-index>li');
-      if (sliding()) { if (n) shown = parseFloat(n.textContent) || shown; return; }
+      if (sliding()) { if (n) shown = parseFloat(n.textContent) || shown; const a0 = results.querySelector('.r-num'), m0 = a0 && /([d.]+) km²/.exec(a0.textContent); if (m0) shownKm = parseFloat(m0[1]); return; }
       if (n) {
         const to = parseFloat(n.textContent); if (count) count.kill();
         if (isFinite(to)) { const o = { v: shown }; n.textContent = Math.round(o.v) + '%';
           count = G.to(o, { v: to, duration: 1.1, ease: 'power3.out', onUpdate: () => { n.textContent = Math.round(o.v) + '%'; } }); shown = to; }
       }
       if (rows.length) G.from(rows, { opacity: 0, x: -32, duration: 0.7, ease: OUT, stagger: { each: 0.07, ease: 'power1.in' }, delay: 0.15, clearProps: 'opacity,transform' });
-      const zone = document.querySelector('.leaflet-overlay-pane');
-      if (zone && !lite) G.fromTo(zone, { opacity: 0.2 }, { opacity: 1, duration: 0.9, ease: 'power2.out', clearProps: 'opacity' });
+      /* v30: the km² figure counts too (only km² to km², same decimals; the text node keeps its fixed tabular cell). The zone itself
+         crossfades in app.js (handOver), so the old overlay-pane dip from 0.2 is gone (it read as a flash). */
+      const a = results.querySelector('.r-num'), m = a && /^(≈ )?([d.]+) km²$/.exec(a.textContent.trim());
+      if (m) { const to = parseFloat(m[2]), dec = (m[2].split('.')[1] || '').length, pre = m[1] || '';
+        if (km && km.isActive()) km.kill();
+        if (isFinite(shownKm) && shownKm !== to) { const o = { v: shownKm }; km = G.to(o, { v: to, duration: 1.1, ease: 'power3.out', onUpdate: () => { a.textContent = pre + o.v.toFixed(dec) + ' km²'; } }); }
+        shownKm = to; }
     }
     const ro2 = new MutationObserver(onResult); ro2.observe(results, { childList: true });
     if (results.querySelector('.v-num')) onResult();
