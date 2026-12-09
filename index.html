@@ -6,6 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fafafa">
 <title>Find your ideal place to live · Warsaw 15-minute city</title>
+<meta name="description" content="A free map of Warsaw that shows where a pharmacy, a doctor, a park and a bus stop are all a short walk from home. For yourself, an older parent or a wheelchair user.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="15 minutes · Warsaw">
+<meta property="og:title" content="Where to live in Warsaw: everything you need, a short walk from home">
+<meta property="og:description" content="A free map for choosing a flat in Warsaw. For a senior, only about 14% of the city has a pharmacy, a doctor, a park and a bus stop all within a short walk.">
+<meta property="og:url" content="https://bruclikowy.github.io/m15-45c8db72b1/">
+<meta property="og:image" content="https://bruclikowy.github.io/m15-45c8db72b1/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Map of Warsaw with the areas where everything is a short walk away lit in blue">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111214'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%232456ff' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23fafafa'/%3E%3C/svg%3E">
 <script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0e0f11';if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||''))document.documentElement.style.setProperty('--zone',p.zc);}catch(e){}</script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
@@ -899,6 +911,21 @@
   @keyframes calc-run{0%{transform:scaleX(0);transform-origin:0 0}49%{transform:scaleX(1);transform-origin:0 0}51%{transform:scaleX(1);transform-origin:100% 0}100%{transform:scaleX(0);transform-origin:100% 0}}
   html.range-drag #results::before{display:none}
 
+  /* ---------- v31 (Emil) stage 6 ---------- */
+  /* nothing of the map peeks over the welcome (it is inert behind it too) */
+  .app:has(.panel.welcoming) :is(.maptools,.dock,.leaflet-control-container){visibility:hidden}
+  @media (max-width:767px){
+    /* the summary bar takes no row of its own: in the small sheet it covers the title row; once the sheet is up only its chevron stays, at the end of the title row */
+    .minibar{position:absolute;top:22px;left:0;right:0}
+    .top{padding-right:68px}
+    .panel.welcoming .top{padding-right:20px}
+    /* the bar keeps its size in every state (the sheet measures it while it changes state); up, it is see-through and only its chevron takes taps (48 px), level with the theme button */
+    .panel:not([data-sheet=mini]) .minibar{background:transparent;pointer-events:none}
+    .panel:not([data-sheet=mini]) .minibar svg{pointer-events:auto;box-sizing:content-box;padding:14px;margin:-8px -14px -20px;cursor:pointer}
+    .minibar:focus-visible{outline:3px solid var(--ink);outline-offset:-4px;border-radius:12px}
+    .panel[data-sheet=mini] .top{visibility:hidden}
+  }
+
   /* ---------- v31 (Emil) stage 5: the cards answer in minutes ---------- */
   /* verdict line of the spot card: a ring marker (cobalt and lit when everything is close, ink ring otherwise, dashed outside Warsaw) */
   .sp-v{display:flex;align-items:center;gap:12px;margin:0 52px 8px 0;font-size:var(--fs-big);font-weight:600;line-height:1.25;color:var(--ink)}
@@ -1208,7 +1235,7 @@
           <label class="check"><input type="checkbox" id="showPois" checked><span>Show places on the map</span></label>
           <label class="check"><input type="checkbox" id="dim" checked><span>Fade the rest of the map</span></label>
           <details class="adv">
-            <summary>Advanced settings</summary>
+            <summary>For experts</summary>
             <div class="fold-in adv-in">
               <label class="check"><input type="checkbox" id="walk" checked><span>Distances are walking distances<span class="hint">Off: straight-line distances.</span></span></label>
               <fieldset class="seg" id="wheel">
@@ -1254,6 +1281,11 @@
       <details class="fold" data-tab="more">
         <summary>About the data</summary>
         <div class="fold-in fine">
+          <p>The places come from OpenStreetMap, a free map of the world made by volunteers, for all of Warsaw. Walking times assume an easy pace of 4.5 km/h. Some places may be missing or out of date, so look at a flat on site before you decide.</p>
+          <p>This is a guide for choosing where to look, not medical, legal or housing advice.</p>
+          <details class="adv">
+          <summary>For experts</summary>
+          <div class="adv-in">
           <div id="dataStatus"></div>
           <div id="tileStatus" class="box"></div>
           <details>
@@ -1261,7 +1293,9 @@
             <p class="mt-2">Places measured by travel time use a straight-line estimate (walk 4.5 km/h, wheelchair 3.6 km/h, bicycle 14 km/h, car 24 km/h door to door). With a free ORS key the app requests real isochrones instead. The key stays in memory only.</p>
             <input id="orsKey" type="password" autocomplete="off" placeholder="OpenRouteService API key (optional)" class="wide mt-2">
           </details>
-          <p><b>Method.</b> Walking minutes assume 4.5 km/h. A walking distance becomes a straight-line radius divided by 1.3, a rule of thumb rather than a routed path. Metro is measured from subway entrances. Parks are measured from their outline; private parks and outlines under 0.5 ha are ignored. “Quiet” keeps a straight-line distance from busy roads (motorway, expressway, primary and secondary streets), railway lines and Chopin airport runways (always at least 3 km); roads and tracks in tunnels are ignored. It is a proxy, not a measured noise map. Timetables are not used. The green area is built from hexagonal tiles, so its area and border are exact to about one tile. This is a screening tool, not medical, legal or housing advice: check accessibility on site.</p>
+          <p><b>Method.</b> Walking minutes assume 4.5 km/h. A walking distance becomes a straight-line radius divided by 1.3, a rule of thumb rather than a routed path. Metro is measured from subway entrances. Parks are measured from their outline; private parks and outlines under 0.5 ha are ignored. “Quiet” keeps a straight-line distance from busy roads (motorway, expressway, primary and secondary streets), railway lines and Chopin airport runways (always at least 3 km); roads and tracks in tunnels are ignored. It is a proxy, not a measured noise map. Timetables are not used. The highlighted area is built from hexagonal tiles, so its area and border are exact to about one tile. This is a screening tool, not medical, legal or housing advice: check accessibility on site.</p>
+          </div>
+          </details>
           <p>Data © OpenStreetMap contributors (ODbL) · geometry: Turf.js · map: Leaflet · optional isochrones: OpenRouteService.</p>
         </div>
       </details>
@@ -2834,7 +2868,7 @@ function ghostZone(level) {                          // level 1 = as it was (a c
   return true;
 }
 function handOver() {                                // the new zone switches on; the ghost (if any) goes out
-  const ms = state.dragging ? 0 : calmMQ.matches ? 160 : 560;
+  const ms = state.dragging || state.quiet ? 0 : calmMQ.matches ? 160 : 560;
   paneFade('zone', ms ? 0 : 1, 1, ms);
   if (gOld.getLayers().length) {
     const el = map.getPane('zoneOld'); paneFade('zoneOld', +(el.style.opacity || 1), 0, ms ? Math.round(ms * 0.8) : 0, true);
@@ -2952,7 +2986,7 @@ function clearResultsNow() {                       // instant feedback after add
   gFilters.clearLayers(); gMask.clearLayers(); gZone.clearLayers(); gPois.clearLayers(); gPoisOut.clearLayers(); gNear.clearLayers();
   state.lastZone = null; $('#exportBtn').disabled = true; $('#nearList').innerHTML = '';
   const rb = $('#results');                         // v30: the old result stays in place, dimmed, with a progress line (no jump); text only on first run
-  if (rb.querySelector('.result')) { rb.dataset.stale = '1'; announce('Recalculating the overlap…'); }
+  if (rb.querySelector('.result')) rb.dataset.stale = '1';   // v31 (Emil): screen readers hear only the final result
   else rb.innerHTML = '<div class="muted">Recalculating the overlap…</div>';
   setPending(true);
   $('#pois').innerHTML = '<p class="pnone">Waiting for the zone…</p>'; $('#poiCount').textContent = '';
@@ -2967,7 +3001,7 @@ function render(res) {
   const light = !!(state.dragging && res.zone);
   setPending(false);
   state.lastRes = res;
-  if (!light) ghostZone(1);                          // v30: the zone that is going away stays as a ghost for the crossfade
+  if (!light && !state.quiet) ghostZone(1);                          // v30: the zone that is going away stays as a ghost for the crossfade
   gFilters.clearLayers(); gMask.clearLayers(); gZone.clearLayers(); gPins.clearLayers(); gNear.clearLayers();
   handOver();
   delete $('#results').dataset.stale;
@@ -3078,14 +3112,14 @@ function render(res) {
       <div class="r-top">
         <span class="r-sw" style="--z:${state.zoneColor}" aria-hidden="true"></span>
         <div><div class="verdict">${verdict}</div>
-        <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span> in ${nParts} area${nParts > 1 ? 's' : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met${state.shape === 'grid' ? ` · ${state.cell} m tiles` : ''}</div></div>
+        <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span> in ${nParts} area${nParts > 1 ? 's' : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met</div></div>
         <button id="fitZone" class="iconbtn" title="Zoom to the zone" aria-label="Zoom to the zone">${ICON.focus}</button>
       </div>
       ${index.length ? `<p class="r-lbl">Largest areas</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtAreaR(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
       ${approx.length ? `<p class="r-note warn">${approx.map(f => esc(f.name)).join(', ')}: straight-line estimate, not a routed trip.</p>` : ''}
     </div>
     ${wcNote()}`;
-  if (!light) announce(`${grid ? 'About ' : ''}${fmtArea(total)} qualify in ${nParts} separate area${nParts > 1 ? 's' : ''}; all ${nc} active condition${nc > 1 ? 's' : ''} hold.`);
+  if (!light && !state.quiet) announce(`${pct >= 1 ? `About ${Math.round(pct)}% of ${AREA_NAME} fits` : `${apx}${fmtArea(total)} fits`}: ${nParts} area${nParts > 1 ? 's' : ''} where all ${nc} wish${nc > 1 ? 'es are' : ' is'} a short walk away.`);   // v31 (Emil): plain words
   $('#fitZone').onclick = () => { try { glideTo(L.geoJSON(zone).getBounds()); } catch (e) {} };
   if (state.glideNext) {                              // just picked a person on the welcome: glide from all of Warsaw into the zone
     state.glideNext = false;
@@ -3133,7 +3167,7 @@ function render(res) {
             html: `<i style="background:${CATS[c].color};color:${inkOn(CATS[c].color)}">${CATS[c].glyph}</i>`, iconSize: ins ? [26, 26] : [20, 20], iconAnchor: ins ? [13, 13] : [10, 10] }) })
         : L.circleMarker([o.lat, o.lon], { pane: 'pois', bubblingMouseEvents: false, radius: 4, weight: 1, color: ins ? '#16201d' : '#ffffff',
             fillColor: CATS[c].color, fillOpacity: ins ? 1 : 0.7 });
-      mk.bindPopup(`<b>${esc(o.name || '(unnamed)')}</b><br>${esc(CATS[c].label)}${o.addr ? '<br>' + esc(o.addr) : ''}<br>Wheelchair: ${esc(o.wc)}${o.uncertain ? `<br><b>Classification uncertain:</b> ${esc(o.uncertain)}. Listed as: ${esc(CATS[c].label)}.` : ''}`).addTo(ins ? gPois : gPoisOut);
+      mk.bindPopup(`<b>${esc(o.name || 'No name on the map')}</b><br>${esc(CATS[c].label)}${o.addr ? '<br>' + esc(o.addr) : ''}<br>Wheelchair: ${esc(o.wc)}${o.uncertain ? `<br><b>Classification uncertain:</b> ${esc(o.uncertain)}. Listed as: ${esc(CATS[c].label)}.` : ''}`).addTo(ins ? gPois : gPoisOut);
     }
     groups.push({ c, inside });
   }
@@ -3142,10 +3176,10 @@ function render(res) {
   for (const g of groups) {
     totalIn += g.inside.length;
     html += `<div class="pgroup"><h3>${dot(g.c)}<span>${esc(CATS[g.c].label)}</span><span class="cnt">${g.inside.length}</span></h3>`;
-    if (!g.inside.length) html += `<p class="pnone">None inside the zone; the nearest ones are just outside it.</p>`;
-    g.inside.slice(0, 8).forEach(o => {
+    if (!g.inside.length) html += `<p class="pnone">None inside the highlighted area; the nearest ones are just outside it.</p>`;
+    g.inside.slice().sort((a, b) => (!a.name) - (!b.name)).slice(0, 8).forEach(o => {   // v31 (Emil): places with a name first (display order only)
       html += `<button class="poi-row" data-fly="${o.lat},${o.lon}">
-        <span class="pn">${esc(o.name || '(unnamed)')}</span>${CATS[g.c].wc && o.wc !== 'unknown' ? `<span class="badge wc-${o.wc}">${o.wc === 'yes' ? 'step-free' : 'wheelchair ' + o.wc}</span>` : ''}${o.uncertain ? ' <span class="badge wc-limited">type uncertain</span>' : ''}
+        <span class="pn">${esc(o.name || 'No name on the map')}</span>${CATS[g.c].wc && o.wc !== 'unknown' ? `<span class="badge wc-${o.wc}">${o.wc === 'yes' ? 'step-free' : o.wc === 'no' ? 'not step-free' : 'partly step-free'}</span>` : ''}${o.uncertain ? ' <span class="badge wc-limited">type uncertain</span>' : ''}
         ${o.addr ? `<span class="addr">${esc(o.addr)}</span>` : ''}</button>`;
     });
     if (g.inside.length > 8) html += `<p class="pnone">+${g.inside.length - 8} more on the map</p>`;
@@ -3753,7 +3787,7 @@ function swapRun() {
     ? `In <b>${pct}%</b> of the highlighted area with known prices you keep money. Best: <b>${esc(top.nm)}</b>, ${zlFmt(top.pm2)} zł/m², you keep about <b>${zlRound(top.keep)}</b>.`
     : `Everywhere in the highlighted area a ${s.want} m² flat costs more than yours is worth. Closest: <b>${esc(top.nm)}</b>, about <b>${zlRound(-top.keep)}</b> short. Try fewer m² or loosen a wish.`;
   box.innerHTML = head + `<p class="r-lbl">A ${s.want} m² flat inside the highlighted area</p><div class="pp-note">${sum}</div>
-    <ol class="r-index all sw-list">${best.map((g, i) => `<li style="--i:${i}"><button class="r-row" type="button" data-swapfly="${g.lat},${g.lon}"><span class="ref">${i + 1}</span><span class="nm">${esc(g.nm)}<small class="ab-sub">${zlNb(g.pm2)} zł/m² · up to ${Math.floor(s.value / g.pm2)} m²</small><span class="sw-bar" aria-hidden="true" style="--w:${Math.max(4, Math.round(100 * Math.abs(g.keep) / maxKeep))};--c:${g.keep >= 0.25 * s.value ? SWAP_LOT : g.keep >= 0 ? SWAP_KEEP : SWAP_SHORT}"></span></span><span class="ar" data-v="${Math.round(g.keep)}">${swapKeep(g.keep)}</span></button></li>`).join('')}</ol>
+    <ol class="r-index all sw-list">${best.map((g, i) => `<li style="--i:${i}"><button class="r-row" type="button" data-swapfly="${g.lat},${g.lon}"><span class="ref">${i + 1}</span><span class="nm">${esc(g.nm)}<small class="ab-sub">${zlNb(g.pm2)} zł/m² · up to ${Math.floor(s.value / g.pm2)} m²</small><span class="sw-bar" aria-hidden="true" style="--w:${Math.max(4, Math.round(100 * Math.abs(g.keep) / maxKeep))};--c:${g.keep >= 0.25 * s.value ? SWAP_LOT : g.keep >= 0 ? SWAP_KEEP : SWAP_SHORT}"></span></span><span class="ar" data-v="${Math.round(g.keep)}" aria-hidden="true">${swapKeep(g.keep)}</span><span class="sr-only">, ${g.keep >= 0 ? 'you keep' : 'short by'} ${zlRound(Math.abs(g.keep))}</span></button></li>`).join('')}</ol>
     <div class="pp-note">On the map: <i class="pp-sw" style="background:${SWAP_LOT}"></i><b>dark teal tiles</b> = you keep a quarter of the money or more, <i class="pp-sw" style="background:${SWAP_KEEP}"></i><b>light teal</b> = you keep some, <i class="pp-sw" style="background:${SWAP_SHORT}"></i><b>amber</b> = up to 10% short.</div>` + note;
 }
 // v31 (Emil) stage 5: the amounts count up once (0.9 s) in a fixed tabular cell; not with reduced motion
@@ -4003,6 +4037,7 @@ function showWelcome(on) {
   state.welcome = !!on;
   $('#welcome').classList.toggle('hidden', !on);
   $('#panel').classList.toggle('welcoming', !!on);
+  const stage = document.querySelector('.stage'); if (stage) stage.inert = !!on;   // v31 (Emil): the map behind the welcome takes no Tab stop
   if (on) {
     $('#welcomeList').innerHTML = Object.entries(PERSONAS).map(([k, p]) =>
       `<button class="wcard" type="button" data-who="${k}"><span class="wc-ic">${WICON[k] || ''}</span><span><b>${p.label.split('<br>')[0]}</b><span class="d">${esc(p.desc || '')}</span></span></button>`).join('');
@@ -4068,7 +4103,10 @@ function setTheme(t) {
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = state.theme === 'dark' ? '#0e0f11' : '#fafafa';
   if (areaVeil) areaVeil.setStyle(state.theme === 'dark' ? { color: '#9fb3aa', fillColor: '#000000', fillOpacity: 0.45 } : { color: '#16201d', fillColor: '#16201d', fillOpacity: 0.22 });
   if (gPlan.getLayers().length) drawPlanGrid();
-  if (state.lastRes && !state.running) render(state.lastRes);
+  if (state.lastRes && !state.running) {           // v31 (Emil): a theme switch redraws in place: no crossfade, no count, no announcement
+    const rb = $('#results'); rb.dataset.quiet = '1'; state.quiet = true;
+    try { render(state.lastRes); } finally { state.quiet = false; setTimeout(() => { delete rb.dataset.quiet; }, 0); }
+  }
   savePrefs();
 }
 function setZoneColor(c) {
@@ -4654,7 +4692,8 @@ boot();
     let shown = 0, count = null, shownKm = NaN, km = null;
     function onResult() {
       const n = results.querySelector('.v-num'), rows = results.querySelectorAll('.r-index>li');
-      if (sliding()) { if (n) shown = parseFloat(n.textContent) || shown; const a0 = results.querySelector('.r-num'), m0 = a0 && /([d.]+) km²/.exec(a0.textContent); if (m0) shownKm = parseFloat(m0[1]); return; }
+      if (results.dataset.quiet) { if (n) shown = parseFloat(n.textContent) || shown; const aq = results.querySelector('.r-num'), mq = aq && /([\d.]+) km²/.exec(aq.textContent); if (mq) shownKm = parseFloat(mq[1]); return; }   /* v31: theme switch, nothing enters */
+      if (sliding()) { if (n) shown = parseFloat(n.textContent) || shown; const a0 = results.querySelector('.r-num'), m0 = a0 && /([\d.]+) km²/.exec(a0.textContent); if (m0) shownKm = parseFloat(m0[1]); return; }
       if (n) {
         const to = parseFloat(n.textContent); if (count) count.kill();
         if (isFinite(to)) { const o = { v: shown }; n.textContent = Math.round(o.v) + '%';
@@ -4663,7 +4702,7 @@ boot();
       if (rows.length) G.from(rows, { opacity: 0, x: -32, duration: 0.7, ease: OUT, stagger: { each: 0.07, ease: 'power1.in' }, delay: 0.15, clearProps: 'opacity,transform' });
       /* v30: the km² figure counts too (only km² to km², same decimals; the text node keeps its fixed tabular cell). The zone itself
          crossfades in app.js (handOver), so the old overlay-pane dip from 0.2 is gone (it read as a flash). */
-      const a = results.querySelector('.r-num'), m = a && /^(≈ )?([d.]+) km²$/.exec(a.textContent.trim());
+      const a = results.querySelector('.r-num'), m = a && /^(≈ )?([\d.]+) km²$/.exec(a.textContent.trim());
       if (m) { const to = parseFloat(m[2]), dec = (m[2].split('.')[1] || '').length, pre = m[1] || '';
         if (km && km.isActive()) km.kill();
         if (isFinite(shownKm) && shownKm !== to) { const o = { v: shownKm }; km = G.to(o, { v: to, duration: 1.1, ease: 'power3.out', onUpdate: () => { a.textContent = pre + o.v.toFixed(dec) + ' km²'; } }); }
