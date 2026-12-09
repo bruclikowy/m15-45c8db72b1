@@ -937,10 +937,11 @@
     /* the map's credits stay on screen while the welcome sheet leaves the map in view */
     .app:has(.panel.welcoming) .leaflet-control-container{visibility:visible}
   }
-  /* "Current flat" (v34) takes two lines: the icons stay in one row and the one-line labels sit level with its first line */
+  /* tab icons stay in one row even if a label ever wraps */
   .tab{justify-content:flex-start}
-  /* narrow phones with large text: the five tab labels need air between them ("Wishes" and "Your flat" ran together at 360 px) */
-  @media (max-width:389px){.large .tab{font-size:max(15px,4.6vw)}}
+  /* phones: the five tab labels need air between them ("Wishes" and "Check flat" were 3 px apart at 360-390 px with large text) */
+  @media (max-width:430px){.large .tab{font-size:max(14px,4.3vw)}}
+  @media (max-width:340px){.tab{font-size:14px}}
 
   /* ---------- v31 (Emil) stage 5: the cards answer in minutes ---------- */
   /* verdict line of the spot card: a ring marker (cobalt and lit when everything is close, ink ring otherwise, dashed outside Warsaw) */
@@ -1017,7 +1018,7 @@
   .map-hint svg{flex:none;width:24px;height:24px;margin-top:1px;fill:none;stroke:var(--zone);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .panel.welcoming .map-hint{display:none}
   .map-hint+.r-lbl{margin-top:20px}
-  .tab[data-tab=flat] span{white-space:normal;line-height:1.1}   /* "Current flat" takes two short lines instead of running into "Wishes" */
+  .tab[data-tab=flat] span{white-space:nowrap}   /* v37 (Emil): "Check flat" fits one line like the other tabs (v34 "Current flat" took two) */
   .start-over{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:16px;font-size:var(--fs);font-weight:700}
   .start-over svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
@@ -1170,7 +1171,7 @@
     <div class="tabs" id="tabs" role="tablist" aria-label="Panel sections">
       <button class="tab" type="button" role="tab" data-tab="result" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Result</span></button>
       <button class="tab" type="button" role="tab" data-tab="wishes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Wishes</span></button>
-      <button class="tab" type="button" role="tab" data-tab="flat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Current flat</span></button>
+      <button class="tab" type="button" role="tab" data-tab="flat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Check flat</span></button>
       <button class="tab" type="button" role="tab" data-tab="soon" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Soon</span></button>
       <button class="tab" type="button" role="tab" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>More</span></button>
     </div>
