@@ -996,6 +996,15 @@
     .tabs[data-on]::after,.personas[data-on]::before{transition:none}
     #results[data-pending="1"]::before{animation:none;transform:none;opacity:.6}
   }
+
+  /* ---------- v33 (Stasiek): tester notes ---------- */
+  .map-hint{display:flex;align-items:flex-start;gap:12px;margin:16px 0 0;padding:12px 16px;font-size:var(--fs);line-height:1.35;color:var(--ink);background:color-mix(in srgb,var(--zone) 9%,transparent);border-radius:12px}
+  .map-hint svg{flex:none;width:24px;height:24px;margin-top:1px;fill:none;stroke:var(--zone);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .panel.welcoming .map-hint{display:none}
+  .map-hint+.r-lbl{margin-top:20px}
+  .tab[data-tab=flat] span{white-space:normal;line-height:1.1}   /* "Current flat" takes two short lines instead of running into "Wishes" */
+  .start-over{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:16px;font-size:var(--fs);font-weight:700}
+  .start-over svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -1079,7 +1088,7 @@
                   <div class="ws-seg"><span>Senior</span><span>Wheelchair</span><span>Choose myself</span><div class="ws-seg-on"><span>Senior</span><span>Wheelchair</span><span>Choose myself</span></div></div>
                   <div class="ws-row"><svg viewBox="0 0 24 24"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></svg><b>Pharmacy</b><span>7 min</span><i class="ws-bar"><i style="--w:.47"></i></i></div>
                   <div class="ws-row"><svg viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4M12 16v2a3 3 0 0 0 6 0v-2"/><circle cx="18" cy="14" r="2"/></svg><b>Clinic / doctor</b><span>8 min</span><i class="ws-bar"><i style="--w:.53"></i></i></div>
-                  <div class="ws-row"><svg viewBox="0 0 24 24"><path d="M12 3l6 9h-4l4 6H6l4-6H6zM12 18v3"/></svg><b>Park / forest</b><span>5 min</span><i class="ws-bar"><i style="--w:.33"></i></i></div>
+                  <div class="ws-row"><svg viewBox="0 0 24 24"><path d="M12 3l6 9h-4l4 6H6l4-6H6zM12 18v3"/></svg><b>Green space</b><span>5 min</span><i class="ws-bar"><i style="--w:.33"></i></i></div>
                   <div class="ws-row"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/></svg><b>Bus stop</b><span>5 min</span><i class="ws-bar"><i style="--w:.33"></i></i></div>
                 </div></div>
               </li>
@@ -1115,7 +1124,7 @@
                     <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Pharmacy</b><span>2 min</span></li>
                     <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Clinic / doctor</b><span>1 min</span></li>
                     <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Bus stop</b><span>1 min</span></li>
-                    <li class="miss"><svg viewBox="0 0 24 24"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg><b>Park / forest</b><span>6 min</span></li>
+                    <li class="miss"><svg viewBox="0 0 24 24"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg><b>Green space</b><span>6 min</span></li>
                   </ul>
                 </div></div>
               </li>
@@ -1146,7 +1155,7 @@
     <div class="tabs" id="tabs" role="tablist" aria-label="Panel sections">
       <button class="tab" type="button" role="tab" data-tab="result" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Result</span></button>
       <button class="tab" type="button" role="tab" data-tab="wishes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Wishes</span></button>
-      <button class="tab" type="button" role="tab" data-tab="flat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Your flat</span></button>
+      <button class="tab" type="button" role="tab" data-tab="flat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Current flat</span></button>
       <button class="tab" type="button" role="tab" data-tab="soon" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Soon</span></button>
       <button class="tab" type="button" role="tab" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>More</span></button>
     </div>
@@ -1185,6 +1194,7 @@
         </form>
       </div>
       <label class="check stepfree hidden" id="stepFreeRow"><input type="checkbox" id="stepFree" checked><span>Only places with a step-free entrance<span class="hint">Untick to also include places nobody has checked yet. Map data on access is incomplete.</span></span></label>
+      <button class="btn start-over" id="startOver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Start over</button>
     </section>
 
     <section class="blk" id="addrBlk" aria-labelledby="hAddr" data-tab="flat">
@@ -1208,7 +1218,7 @@
       <p class="fine-note">Sell the flat you have and buy one where every wish is met: see how much money is left, or how much more you need.</p>
       <form id="swapForm" autocomplete="off" novalidate>
         <div class="addrrow mt-2">
-          <input id="swapAddr" type="text" enterkeyhint="go" maxlength="120" placeholder="Your flat now, e.g. ul. Puławska 300" aria-label="Address of the flat you have now">
+          <input id="swapAddr" type="text" enterkeyhint="go" maxlength="120" placeholder="Current flat, e.g. ul. Puławska 300" aria-label="Address of the flat you have now">
           <button id="swapBtn" class="btn primary" type="submit">Count</button>
         </div>
         <div class="addrrow mt-2">
@@ -1396,12 +1406,12 @@ const EMBEDDED = (() => { try { return window.self !== window.top; } catch (e) {
 const CATS = {
   pharmacy: { label: 'Pharmacy',            color: '#D55E00', wc: true },
   clinic:   { label: 'Clinic / doctor',     color: '#0072B2', wc: true },
-  park:     { label: 'Park / forest',       color: '#009E73', wc: false },
+  park:     { label: 'Green space',         color: '#009E73', wc: false },
   metro:    { label: 'Metro station',       color: '#CC79A7', wc: true },
   bus:      { label: 'Bus stop',            color: '#56B4E9', wc: true },
   tram:     { label: 'Tram stop',           color: '#E69F00', wc: true },
   train:    { label: 'Train station (PKP / SKM / WKD)', color: '#332288', wc: true },
-  shop:     { label: 'Mall / supermarket',  color: '#999933', wc: true },
+  shop:     { label: 'Grocery / supermarket', color: '#999933', wc: true },
   bike:     { label: 'Bike path',           color: '#8C510A', wc: false },
   bikeshare: { label: 'Bike-share station (Veturilo)', color: '#AA4499', wc: false, glyph: 'V' },   // OSM amenity=bicycle_rental (Veturilo docks in Warsaw); letter so colour is not the only channel
   // Education: colour family (bordeaux) + a letter, so that colour is never the only channel. The radii are assumptions (assumed: true).
@@ -1510,6 +1520,9 @@ map.createPane('mask').style.zIndex = 415;
 map.createPane('zone').style.zIndex = 420;
 map.createPane('pois').style.zIndex = 430;
 map.createPane('spot').style.zIndex = 645;                    // the clicked spot: above the zone and markers, under labels
+map.getPane('spot').style.pointerEvents = 'none';             // v33: its canvas covers the whole map; without this it swallowed every tap on a place marker after the first map click
+const poiRenderer = L.canvas({ pane: 'pois', tolerance: 8 }); // v33: a place dot reacts to taps up to 8 px around it (the dots are 4 px)
+window.__map = map;                                           // v33: handle for the browser tests (build/test_tester.js)
 const gFilters = L.layerGroup().addTo(map);
 const gMask = L.layerGroup().addTo(map);
 const gZone = L.layerGroup().addTo(map);
@@ -3119,7 +3132,7 @@ function render(res) {
         <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span> in ${nParts} area${nParts > 1 ? 's' : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met</div></div>
         <button id="fitZone" class="iconbtn" title="Zoom to the zone" aria-label="Zoom to the zone">${ICON.focus}</button>
       </div>
-      ${index.length ? `<p class="r-lbl">Largest areas</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtAreaR(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
+      ${MAP_HINT}${index.length ? `<p class="r-lbl">Largest areas</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}</span><span class="ar">${apx}${fmtAreaR(r.a)}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
       ${approx.length ? `<p class="r-note warn">${approx.map(f => esc(f.name)).join(', ')}: straight-line estimate, not a routed trip.</p>` : ''}
     </div>
     ${wcNote()}`;
@@ -3169,7 +3182,7 @@ function render(res) {
       const mk = CATS[c].glyph
         ? L.marker([o.lat, o.lon], { pane: 'pois', keyboard: false, bubblingMouseEvents: false, icon: L.divIcon({ className: 'gmark' + (ins ? ' in' : ''),
             html: `<i style="background:${CATS[c].color};color:${inkOn(CATS[c].color)}">${CATS[c].glyph}</i>`, iconSize: ins ? [26, 26] : [20, 20], iconAnchor: ins ? [13, 13] : [10, 10] }) })
-        : L.circleMarker([o.lat, o.lon], { pane: 'pois', bubblingMouseEvents: false, radius: 4, weight: 1, color: ins ? '#16201d' : '#ffffff',
+        : L.circleMarker([o.lat, o.lon], { pane: 'pois', renderer: poiRenderer, bubblingMouseEvents: false, radius: 4, weight: 1, color: ins ? '#16201d' : '#ffffff',
             fillColor: CATS[c].color, fillOpacity: ins ? 1 : 0.7 });
       mk.bindPopup(`<b>${esc(o.name || 'No name on the map')}</b><br>${esc(CATS[c].label)}${o.addr ? '<br>' + esc(o.addr) : ''}<br>Wheelchair: ${esc(o.wc)}${o.uncertain ? `<br><b>Classification uncertain:</b> ${esc(o.uncertain)}. Listed as: ${esc(CATS[c].label)}.` : ''}`).addTo(ins ? gPois : gPoisOut);
     }
@@ -3283,9 +3296,8 @@ function openSpot(ll, html, w) {
   const desk = !isSheet();
   closeSpot(); map.closePopup();
   const dk = state.theme === 'dark';                // v31 (Emil): an ink pin with a cobalt ring (red read as an alarm on a good spot); reads on the cobalt zone and the base map
-  spotMk = L.layerGroup([
-    L.circleMarker(ll, { radius: 19, color: state.zoneColor, weight: 2.5, opacity: 0.9, fill: false, interactive: false, pane: 'spot' }),
-    L.circleMarker(ll, { radius: 10, color: dk ? '#0e0f11' : '#fff', weight: 3, fillColor: dk ? '#f4f5f7' : '#111214', fillOpacity: 1, interactive: false, pane: 'spot' })
+  spotMk = L.layerGroup([   // v33: no outer ring any more (testers read it as "you picked your new home"); a small dot only marks what the card describes
+    L.circleMarker(ll, { radius: 8, color: dk ? '#0e0f11' : '#fff', weight: 3, fillColor: dk ? '#f4f5f7' : '#111214', fillOpacity: 1, interactive: false, pane: 'spot' })
   ]).addTo(map);
   const c = document.createElement('div');
   c.id = 'spotCard'; c.className = 'spot-card'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'This spot');
@@ -3540,7 +3552,7 @@ function inArea(a) { return !AREA || turf.booleanPointInPolygon(turf.point([a.lo
 
 // "What is by the door": nearest named place per everyday category, walking minutes (straight-line × DETOUR),
 // counts within 500 m, and the nearest metro entrance for a thin line on the map. Independent of the user's wishes.
-const DOOR = [['metro', 'Metro'], ['tram', 'Tram'], ['bus', 'Bus'], ['shop', 'Shop'], ['pharmacy', 'Pharmacy'], ['clinic', 'Doctor'], ['school_primary', 'School'], ['park', 'Park']];
+const DOOR = [['metro', 'Metro'], ['tram', 'Tram'], ['bus', 'Bus'], ['shop', 'Shop'], ['pharmacy', 'Pharmacy'], ['clinic', 'Doctor'], ['school_primary', 'School'], ['park', 'Green']];
 const stopName = (s) => (s || '').replace(/\s+\d{1,2}$/, '').trim();     // "Emilii Plater 05" -> "Emilii Plater": one stop, many platforms
 // flat price (RCN median) shared by the "Near the door" report and the card of a clicked spot
 const zlFmt = (v) => Math.round(v).toLocaleString('pl-PL').replace(/ /g, ' ');
@@ -3760,11 +3772,11 @@ function swapLine(lat, lon) {                            // extra row for the cl
 function swapRun() {
   gSwap.clearLayers();
   const s = state.swap, box = $('#swapResult'); if (!s || !box) return;
-  const head = `<div class="door"><div class="door-h">Your flat now</div>
+  const head = `<div class="door"><div class="door-h">Current flat</div>
     <div class="door-row door-price"><span class="door-k">Value</span><span class="door-n"></span><span class="door-m">≈ ${zlRound(s.value)}</span></div>
     <div class="door-c">${s.now} m² × ${zlNb(s.pm2)} zł/m² · ${esc(shortAddr(s.name))} · median of ${s.n} real flat sales within ${s.radius} m.</div></div>`;
   const note = `<div class="pp-note">Not a valuation: medians of real flat sales within 500 m (Rejestr Cen Nieruchomości, GUGiK, ${s.from.slice(0, 4)}–${s.to.slice(0, 4)}). Floor, condition and the market change the real price. The address is looked up on OpenStreetMap and not saved.</div>`;
-  L.marker([s.lat, s.lon], { title: 'Your flat now', keyboard: false, icon: L.divIcon({ className: 'addrmark', html: '<i>⌂</i>', iconSize: [28, 28], iconAnchor: [14, 14] }) }).bindPopup(`<b>Your flat now</b><br>${esc(s.name)}`).addTo(gSwap);
+  L.marker([s.lat, s.lon], { title: 'Current flat', keyboard: false, icon: L.divIcon({ className: 'addrmark', html: '<i>⌂</i>', iconSize: [28, 28], iconAnchor: [14, 14] }) }).bindPopup(`<b>Your flat now</b><br>${esc(s.name)}`).addTo(gSwap);
   const zone = state.lastZone;
   if (!zone || zone.error || state.lastEmpty) { box.innerHTML = head + `<div class="note mt-2">There is no highlighted area right now, so there is nothing to swap into. Loosen a wish to see prices.</div>` + note; return; }
   let bb; try { bb = turf.bbox(zone); } catch (e) { return; }
@@ -4262,6 +4274,8 @@ function showTab(t, scroll) {
   const p = $('#panel');
   if (scroll && p.scrollTop > bar.offsetTop) p.scrollTop = bar.offsetTop;   // land on the top of the new tab, not halfway down
 }
+// v33 (tester): nobody guessed that the map answers taps; the hint sits right under the result card, above "Largest areas"
+const MAP_HINT = '<p class="map-hint" id="mapHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span><b>Tap any spot on the map</b> to see flat prices and what is close by.</span></p>';
 function initTabs() {
   const bar = $('#tabs'); if (!bar) return;
   showTab('result');
@@ -4272,6 +4286,14 @@ function initTabs() {
     if (j == null) return; e.preventDefault();
     const b = bs[(j + bs.length) % bs.length]; showTab(b.dataset.tab, true); b.focus();
   });
+  // v33 (tester): one clear way back to the beginning. Forgets the chosen person and the wishes in the link, keeps the theme and
+  // the map settings, and opens the welcome screen again (a reload: the simplest state there is).
+  const so = $('#startOver');
+  if (so) so.onclick = () => {
+    if (!window.confirm('Start over?\n\nYour wishes and addresses will be cleared.')) return;
+    try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (p) { delete p.who; localStorage.setItem(PREF_KEY, JSON.stringify(p)); } } catch (e) { /* ignore */ }
+    location.replace(location.pathname + '?start');
+  };
 }
 function initSheet() {
   const p = $('#panel'), grab = $('#grab'), handleZone = $('#sheetPeek');
