@@ -1134,7 +1134,7 @@
 
         <div class="ws-scr ws-proof">
           <h3 class="ws-h">Every place on the map is a real one</h3>
-          <p class="ws-count">It checks <b data-n="746">746</b> pharmacies, <b data-n="1082">1,082</b> clinics and doctors, <b data-n="3506">3,506</b> parks and forests and <b data-n="5700">5,700</b> bus stops.</p>
+          <p class="ws-count">It checks <b data-n="746">746</b> pharmacies, <b data-n="1082">1,082</b> clinics and doctors, <b data-n="3506">3,506</b> green spaces and <b data-n="5700">5,700</b> bus stops.</p>
           <p class="ws-p">All from OpenStreetMap, downloaded on 7 December 2026. For a senior, the largest areas that fit are Osiedle WSM Mokotów, Muranów II and Wyżyny-Wschód.</p>
         </div>
 
@@ -1251,7 +1251,7 @@
               <label class="check"><input type="checkbox" id="walk" checked><span>Distances are walking distances<span class="hint">Off: straight-line distances.</span></span></label>
               <fieldset class="seg" id="wheel">
                 <legend>Wheelchair filter</legend>
-                <span class="opts-in" title="Strict keeps only places tagged wheelchair=yes. Optimistic also keeps untagged places and drops only 'no' and 'limited'. Parks and bike paths are never filtered.">
+                <span class="opts-in" title="Strict keeps only places tagged wheelchair=yes. Optimistic also keeps untagged places and drops only 'no' and 'limited'. Green spaces and bike paths are never filtered.">
                   <label><input type="radio" name="wheelMode" value="off" checked><span class="o">Off</span></label>
                   <label><input type="radio" name="wheelMode" value="strict"><span class="o">Strict</span></label>
                   <label><input type="radio" name="wheelMode" value="optimistic"><span class="o">Optimistic</span></label>
@@ -3584,7 +3584,7 @@ function doorReport(a) {
     return dist(o.lon, o.lat) <= 500;
   }).length;
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-  const counts = [plural(near('shop'), 'shop', 'shops'), plural(near('pharmacy'), 'pharmacy', 'pharmacies'), plural(stops.size, 'stop', 'stops'), plural(near('park'), 'park', 'parks')];
+  const counts = [plural(near('shop'), 'shop', 'shops'), plural(near('pharmacy'), 'pharmacy', 'pharmacies'), plural(stops.size, 'stop', 'stops'), plural(near('park'), 'green space', 'green spaces')];
   let metro = null, best = Infinity;
   for (const o of objectsFor('metro', state.wheel)) if (o.lon != null) { const d = dist(o.lon, o.lat); if (d < best) { best = d; metro = o; } }
   if (best > 2500) metro = null;
