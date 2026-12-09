@@ -483,11 +483,6 @@
   .wcard .wc-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px;color:#fff;background:var(--plate);border-radius:10px;box-shadow:inset 0 0 0 2px var(--plate),inset 0 0 0 4px rgba(255,255,255,.85)}
   .wcard .wc-ic svg{width:26px;height:26px}
   .wcard b{display:block;font-size:var(--fs-big);font-weight:700;line-height:1.2}
-  .welcome-how{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
-  .welcome-how h3{font-size:var(--fs);font-weight:700;line-height:1.25}
-  .welcome-how ol{margin:12px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
-  .welcome-how li{display:flex;align-items:flex-start;gap:16px;line-height:1.4;text-wrap:pretty}
-  .wh-n{display:inline-flex;align-items:center;justify-content:center;flex:none;width:32px;height:32px;font-weight:700;color:var(--ink);background:var(--sunk);border:2px solid var(--rule-2);border-radius:8px}
   .wcard span.d{display:block;margin-top:4px;color:var(--ink-2);line-height:1.4}
   .panel.welcoming .minibar{display:none!important}
   .panel.welcoming #resBlk,.panel.welcoming #addrBlk,.panel.welcoming #whoBlk,.panel.welcoming #whoBlk~*,.panel.welcoming .folds{display:none}
@@ -564,17 +559,10 @@
   .ab-win.w{background:var(--accent-soft);border-color:color-mix(in srgb,var(--zone) 40%,var(--rule))}
   .ab-table td.best{background:var(--accent-soft)}
 
-  /* welcome: a drawn Warsaw behind the question, numbered steps as quiet figures */
-  .hero{position:relative;height:180px;margin:0 0 24px}
-  .hero-map{position:absolute;left:0;top:0;width:auto;height:180px;overflow:visible;stroke-width:1.6}
-  .hm-fill{fill:var(--accent-soft);stroke:none}
-  .hm-line{fill:none;stroke:var(--ink);stroke-width:1.6;vector-effect:non-scaling-stroke}
-  @media (max-width:767px){.hero{height:128px;margin-bottom:16px}.hero-map{height:128px}}
   .wcard{min-height:88px;border:1px solid var(--rule);border-radius:16px}
   @media (hover:hover) and (pointer:fine){.wcard:hover{border-color:var(--ink);background:var(--sheet)}}
   .wcard b{font-weight:600}
   .wcard .wc-ic{color:var(--ink);background:var(--sunk);border-radius:12px;box-shadow:none}
-  .wh-n{width:auto;min-width:24px;height:auto;justify-content:flex-start;font-weight:600;color:var(--ink-2);background:none;border:0;font-variant-numeric:tabular-nums}
 
   /* map: a grey base map, so the zone is the only colour on it */
   #map .leaflet-tile-pane{filter:saturate(calc(var(--sat,1.25) * .12)) contrast(.94) brightness(1.04)}
@@ -626,23 +614,8 @@
   .leaflet-zoom-anim .leaflet-zoom-animated{transition-timing-function:var(--ease-out)!important}
 
   /* welcome, first visit only: about 1.2 s, read top to bottom */
-  #welcome:not(.hidden) .hm-line{stroke-dasharray:1;animation:draw 1150ms var(--ease-in-out) 80ms both}
-  #welcome:not(.hidden) .hm-fill{animation:fade-in 600ms ease 850ms both}
-  #welcome:not(.hidden) h2{animation:text-in 700ms var(--ease-out) 300ms both}
-  #welcome:not(.hidden) .welcome-sub{animation:text-in 700ms var(--ease-out) 420ms both}
   .wcard{animation:rise-in 480ms var(--ease-out) both}
   .wcard:nth-child(1){animation-delay:560ms} .wcard:nth-child(2){animation-delay:620ms} .wcard:nth-child(3){animation-delay:665ms} .wcard:nth-child(n+4){animation-delay:695ms}
-  #welcome:not(.hidden) .welcome-how h3{animation:text-in 700ms var(--ease-out) 760ms both}
-
-  /* the three steps as a strip that slides sideways while the panel scrolls (pinned); without support, or with reduced motion, it stays a list */
-  @media (prefers-reduced-motion:no-preference){
-    @supports (animation-timeline:view()) and (container-type:inline-size){
-      .panel.welcoming .welcome-how{height:calc(280px + 80vh);view-timeline:--how block}
-      .panel.welcoming .wh-pin{position:sticky;top:max(32px,calc(50vh - 150px));container-type:inline-size;overflow:hidden;padding-bottom:4px}
-      .panel.welcoming .welcome-how ol{flex-direction:row;width:max-content;gap:12px;animation:how-slide linear both;animation-timeline:--how;animation-range:contain 0% contain 100%}
-      .panel.welcoming .welcome-how li{flex-direction:column;gap:12px;width:min(300px,80cqw);min-height:176px;padding:20px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
-    }
-  }
 
   /* sections below the first screen slide in from the side as they enter */
   @supports (animation-timeline:view()){
@@ -650,34 +623,9 @@
   }
 
   /* GSAP layer (v20): with GSAP loaded and motion allowed (html.gsap), the script at the end runs the welcome intro, the step strip and section reveals; the CSS motion above is the fallback */
-  .gsap #welcome:not(.hidden) :is(.hm-line,.hm-fill,h2,.welcome-sub),.gsap #welcome:not(.hidden) .welcome-how h3,.gsap .wcard,.gsap .panel>.blk:not(#resBlk),.gsap .panel>.folds,.gsap .r-index>li{animation:none}
+  .gsap .wcard,.gsap .panel>.blk:not(#resBlk),.gsap .panel>.folds,.gsap .r-index>li{animation:none}
   .gsap .v-num{font-variant-numeric:tabular-nums}
-  .gsap .hm-line{stroke-dasharray:1}
   .gsap .w-mask{padding:0 .04em .14em;margin:0 -.04em -.14em}
-  .gsap :is(.panel.welcoming,.welcome-ghost) .welcome-how{height:calc(280px + 80vh)}
-  .gsap :is(.panel.welcoming,.welcome-ghost) .wh-pin{position:sticky;top:max(32px,calc(50vh - 150px));container-type:inline-size;overflow:hidden;padding-bottom:4px}
-  .gsap :is(.panel.welcoming,.welcome-ghost) .welcome-how ol{flex-direction:row;width:max-content;gap:12px;animation:none;will-change:transform}
-  .gsap :is(.panel.welcoming,.welcome-ghost) .welcome-how li{flex-direction:column;gap:12px;width:min(300px,80cqw);min-height:176px;padding:20px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
-
-  /* v21 desktop: the first-visit welcome is a screen of its own over the map: one big question, three cards, a big drawn Warsaw, the steps strip below */
-  @media (min-width:768px){
-    .panel.welcoming{z-index:3000}
-    :is(.panel.welcoming #welcome,.welcome-ghost){position:fixed;inset:0;z-index:3000;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:clamp(40px,7vh,88px) clamp(32px,7vw,120px) 72px;background:var(--paper);
-      display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);column-gap:clamp(32px,6vw,112px);align-content:start}
-    :is(.panel.welcoming #welcome,.welcome-ghost)>*{grid-column:1}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .hero{grid-column:2;grid-row:1 / span 3;height:auto;margin:0;align-self:center;display:flex;justify-content:center}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .hero-map{position:static;width:100%;height:auto;max-height:min(70vh,640px);stroke-width:1.2}
-    :is(.panel.welcoming #welcome,.welcome-ghost) h2{display:block;margin:clamp(16px,8vh,96px) 0 20px;font-size:clamp(56px,5.6vw,96px);line-height:1;font-weight:300;letter-spacing:-.045em}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-sub{margin:0 0 36px;font-size:var(--fs-big)}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-list{gap:14px}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .wcard{min-height:96px;padding:20px 24px}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-how{grid-column:1 / -1;margin-top:clamp(56px,10vh,120px);padding-top:28px}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-how h3{font-size:var(--fs-big);font-weight:600}
-    .gsap :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-how li{width:min(560px,46cqw);min-height:240px;padding:28px;gap:20px;font-size:var(--fs-big)}
-    .gsap :is(.panel.welcoming #welcome,.welcome-ghost) .wh-n{font-size:64px;font-weight:300;line-height:1;letter-spacing:-.04em}
-    .welcome-ghost{pointer-events:none;will-change:clip-path}
-  }
-
   .fold[open]>.fold-in{animation:rise-in 280ms var(--ease-out) both}
   .door{animation:rise-in 300ms var(--ease-out) 60ms both}
   .ab-win,.ab-table{animation:rise-in 280ms var(--ease-out) both}
@@ -717,13 +665,6 @@
     #banner{width:380px}
     .spot-card{width:min(400px,calc(100vw - 380px - 32px))}
   }
-  @media (min-width:768px) and (orientation:portrait){
-    :is(.panel.welcoming #welcome,.welcome-ghost){grid-template-columns:minmax(0,1fr)}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .hero{grid-column:1;grid-row:auto;justify-content:flex-start;align-self:start}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .hero-map{width:auto;max-width:100%;height:min(30vh,340px);max-height:none}
-    :is(.panel.welcoming #welcome,.welcome-ghost) h2{margin-top:clamp(16px,4vh,48px)}
-    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-list{max-width:720px}
-  }
 
   /* v25 (Stasiek) tabs under the result: one group at a time; the bar sticks to the top of the panel while it scrolls.
      Undo: git tag przed-zakladkami. Emil: the look is yours to refine. */
@@ -738,6 +679,144 @@
   .tab-off{display:none!important}
   .panel.welcoming .tabs{display:none}
   @media (max-width:767px){.tabs{top:66px;z-index:2;padding:6px 12px}}   /* phone: under the sticky handle (22 px) and mini bar (44 px), which must stay on top */
+
+  /* ---------- v28 (Emil) the welcome as a story, neon direction (DESIGN.md "Neon over the door") ----------
+     Five screens: 1 the promise and who will live here, 2 the problem, 3 how it works (three steps; pinned while it scrolls on desktop),
+     4 the numbers, 5 who will live here again. Everything is visible without any script: html.gsap only adds motion,
+     and the script finishes any entrance that cannot run (a hidden tab, stalled frames). The zone is the real senior zone of v27. */
+  :root{--tube:#2456ff;--tube-core:#dfe6ff;--tube-glow:rgba(36,86,255,.55);--tube-fill:rgba(36,86,255,.12);--tube-dim:#b9c3dd;--map-city:#f1f2f4}
+  [data-theme=dark]{--tube:#8aa4ff;--tube-core:#eef2ff;--tube-glow:rgba(138,164,255,.6);--tube-fill:rgba(138,164,255,.18);--tube-dim:#3a4566;--map-city:#17191e}
+  ::selection{background:color-mix(in srgb,var(--tube) 24%,transparent)}
+  #welcome{font-size:max(19px,var(--fs))}
+  .ws-scr{display:grid;gap:20px 24px;padding:8px 0 48px}
+  .ws-scr+.ws-scr,.ws-how,.ws-how+.ws-scr{border-top:1px solid var(--rule);padding-top:40px}
+  .ws-copy{min-width:0}
+  .ws-brand{display:flex;align-items:center;gap:12px;margin:0 0 20px;font-size:var(--fs-big);font-weight:600;letter-spacing:-.01em}
+  .ws-mark{width:40px;height:35px;flex:none;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+  .ws-mark .t{stroke:var(--tube);stroke-width:3.4;stroke-dasharray:1 0}
+  .ws-mark .c{stroke:var(--tube-core);stroke-width:1}
+  .welcome .ws-title{display:block;margin:0 0 16px;font-size:clamp(34px,9.6vw,44px);line-height:1.04;font-weight:300;letter-spacing:-.035em;text-wrap:balance}
+  .ws-lead{margin:0 0 28px;color:var(--ink-2);line-height:1.45;text-wrap:pretty;max-width:36em}
+  .ws-lead b{color:var(--ink);font-weight:600}
+  .ws-q{margin:0 0 12px;font-size:var(--fs-big);font-weight:600;line-height:1.2}
+  .ws-more{display:inline-flex;align-items:center;gap:10px;min-height:52px;margin:16px 0 0 -4px;padding:0 12px 0 4px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+  .ws-more svg{width:24px;height:24px;flex:none;fill:none;stroke:var(--tube);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  @media (hover:hover) and (pointer:fine){.ws-more:hover{background:var(--sunk)}}
+  .ws-more:focus-visible,.ws-pick:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+  /* the drawn Warsaw: grey city by day, the zone lit as a cobalt tube; the largest area burns brightest */
+  .ws-city{margin:0;--sw:2.4}
+  .ws-city svg{display:block;width:auto;height:180px;max-width:100%;overflow:visible}
+  .ws-c-fill{fill:var(--map-city)}
+  .ws-c-line{fill:none;stroke:var(--ink);stroke-opacity:.55;stroke-width:calc(var(--sw) * .55);stroke-linejoin:round}
+  .ws-z{fill:var(--tube-fill);stroke:var(--tube);stroke-width:calc(var(--sw) * .75);stroke-linejoin:round}
+  .ws-zc{fill:none;stroke:var(--tube-core);stroke-width:calc(var(--sw) * .25);stroke-linejoin:round}
+  .ws-top{fill:none;stroke:var(--tube);stroke-width:calc(var(--sw) * 1.5);stroke-linejoin:round}
+  .lite :is(.ws-lit,.ws-top,.ws-ring,.ws-oedge){filter:none}
+
+  /* the mini-scenes */
+  .ws-fig{margin:0;min-width:0}
+  .ws-scene{display:block;width:100%;max-width:340px;height:auto;margin:0 auto;overflow:visible}
+  .ws-pl circle{fill:var(--sheet);stroke:var(--tube);stroke-width:2.2}
+  .ws-pl g{fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ws-pl.out circle{stroke:var(--tube-dim);stroke-dasharray:5 6}
+  .ws-pl.out g{stroke:var(--ink-2)}
+  .ws-pl.home circle{fill:var(--ink);stroke:none}
+  .ws-pl.home g{stroke:var(--paper);stroke-width:1.4}
+  .ws-ring{fill:none;stroke:var(--tube);stroke-width:2.4}
+  .ws-ringf{fill:var(--tube-fill)}
+  .ws-tether{stroke:var(--tube-dim);stroke-width:2;stroke-dasharray:4 7;stroke-linecap:round}
+  .ws-oc{fill:none;stroke:var(--tube-dim);stroke-width:2}
+  .ws-ofill{fill:color-mix(in srgb,var(--tube) 20%,transparent)}
+  .ws-oedge{fill:none;stroke:var(--tube);stroke-width:3}
+  .ws-card{max-width:440px;margin:0 auto;padding:20px;background:var(--sheet);border:1px solid var(--rule);border-radius:16px}
+  .ws-seg{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 8px;padding:4px;background:var(--sunk);border-radius:12px}
+  .ws-seg span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px;text-align:center;font-weight:600;line-height:1.1}
+  .ws-seg-on{position:absolute;inset:4px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));color:var(--paper);background:var(--ink);border-radius:9px;clip-path:inset(0% 66.67% 0% 0% round 9px)}
+  .ws-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:6px 12px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .ws-row:last-child{border-bottom:0;padding-bottom:0}
+  .ws-row svg,.ws-field svg,.ws-checks svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .ws-row b{font-weight:600}
+  .ws-row span{font-weight:600;font-variant-numeric:tabular-nums}
+  .ws-bar{grid-column:2 / -1;height:6px;background:var(--sunk);border-radius:6px;overflow:hidden}
+  .ws-bar>i{display:block;width:calc(var(--w) * 100%);height:100%;background:var(--tube);border-radius:6px;transform-origin:0 50%}
+  .ws-field{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border:1.5px solid var(--rule-2);border-radius:12px}
+  .ws-typed{white-space:nowrap}
+  .ws-verdict{margin:16px 0 4px;color:var(--ink-2)}
+  .ws-verdict b{font-size:40px;font-weight:300;letter-spacing:-.03em;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
+  .ws-checks{margin:0;padding:0;list-style:none}
+  .ws-checks li{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:48px;border-bottom:1px solid var(--rule)}
+  .ws-checks li:last-child{border-bottom:0}
+  .ws-checks svg{stroke:var(--tube);stroke-width:2.4}
+  .ws-checks b{font-weight:600}
+  .ws-checks span{color:var(--ink-2);font-variant-numeric:tabular-nums;text-align:right}
+  .ws-checks .miss svg{stroke:var(--ink-2)}
+  .ws-checks .miss span{color:var(--ink);font-weight:600}
+
+  /* headings and text of the story screens */
+  .ws-h{margin:0 0 12px;font-size:clamp(28px,7.6vw,34px);line-height:1.1;font-weight:300;letter-spacing:-.025em;text-wrap:balance}
+  .ws-p{margin:0;color:var(--ink-2);line-height:1.45;text-wrap:pretty;max-width:34em}
+  .ws-n{display:block;margin:0 0 8px;font-size:48px;line-height:1;font-weight:300;letter-spacing:-.04em;color:var(--tube);font-variant-numeric:tabular-nums}
+  .ws-steps{margin:0;padding:0;list-style:none;display:grid;gap:40px}
+  .ws-step{display:grid;gap:20px}
+  .ws-track{display:none}
+  .ws-how{padding-bottom:48px}
+  .ws-count{margin:0 0 16px;font-size:clamp(26px,7vw,32px);line-height:1.3;font-weight:300;letter-spacing:-.02em;color:var(--ink-2);text-wrap:pretty}
+  .ws-count b{display:inline-block;font-weight:400;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+  .ws-again{display:grid;gap:12px}
+  .ws-pick{display:flex;align-items:center;justify-content:flex-start;gap:14px;min-height:60px;padding:0 20px;font-size:var(--fs-big)}
+  .ws-pick svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+  /* desktop and tablet: the welcome is a screen of its own over the map; each part of the story is one screen tall */
+  @media (min-width:768px){
+    .panel.welcoming{z-index:3000}
+    :is(.panel.welcoming #welcome,.welcome-ghost){position:fixed;inset:0;z-index:3000;display:block;margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;background:var(--paper);scrollbar-width:thin;scrollbar-color:var(--rule-2) transparent}
+    .welcome-ghost{pointer-events:none;will-change:clip-path}
+    .ws-scr,.ws-step{box-sizing:border-box;min-height:100vh;max-width:1360px;margin:0 auto;padding:clamp(40px,7vh,80px) clamp(32px,6vw,96px);align-content:center}
+    .ws-scr+.ws-scr,.ws-how,.ws-how+.ws-scr{border-top:0}
+    .ws-hero,.ws-problem,.ws-step{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(40px,6vw,112px);align-items:center}
+    .ws-scr>.ws-copy,.ws-step>.ws-copy{max-width:600px}   /* the picture takes the rest, so a 1024 px screen still gets a big city */
+    .welcome .ws-title{font-size:clamp(48px,4.4vw,72px);margin-bottom:20px}
+    .ws-lead{font-size:var(--fs-big);margin-bottom:32px}
+    .ws-city{--sw:1;display:flex;justify-content:center}
+    .ws-city svg{width:100%;height:auto;max-height:min(80vh,720px)}
+    .ws-h{font-size:clamp(40px,3.6vw,60px);margin-bottom:20px}
+    .ws-p{font-size:var(--fs-big)}
+    .ws-n{font-size:72px;margin-bottom:12px}
+    .ws-scene{max-width:min(440px,100%)}
+    .ws-card{max-width:460px;padding:24px}
+    .ws-steps{gap:0}
+    .ws-how{padding-bottom:0}
+    .ws-proof{align-content:center}
+    .ws-count{font-size:clamp(36px,3.4vw,56px);max-width:21em;margin-bottom:24px}
+    .ws-proof .ws-p,.ws-close .ws-p{max-width:40em}
+    .ws-close{justify-items:start}
+    .ws-again{grid-template-columns:repeat(3,minmax(0,280px));gap:16px}
+    .ws-pick{min-height:72px;padding:0 24px}
+    .wcard{min-height:84px;padding:16px 20px}
+    .ws-step{width:100%}
+    /* the three steps pinned (set by the script only once the scroll timeline exists): one screen stays while the page scrolls
+       through 1, 2, 3; steps 2 and 3 wait hidden until the scroll brings them in; a cobalt line shows how far */
+    .ws-pin-on .ws-how{height:340vh}
+    .ws-pin-on .ws-pin{position:sticky;top:0;height:100vh;overflow:hidden}
+    .ws-pin-on .ws-steps{display:grid;height:100%}
+    .ws-pin-on .ws-step{grid-area:1 / 1;height:100vh;min-height:0}
+    .ws-pin-on .ws-step+.ws-step>*{opacity:0;transform:translateY(32px)}
+    .ws-pin-on .ws-track{display:block;position:absolute;z-index:1;left:max(clamp(32px,6vw,96px),calc(50% - 680px + clamp(32px,6vw,96px)));top:calc(50% - 240px);width:min(220px,30vw);height:3px;background:var(--rule);border-radius:3px}
+    .ws-pin-on .ws-track i{display:block;height:100%;background:var(--tube);border-radius:3px;transform-origin:0 50%;transform:scaleX(0);box-shadow:0 0 6px var(--tube-glow)}
+  }
+  @media (min-width:768px) and (orientation:portrait){
+    .ws-hero,.ws-problem,.ws-step{grid-template-columns:minmax(0,1fr)}
+    .ws-city{order:-1;justify-content:flex-start}
+    .ws-city svg{width:auto;height:min(30vh,340px)}
+    .ws-scene{max-width:min(360px,100%);margin:0}
+    .ws-card{margin:0}
+    .ws-pin-on .ws-track{top:clamp(40px,7vh,80px)}
+  }
+  @media (max-width:767px){
+    .ws-hero .ws-city{order:-1;margin:0 0 4px}
+    .ws-seg span{font-size:16px;padding:4px 2px}   /* a picture of the switch (aria-hidden): three labels must fit 375 px */
+  }
 </style>
 </head>
 <body>
@@ -771,21 +850,114 @@
       </header>
 
       <section id="welcome" class="blk welcome hidden" aria-labelledby="hWelcome">
-        <div class="hero" aria-hidden="true">
-          <svg class="hero-map" viewBox="-10 -10 400 420"><path class="hm-fill" d="M39.5 69.1L49.8 66.3L50.8 68.0L53.3 65.2L55.6 68.5L63.8 65.7L66.6 57.3L66.7 41.0L64.6 35.0L55.1 22.4L64.6 16.4L65.6 12.7L71.8 15.1L74.6 12.4L79.3 14.5L75.6 7.3L79.4 9.4L84.5 2.1L103.7 0.0L108.4 13.6L114.6 13.6L127.1 8.0L129.6 9.4L139.6 6.0L142.4 16.5L146.6 17.9L155.6 15.9L159.4 4.5L162.2 9.7L174.8 6.1L178.5 6.7L179.0 9.5L183.3 7.5L189.4 8.3L189.9 3.4L201.3 1.3L205.7 21.4L208.5 20.7L212.3 36.5L207.7 37.0L209.2 45.6L211.6 45.5L213.7 52.2L212.4 53.5L215.6 65.7L204.9 68.3L211.9 96.0L210.2 96.6L221.3 121.2L224.1 120.9L225.3 123.4L229.6 139.3L269.5 131.4L280.8 122.0L284.1 115.3L287.8 114.0L290.7 120.4L289.1 134.9L302.1 150.8L301.1 161.3L297.0 164.9L307.1 165.7L361.4 156.1L363.2 170.0L365.2 170.2L364.4 181.1L350.1 182.2L351.5 195.2L359.9 194.7L365.3 191.5L365.0 196.6L361.4 201.6L360.5 215.4L371.6 233.9L364.8 234.9L360.2 238.5L359.7 242.6L361.9 245.1L354.7 249.8L352.2 254.9L375.0 269.6L369.9 274.6L380.1 287.3L380.2 290.0L376.7 288.3L376.9 293.0L379.9 295.4L372.9 297.1L370.4 305.0L366.9 307.2L364.7 311.9L372.4 318.2L366.2 327.0L358.4 320.4L359.9 318.3L347.2 309.6L329.4 320.1L305.4 323.6L305.2 322.1L293.8 325.1L293.9 327.7L289.8 329.6L274.6 332.3L273.9 337.4L270.5 338.0L261.4 348.1L256.5 362.1L254.5 362.4L251.5 356.8L244.9 367.7L239.8 368.9L233.0 375.2L234.2 377.3L225.2 384.5L228.3 388.3L215.4 391.0L206.9 400.0L180.1 383.3L174.0 377.6L166.6 387.7L151.3 387.9L151.4 391.3L122.5 391.0L123.0 389.2L120.4 388.5L122.4 381.2L119.7 379.5L122.9 373.5L120.9 366.6L124.5 361.8L119.0 361.6L116.2 355.3L116.4 348.5L120.9 339.0L113.7 332.0L97.2 323.1L92.5 318.4L92.5 313.7L77.8 307.8L65.5 298.7L66.3 295.6L61.2 291.6L60.8 282.2L54.0 279.1L57.2 269.8L43.1 272.3L41.7 274.7L14.0 274.7L14.0 262.5L4.0 267.1L4.6 260.9L0.2 249.2L0.8 243.4L5.8 238.3L17.4 235.7L18.4 226.3L20.8 224.2L21.4 212.1L18.9 210.8L19.1 206.2L25.4 201.5L34.3 201.5L37.6 190.1L38.4 184.2L35.6 179.3L11.0 174.8L24.5 152.4L26.7 131.0L21.8 129.7L23.1 108.9L21.8 102.8L26.1 87.3L21.7 78.9L34.5 80.7L39.5 69.1Z"/><path class="hm-line" pathLength="1" d="M39.5 69.1L49.8 66.3L50.8 68.0L53.3 65.2L55.6 68.5L63.8 65.7L66.6 57.3L66.7 41.0L64.6 35.0L55.1 22.4L64.6 16.4L65.6 12.7L71.8 15.1L74.6 12.4L79.3 14.5L75.6 7.3L79.4 9.4L84.5 2.1L103.7 0.0L108.4 13.6L114.6 13.6L127.1 8.0L129.6 9.4L139.6 6.0L142.4 16.5L146.6 17.9L155.6 15.9L159.4 4.5L162.2 9.7L174.8 6.1L178.5 6.7L179.0 9.5L183.3 7.5L189.4 8.3L189.9 3.4L201.3 1.3L205.7 21.4L208.5 20.7L212.3 36.5L207.7 37.0L209.2 45.6L211.6 45.5L213.7 52.2L212.4 53.5L215.6 65.7L204.9 68.3L211.9 96.0L210.2 96.6L221.3 121.2L224.1 120.9L225.3 123.4L229.6 139.3L269.5 131.4L280.8 122.0L284.1 115.3L287.8 114.0L290.7 120.4L289.1 134.9L302.1 150.8L301.1 161.3L297.0 164.9L307.1 165.7L361.4 156.1L363.2 170.0L365.2 170.2L364.4 181.1L350.1 182.2L351.5 195.2L359.9 194.7L365.3 191.5L365.0 196.6L361.4 201.6L360.5 215.4L371.6 233.9L364.8 234.9L360.2 238.5L359.7 242.6L361.9 245.1L354.7 249.8L352.2 254.9L375.0 269.6L369.9 274.6L380.1 287.3L380.2 290.0L376.7 288.3L376.9 293.0L379.9 295.4L372.9 297.1L370.4 305.0L366.9 307.2L364.7 311.9L372.4 318.2L366.2 327.0L358.4 320.4L359.9 318.3L347.2 309.6L329.4 320.1L305.4 323.6L305.2 322.1L293.8 325.1L293.9 327.7L289.8 329.6L274.6 332.3L273.9 337.4L270.5 338.0L261.4 348.1L256.5 362.1L254.5 362.4L251.5 356.8L244.9 367.7L239.8 368.9L233.0 375.2L234.2 377.3L225.2 384.5L228.3 388.3L215.4 391.0L206.9 400.0L180.1 383.3L174.0 377.6L166.6 387.7L151.3 387.9L151.4 391.3L122.5 391.0L123.0 389.2L120.4 388.5L122.4 381.2L119.7 379.5L122.9 373.5L120.9 366.6L124.5 361.8L119.0 361.6L116.2 355.3L116.4 348.5L120.9 339.0L113.7 332.0L97.2 323.1L92.5 318.4L92.5 313.7L77.8 307.8L65.5 298.7L66.3 295.6L61.2 291.6L60.8 282.2L54.0 279.1L57.2 269.8L43.1 272.3L41.7 274.7L14.0 274.7L14.0 262.5L4.0 267.1L4.6 260.9L0.2 249.2L0.8 243.4L5.8 238.3L17.4 235.7L18.4 226.3L20.8 224.2L21.4 212.1L18.9 210.8L19.1 206.2L25.4 201.5L34.3 201.5L37.6 190.1L38.4 184.2L35.6 179.3L11.0 174.8L24.5 152.4L26.7 131.0L21.8 129.7L23.1 108.9L21.8 102.8L26.1 87.3L21.7 78.9L34.5 80.7L39.5 69.1Z"/></svg>
-        </div>
-        <h2 id="hWelcome">Who will live here?</h2>
-        <p class="welcome-sub">Pick one. You can change it any time.</p>
-        <div class="welcome-list" id="welcomeList"></div>
-        <div class="welcome-how">
-          <div class="wh-pin">
-          <h3>What the map will show</h3>
-          <ol>
-            <li><span class="wh-n" aria-hidden="true">1</span><span>A green area on the map where everything this person needs is a short walk away.</span></li>
-            <li><span class="wh-n" aria-hidden="true">2</span><span>How much of Warsaw fits, with the largest areas by name.</span></li>
-            <li><span class="wh-n" aria-hidden="true">3</span><span>A check for any address: is this flat OK?</span></li>
-          </ol>
+        <!-- v28 (Emil) the welcome tells the story in five screens: the promise and the choice, the problem, how it works (three steps,
+             pinned on desktop), the numbers, the choice again. Everything here is readable without any script; the GSAP layer only adds motion. -->
+        <div class="ws-scr ws-hero">
+          <div class="ws-copy">
+            <p class="ws-brand"><svg class="ws-mark" viewBox="-4 -4 46 40" aria-hidden="true"><g class="t"><path pathLength="1" d="M2 6l7-5v31"/><path pathLength="1" d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g><g class="c"><path d="M2 6l7-5v31"/><path d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g></svg><span>15 minutes · Warsaw</span></p>
+            <h2 id="hWelcome" class="ws-title">Everything you need, a short walk from home</h2>
+            <p class="ws-lead">A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only <b>about 14% of the city</b> has a pharmacy, a doctor, a park and a bus stop all within a short walk.</p>
+            <h3 class="ws-q">Who will live here?</h3>
+            <div class="welcome-list" id="welcomeList"></div>
+            <button class="ws-more" type="button" data-go=".ws-problem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>See how it works</button>
           </div>
+          <figure class="ws-city" aria-hidden="true">
+            <svg viewBox="-10 -10 400 420"><defs><filter id="wsGlow" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="1.6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+              <path class="ws-c-fill" d="M39.5 69.1L49.8 66.3L50.8 68.0L53.3 65.2L55.6 68.5L63.8 65.7L66.6 57.3L66.7 41.0L64.6 35.0L55.1 22.4L64.6 16.4L65.6 12.7L71.8 15.1L74.6 12.4L79.3 14.5L75.6 7.3L79.4 9.4L84.5 2.1L103.7 0.0L108.4 13.6L114.6 13.6L127.1 8.0L129.6 9.4L139.6 6.0L142.4 16.5L146.6 17.9L155.6 15.9L159.4 4.5L162.2 9.7L174.8 6.1L178.5 6.7L179.0 9.5L183.3 7.5L189.4 8.3L189.9 3.4L201.3 1.3L205.7 21.4L208.5 20.7L212.3 36.5L207.7 37.0L209.2 45.6L211.6 45.5L213.7 52.2L212.4 53.5L215.6 65.7L204.9 68.3L211.9 96.0L210.2 96.6L221.3 121.2L224.1 120.9L225.3 123.4L229.6 139.3L269.5 131.4L280.8 122.0L284.1 115.3L287.8 114.0L290.7 120.4L289.1 134.9L302.1 150.8L301.1 161.3L297.0 164.9L307.1 165.7L361.4 156.1L363.2 170.0L365.2 170.2L364.4 181.1L350.1 182.2L351.5 195.2L359.9 194.7L365.3 191.5L365.0 196.6L361.4 201.6L360.5 215.4L371.6 233.9L364.8 234.9L360.2 238.5L359.7 242.6L361.9 245.1L354.7 249.8L352.2 254.9L375.0 269.6L369.9 274.6L380.1 287.3L380.2 290.0L376.7 288.3L376.9 293.0L379.9 295.4L372.9 297.1L370.4 305.0L366.9 307.2L364.7 311.9L372.4 318.2L366.2 327.0L358.4 320.4L359.9 318.3L347.2 309.6L329.4 320.1L305.4 323.6L305.2 322.1L293.8 325.1L293.9 327.7L289.8 329.6L274.6 332.3L273.9 337.4L270.5 338.0L261.4 348.1L256.5 362.1L254.5 362.4L251.5 356.8L244.9 367.7L239.8 368.9L233.0 375.2L234.2 377.3L225.2 384.5L228.3 388.3L215.4 391.0L206.9 400.0L180.1 383.3L174.0 377.6L166.6 387.7L151.3 387.9L151.4 391.3L122.5 391.0L123.0 389.2L120.4 388.5L122.4 381.2L119.7 379.5L122.9 373.5L120.9 366.6L124.5 361.8L119.0 361.6L116.2 355.3L116.4 348.5L120.9 339.0L113.7 332.0L97.2 323.1L92.5 318.4L92.5 313.7L77.8 307.8L65.5 298.7L66.3 295.6L61.2 291.6L60.8 282.2L54.0 279.1L57.2 269.8L43.1 272.3L41.7 274.7L14.0 274.7L14.0 262.5L4.0 267.1L4.6 260.9L0.2 249.2L0.8 243.4L5.8 238.3L17.4 235.7L18.4 226.3L20.8 224.2L21.4 212.1L18.9 210.8L19.1 206.2L25.4 201.5L34.3 201.5L37.6 190.1L38.4 184.2L35.6 179.3L11.0 174.8L24.5 152.4L26.7 131.0L21.8 129.7L23.1 108.9L21.8 102.8L26.1 87.3L21.7 78.9L34.5 80.7L39.5 69.1Z"/>
+              <path class="ws-c-line" pathLength="1" d="M39.5 69.1L49.8 66.3L50.8 68.0L53.3 65.2L55.6 68.5L63.8 65.7L66.6 57.3L66.7 41.0L64.6 35.0L55.1 22.4L64.6 16.4L65.6 12.7L71.8 15.1L74.6 12.4L79.3 14.5L75.6 7.3L79.4 9.4L84.5 2.1L103.7 0.0L108.4 13.6L114.6 13.6L127.1 8.0L129.6 9.4L139.6 6.0L142.4 16.5L146.6 17.9L155.6 15.9L159.4 4.5L162.2 9.7L174.8 6.1L178.5 6.7L179.0 9.5L183.3 7.5L189.4 8.3L189.9 3.4L201.3 1.3L205.7 21.4L208.5 20.7L212.3 36.5L207.7 37.0L209.2 45.6L211.6 45.5L213.7 52.2L212.4 53.5L215.6 65.7L204.9 68.3L211.9 96.0L210.2 96.6L221.3 121.2L224.1 120.9L225.3 123.4L229.6 139.3L269.5 131.4L280.8 122.0L284.1 115.3L287.8 114.0L290.7 120.4L289.1 134.9L302.1 150.8L301.1 161.3L297.0 164.9L307.1 165.7L361.4 156.1L363.2 170.0L365.2 170.2L364.4 181.1L350.1 182.2L351.5 195.2L359.9 194.7L365.3 191.5L365.0 196.6L361.4 201.6L360.5 215.4L371.6 233.9L364.8 234.9L360.2 238.5L359.7 242.6L361.9 245.1L354.7 249.8L352.2 254.9L375.0 269.6L369.9 274.6L380.1 287.3L380.2 290.0L376.7 288.3L376.9 293.0L379.9 295.4L372.9 297.1L370.4 305.0L366.9 307.2L364.7 311.9L372.4 318.2L366.2 327.0L358.4 320.4L359.9 318.3L347.2 309.6L329.4 320.1L305.4 323.6L305.2 322.1L293.8 325.1L293.9 327.7L289.8 329.6L274.6 332.3L273.9 337.4L270.5 338.0L261.4 348.1L256.5 362.1L254.5 362.4L251.5 356.8L244.9 367.7L239.8 368.9L233.0 375.2L234.2 377.3L225.2 384.5L228.3 388.3L215.4 391.0L206.9 400.0L180.1 383.3L174.0 377.6L166.6 387.7L151.3 387.9L151.4 391.3L122.5 391.0L123.0 389.2L120.4 388.5L122.4 381.2L119.7 379.5L122.9 373.5L120.9 366.6L124.5 361.8L119.0 361.6L116.2 355.3L116.4 348.5L120.9 339.0L113.7 332.0L97.2 323.1L92.5 318.4L92.5 313.7L77.8 307.8L65.5 298.7L66.3 295.6L61.2 291.6L60.8 282.2L54.0 279.1L57.2 269.8L43.1 272.3L41.7 274.7L14.0 274.7L14.0 262.5L4.0 267.1L4.6 260.9L0.2 249.2L0.8 243.4L5.8 238.3L17.4 235.7L18.4 226.3L20.8 224.2L21.4 212.1L18.9 210.8L19.1 206.2L25.4 201.5L34.3 201.5L37.6 190.1L38.4 184.2L35.6 179.3L11.0 174.8L24.5 152.4L26.7 131.0L21.8 129.7L23.1 108.9L21.8 102.8L26.1 87.3L21.7 78.9L34.5 80.7L39.5 69.1Z"/>
+              <g class="ws-lit" filter="url(#wsGlow)"><path class="ws-z" pathLength="1" d="M199.0 202.7L198.3 201.6L196.3 202.7L197.0 203.9L199.0 202.7Z"/><path class="ws-z" pathLength="1" d="M179.0 193.5L179.0 195.8L181.0 194.7L184.4 195.8L187.0 193.5L190.4 194.7L196.3 191.2L196.3 188.9L195.0 188.9L193.0 187.8L189.0 190.1L188.4 186.6L186.4 187.8L183.0 186.6L178.4 190.1L179.0 193.5Z"/><path class="ws-z" pathLength="1" d="M199.0 216.6L198.3 213.1L196.3 214.3L197.0 217.7L199.0 216.6Z"/><path class="ws-z" pathLength="1" d="M195.0 218.9L194.3 217.7L192.3 218.9L193.0 220.0L195.0 218.9Z"/><path class="ws-z" pathLength="1" d="M198.3 206.2L196.3 207.4L198.3 208.5L199.0 212.0L201.0 213.1L203.0 212.0L206.3 213.1L207.0 216.6L210.3 217.7L211.0 221.2L213.0 220.0L213.0 217.7L210.3 215.4L211.0 212.0L213.0 210.8L216.3 212.0L217.0 210.8L220.3 209.7L221.0 203.9L208.3 195.8L201.0 199.3L200.3 202.7L203.0 205.1L202.3 206.2L199.0 205.1L198.3 206.2ZM205.0 206.2L205.0 203.9L206.3 203.9L206.3 206.2L205.0 206.2Z"/><path class="ws-z" pathLength="1" d="M181.0 176.2L181.0 173.9L182.4 173.9L182.4 180.9L187.0 184.3L189.0 183.2L191.0 184.3L193.0 183.2L196.3 184.3L196.3 186.6L198.3 187.8L199.0 191.2L201.0 190.1L201.0 185.5L207.0 182.0L207.0 177.4L202.3 173.9L200.3 175.1L197.0 173.9L196.3 177.4L193.0 178.5L191.0 177.4L190.4 173.9L187.0 175.1L183.0 172.8L182.4 171.6L184.4 170.5L184.4 168.2L181.0 169.3L180.4 172.8L178.4 173.9L179.0 177.4L181.0 176.2Z"/><path class="ws-z" pathLength="1" d="M208.3 172.8L206.3 173.9L209.0 176.2L209.0 178.5L213.0 180.9L213.0 183.2L210.3 185.5L213.0 187.8L213.0 190.1L215.0 188.9L215.0 186.6L220.3 188.9L220.3 179.7L223.0 177.4L222.3 173.9L212.3 168.2L209.0 169.3L208.3 172.8Z"/><path class="ws-z" pathLength="1" d="M221.0 197.0L221.0 194.7L225.0 197.0L227.0 195.8L226.3 190.1L223.0 188.9L221.0 190.1L220.3 193.5L218.3 194.7L219.0 198.1L222.3 199.3L223.0 198.1L221.0 197.0Z"/><path class="ws-z" pathLength="1" d="M185.0 236.2L185.0 238.5L187.0 237.3L190.4 238.5L192.3 237.3L192.3 235.0L195.0 232.7L192.3 230.4L190.4 231.6L187.0 230.4L186.4 233.9L184.4 235.0L185.0 236.2Z"/><path class="ws-z" pathLength="1" d="M186.4 164.7L185.0 164.7L185.0 167.0L187.0 168.2L190.4 167.0L190.4 164.7L193.0 162.4L193.0 160.1L187.0 156.6L186.4 160.1L184.4 161.3L186.4 162.4L186.4 164.7Z"/><path class="ws-z" pathLength="1" d="M178.4 233.9L176.4 235.0L179.0 237.3L179.0 239.6L181.0 240.8L183.0 239.6L180.4 237.3L182.4 236.2L182.4 233.9L180.4 232.7L178.4 233.9Z"/><path class="ws-z" pathLength="1" d="M230.9 202.7L230.9 205.1L232.9 206.2L236.9 203.9L234.9 202.7L234.3 199.3L232.3 198.1L230.3 199.3L230.9 202.7Z"/><path class="ws-z" pathLength="1" d="M156.4 161.3L155.1 161.3L155.1 163.6L161.1 167.0L156.4 170.5L157.1 176.2L161.1 178.5L166.4 176.2L173.0 180.9L177.0 178.5L176.4 177.4L173.0 178.5L172.4 175.1L166.4 171.6L167.1 165.9L171.1 163.6L170.4 157.8L165.1 155.5L162.4 157.8L162.4 160.1L161.1 160.1L158.4 157.8L158.4 155.5L159.1 154.3L162.4 155.5L168.4 152.0L179.0 159.0L181.0 157.8L177.0 155.5L176.4 152.0L174.4 150.9L174.4 146.3L176.4 145.1L176.4 142.8L169.1 139.4L168.4 142.8L172.4 145.1L172.4 147.4L170.4 146.3L167.1 147.4L165.1 146.3L164.4 149.7L157.1 153.2L156.4 156.6L155.1 156.6L155.1 159.0L157.1 160.1L156.4 161.3ZM163.1 175.1L162.4 173.9L164.4 172.8L165.1 173.9L163.1 175.1ZM167.1 163.6L166.4 162.4L168.4 161.3L169.1 162.4L167.1 163.6Z"/><path class="ws-z" pathLength="1" d="M181.0 247.7L180.4 244.2L178.4 245.4L179.0 248.9L181.0 247.7Z"/><path class="ws-z" pathLength="1" d="M232.9 190.1L232.3 182.0L230.3 183.2L230.9 191.2L234.9 193.5L236.9 192.4L240.3 193.5L240.3 195.8L242.9 198.1L248.2 195.8L248.2 193.5L246.2 192.4L248.2 191.2L248.2 188.9L242.3 192.4L240.9 192.4L240.9 190.1L238.3 187.8L232.9 190.1Z"/><path class="ws-z" pathLength="1" d="M188.4 147.4L186.4 148.6L189.0 150.9L190.4 150.9L190.4 148.6L193.0 146.3L192.3 145.1L188.4 147.4Z"/><path class="ws-z" pathLength="1" d="M191.0 260.4L191.0 262.7L192.3 262.7L195.0 260.4L193.0 259.2L193.0 256.9L191.0 255.8L191.0 260.4Z"/><path class="ws-z" pathLength="1" d="M127.1 214.3L127.1 216.6L129.1 215.4L132.5 216.6L136.4 214.3L137.1 213.1L135.1 212.0L134.5 208.5L131.1 207.4L126.5 210.8L127.1 214.3Z"/><path class="ws-z" pathLength="1" d="M93.2 162.4L93.2 164.7L95.2 165.9L98.5 164.7L102.5 167.0L103.2 163.6L105.2 162.4L104.5 156.6L108.5 154.3L108.5 163.6L111.2 165.9L116.5 163.6L117.2 167.0L118.5 167.0L118.5 162.4L120.5 161.3L121.1 164.7L123.1 165.9L123.1 168.2L126.5 167.0L131.1 170.5L134.5 169.3L135.1 170.5L132.5 172.8L128.5 170.5L123.1 172.8L122.5 178.5L120.5 177.4L117.2 178.5L117.2 187.8L120.5 188.9L130.5 183.2L131.1 186.6L134.5 187.8L134.5 190.1L129.1 187.8L122.5 192.4L124.5 193.5L124.5 195.8L127.1 198.1L129.1 197.0L132.5 198.1L132.5 200.4L135.1 202.7L135.1 205.1L137.1 203.9L140.4 205.1L144.4 202.7L144.4 200.4L147.1 198.1L144.4 195.8L150.4 192.4L150.4 199.3L153.1 201.6L150.4 203.9L151.1 205.1L154.4 206.2L154.4 201.6L156.4 200.4L157.1 197.0L158.4 197.0L158.4 199.3L161.1 201.6L158.4 203.9L158.4 206.2L160.4 207.4L161.1 210.8L163.1 212.0L163.1 216.6L167.1 218.9L171.1 216.6L168.4 214.3L171.1 212.0L172.4 212.0L173.0 215.4L176.4 214.3L177.0 210.8L175.0 209.7L174.4 206.2L172.4 205.1L173.0 199.3L169.1 197.0L169.1 194.7L166.4 192.4L166.4 190.1L163.1 188.9L162.4 185.5L158.4 183.2L155.1 184.3L155.1 177.4L149.1 173.9L148.4 170.5L146.4 171.6L143.1 170.5L140.4 172.8L137.1 171.6L137.1 169.3L140.4 170.5L143.1 168.2L141.1 167.0L140.4 163.6L137.1 164.7L133.1 162.4L132.5 159.0L130.5 157.8L131.1 154.3L128.5 152.0L129.1 148.6L127.1 147.4L127.1 145.1L124.5 142.8L124.5 140.5L121.1 139.4L121.1 137.1L119.1 135.9L118.5 132.4L115.2 131.3L112.5 133.6L115.2 135.9L114.5 137.1L112.5 138.2L109.2 137.1L106.5 139.4L106.5 144.0L110.5 146.3L110.5 148.6L107.2 147.4L103.2 149.7L102.5 148.6L105.2 146.3L104.5 145.1L102.5 146.3L100.5 145.1L97.2 146.3L97.2 153.2L99.2 154.3L102.5 153.2L103.2 154.3L100.5 156.6L95.2 154.3L95.2 159.0L93.2 160.1L93.2 162.4ZM119.1 156.6L119.1 154.3L121.1 155.5L124.5 154.3L127.1 156.6L122.5 160.1L121.1 160.1L120.5 156.6L119.1 156.6ZM131.1 182.0L131.1 179.7L136.4 177.4L136.4 179.7L131.1 182.0ZM139.1 179.7L138.4 178.5L140.4 177.4L144.4 179.7L145.1 183.2L152.4 186.6L153.1 190.1L151.1 191.2L148.4 188.9L146.4 190.1L144.4 188.9L141.1 190.1L140.4 186.6L142.4 185.5L143.1 182.0L139.1 179.7ZM143.1 175.1L142.4 173.9L144.4 172.8L145.1 173.9L143.1 175.1Z"/><path class="ws-z" pathLength="1" d="M210.3 141.7L209.0 141.7L209.0 144.0L214.3 141.7L215.0 138.2L214.3 134.7L211.0 135.9L210.3 141.7Z"/><path class="ws-z" pathLength="1" d="M254.9 198.1L254.2 197.0L252.2 198.1L256.2 200.4L258.2 201.6L258.2 199.3L254.9 198.1Z"/><path class="ws-z" pathLength="1" d="M176.4 135.9L174.4 137.1L176.4 138.2L177.0 141.7L181.0 139.4L185.0 141.7L180.4 145.1L182.4 146.3L183.0 149.7L185.0 148.6L185.0 144.0L187.0 142.8L187.0 138.2L184.4 135.9L185.0 134.7L182.4 132.4L187.0 129.0L187.0 122.1L184.4 119.8L176.4 124.4L176.4 126.7L179.0 129.0L176.4 131.3L179.0 133.6L176.4 135.9Z"/><path class="ws-z" pathLength="1" d="M254.2 192.4L252.9 192.4L252.9 194.7L256.9 192.4L258.9 193.5L260.9 192.4L258.2 190.1L254.2 192.4Z"/><path class="ws-z" pathLength="1" d="M179.0 267.3L178.4 268.4L180.4 269.6L181.0 273.1L185.0 275.4L187.0 274.2L190.4 275.4L194.3 273.1L194.3 268.4L192.3 269.6L189.0 268.4L188.4 271.9L186.4 270.7L183.0 271.9L182.4 266.1L179.0 265.0L179.0 267.3Z"/><path class="ws-z" pathLength="1" d="M94.5 233.9L93.2 233.9L93.2 236.2L98.5 233.9L98.5 236.2L96.5 237.3L103.2 241.9L102.5 243.1L100.5 241.9L98.5 243.1L98.5 247.7L101.2 250.0L101.2 254.6L103.2 253.5L106.5 254.6L106.5 252.3L108.5 251.2L109.2 247.7L110.5 247.7L111.2 253.5L114.5 252.3L117.2 254.6L116.5 260.4L119.1 262.7L119.1 267.3L122.5 266.1L125.1 268.4L129.1 266.1L132.5 267.3L133.1 263.8L135.1 262.7L134.5 261.5L136.4 260.4L137.1 256.9L139.1 255.8L139.1 246.5L135.1 244.2L135.1 241.9L140.4 239.6L140.4 244.2L143.1 246.5L149.1 243.1L152.4 244.2L153.1 247.7L151.1 248.9L150.4 252.3L148.4 251.2L146.4 252.3L149.1 254.6L149.1 256.9L151.1 258.1L154.4 256.9L155.1 258.1L150.4 261.5L150.4 270.7L147.1 269.6L144.4 271.9L142.4 270.7L139.1 271.9L134.5 268.4L132.5 269.6L129.1 268.4L127.1 269.6L126.5 273.1L124.5 274.2L127.1 276.5L130.5 275.4L131.1 278.8L134.5 280.0L134.5 282.3L132.5 281.1L130.5 282.3L133.1 284.6L135.1 283.4L138.4 284.6L141.1 282.3L146.4 284.6L150.4 282.3L151.1 276.5L152.4 276.5L153.1 280.0L157.1 282.3L162.4 280.0L162.4 277.7L158.4 275.4L158.4 273.1L161.1 270.7L160.4 269.6L157.1 270.7L156.4 274.2L154.4 273.1L155.1 269.6L157.1 268.4L157.1 266.1L155.1 265.0L154.4 261.5L160.4 258.1L160.4 253.5L163.1 251.2L167.1 253.5L170.4 252.3L171.1 255.8L174.4 254.6L174.4 252.3L177.0 250.0L177.0 238.5L174.4 236.2L171.1 237.3L167.1 235.0L162.4 238.5L162.4 245.4L159.1 244.2L158.4 238.5L161.1 236.2L158.4 233.9L159.1 225.8L156.4 223.5L157.1 215.4L152.4 212.0L151.1 212.0L150.4 215.4L148.4 216.6L150.4 217.7L150.4 220.0L147.1 218.9L142.4 222.3L145.1 224.6L144.4 228.1L147.1 230.4L143.1 232.7L142.4 238.5L140.4 237.3L140.4 235.0L134.5 231.6L130.5 233.9L131.1 237.3L129.1 238.5L128.5 241.9L131.1 244.2L131.1 248.9L129.1 250.0L128.5 253.5L132.5 255.8L132.5 258.1L130.5 256.9L126.5 259.2L123.1 258.1L122.5 254.6L125.1 252.3L125.1 250.0L122.5 247.7L123.1 244.2L118.5 240.8L115.2 241.9L115.2 239.6L112.5 237.3L118.5 233.9L119.1 239.6L122.5 240.8L122.5 238.5L125.1 236.2L125.1 233.9L118.5 229.3L124.5 225.8L124.5 223.5L127.1 221.2L126.5 217.7L117.2 222.3L116.5 230.4L112.5 228.1L109.2 229.3L109.2 227.0L111.2 225.8L111.2 218.9L119.1 214.3L116.5 212.0L114.5 213.1L112.5 212.0L110.5 213.1L107.2 212.0L106.5 215.4L104.5 216.6L105.2 220.0L102.5 222.3L105.2 224.6L104.5 225.8L106.5 227.0L106.5 229.3L100.5 232.7L97.2 231.6L94.5 233.9ZM103.2 248.9L103.2 246.5L104.5 246.5L105.2 247.7L103.2 248.9ZM105.2 240.8L105.2 238.5L107.2 237.3L109.2 238.5L108.5 241.9L105.2 240.8ZM145.1 238.5L145.1 236.2L151.1 232.7L154.4 233.9L154.4 236.2L148.4 239.6L145.1 238.5Z"/><path class="ws-z" pathLength="1" d="M268.2 205.1L266.2 206.2L266.9 207.4L268.9 206.2L270.9 205.1L270.2 203.9L268.2 205.1Z"/><path class="ws-z" pathLength="1" d="M262.2 194.7L260.9 194.7L260.9 197.0L262.9 195.8L264.9 197.0L268.2 195.8L270.2 197.0L270.9 191.2L272.2 191.2L272.9 194.7L274.9 193.5L274.9 186.6L272.9 185.5L266.2 190.1L262.9 188.9L262.2 194.7Z"/><path class="ws-z" pathLength="1" d="M179.0 281.1L179.0 283.4L181.0 282.3L184.4 283.4L187.0 281.1L182.4 277.7L179.0 278.8L179.0 281.1Z"/><path class="ws-z" pathLength="1" d="M181.0 116.3L180.4 115.2L178.4 116.3L179.0 117.5L181.0 116.3Z"/><path class="ws-z" pathLength="1" d="M143.1 131.3L142.4 125.5L141.1 125.5L140.4 129.0L141.1 132.4L144.4 133.6L145.1 132.4L143.1 131.3Z"/><path class="ws-z" pathLength="1" d="M177.0 286.9L176.4 283.4L174.4 284.6L175.0 288.0L177.0 286.9Z"/><path class="ws-z" pathLength="1" d="M82.5 194.7L80.6 195.8L81.2 197.0L87.2 200.4L92.5 198.1L98.5 201.6L99.2 198.1L96.5 195.8L96.5 193.5L99.2 191.2L99.2 186.6L102.5 185.5L103.2 191.2L100.5 193.5L102.5 194.7L103.2 198.1L105.2 197.0L109.2 199.3L112.5 198.1L112.5 202.7L115.2 205.1L115.2 207.4L119.1 205.1L122.5 203.9L123.1 200.4L118.5 197.0L115.2 198.1L114.5 192.4L107.2 188.9L106.5 185.5L108.5 184.3L109.2 180.9L106.5 178.5L103.2 179.7L102.5 183.2L96.5 179.7L94.5 180.9L91.2 179.7L83.2 184.3L83.2 186.6L85.2 187.8L85.2 192.4L82.5 194.7ZM89.2 187.8L88.5 186.6L91.2 184.3L91.2 182.0L93.2 183.2L93.2 185.5L96.5 186.6L97.2 190.1L94.5 192.4L93.2 192.4L92.5 188.9L89.2 187.8Z"/><path class="ws-z" pathLength="1" d="M179.0 290.3L179.0 292.6L181.0 291.5L185.0 293.8L188.4 292.6L196.3 297.3L199.0 295.0L199.0 290.3L197.0 289.2L196.3 285.7L192.3 288.0L189.0 286.9L188.4 290.3L185.0 291.5L185.0 289.2L187.0 288.0L186.4 284.6L184.4 285.7L181.0 284.6L178.4 286.9L179.0 290.3Z"/><path class="ws-z" pathLength="1" d="M155.1 112.9L154.4 114.0L156.4 115.2L157.1 118.6L160.4 117.5L161.1 120.9L163.1 122.1L166.4 120.9L169.1 123.2L174.4 120.9L174.4 116.3L176.4 115.2L176.4 112.9L176.4 110.5L170.4 107.1L168.4 108.2L165.1 107.1L164.4 101.3L161.1 102.5L160.4 108.2L155.1 110.5L155.1 112.9Z"/><path class="ws-z" pathLength="1" d="M152.4 283.4L151.1 283.4L151.1 285.7L153.1 286.9L155.1 285.7L156.4 285.7L156.4 283.4L154.4 282.3L152.4 283.4Z"/><path class="ws-z" pathLength="1" d="M274.2 164.7L272.9 164.7L272.9 167.0L274.9 165.9L278.2 167.0L278.2 164.7L276.9 164.7L276.2 159.0L274.2 160.1L274.2 164.7Z"/><path class="ws-z" pathLength="1" d="M147.1 112.9L147.1 115.2L149.1 116.3L148.4 117.5L151.1 119.8L152.4 119.8L153.1 116.3L153.1 111.7L150.4 109.4L147.1 110.5L147.1 112.9Z"/><path class="ws-z" pathLength="1" d="M136.4 290.3L134.5 291.5L137.1 293.8L137.1 296.1L142.4 298.4L146.4 296.1L146.4 293.8L149.1 291.5L155.1 295.0L159.1 292.6L162.4 293.8L165.1 291.5L168.4 292.6L169.1 286.9L163.1 283.4L163.1 285.7L166.4 286.9L166.4 289.2L161.1 286.9L158.4 289.2L158.4 291.5L156.4 290.3L153.1 291.5L150.4 289.2L147.1 290.3L144.4 288.0L140.4 290.3L138.4 289.2L136.4 290.3Z"/><path class="ws-z" pathLength="1" d="M284.8 171.6L284.2 170.5L282.2 171.6L286.2 173.9L288.2 172.8L288.2 170.5L288.8 167.0L286.8 165.9L286.8 170.5L284.8 171.6Z"/><path class="ws-z" pathLength="1" d="M187.0 99.0L186.4 97.9L184.4 99.0L188.4 101.3L191.0 99.0L190.4 97.9L187.0 99.0Z"/><path class="ws-z" pathLength="1" d="M89.2 229.3L89.2 231.6L91.2 230.4L94.5 231.6L99.2 228.1L96.5 225.8L94.5 227.0L91.2 225.8L89.2 227.0L89.2 229.3Z"/><path class="ws-z" pathLength="1" d="M71.2 216.6L71.2 218.9L76.6 221.2L81.2 217.7L81.2 213.1L85.2 215.4L89.2 213.1L93.2 215.4L95.2 214.3L98.5 215.4L98.5 213.1L101.2 210.8L101.2 208.5L105.2 210.8L108.5 209.7L108.5 205.1L105.2 206.2L101.2 203.9L101.2 206.2L99.2 207.4L93.2 203.9L90.5 206.2L87.2 205.1L80.6 209.7L77.2 208.5L73.2 210.8L70.6 213.1L71.2 216.6ZM93.2 208.5L93.2 206.2L94.5 206.2L94.5 208.5L93.2 208.5Z"/><path class="ws-z" pathLength="1" d="M194.3 300.7L192.3 301.9L194.3 303.0L195.0 306.5L196.3 306.5L197.0 300.7L196.3 299.6L194.3 300.7Z"/><path class="ws-z" pathLength="1" d="M207.0 301.9L206.3 303.0L208.3 304.2L209.0 307.6L214.3 305.3L215.0 301.9L213.0 300.7L213.0 298.4L210.3 296.1L209.0 296.1L209.0 298.4L206.3 300.7L207.0 301.9Z"/><path class="ws-z" pathLength="1" d="M139.1 110.5L138.4 107.1L136.4 108.2L137.1 111.7L139.1 110.5Z"/><path class="ws-z" pathLength="1" d="M87.2 179.7L87.2 177.4L89.2 176.2L88.5 175.1L86.5 176.2L85.2 176.2L84.5 179.7L85.2 180.9L87.2 179.7Z"/><path class="ws-z" pathLength="1" d="M89.2 233.9L88.5 232.7L86.5 233.9L87.2 235.0L89.2 233.9Z"/><path class="ws-z" pathLength="1" d="M286.8 246.5L286.8 248.9L290.8 246.5L288.2 244.2L286.8 244.2L286.8 246.5Z"/><path class="ws-z" pathLength="1" d="M90.5 245.4L89.2 245.4L89.2 247.7L92.5 248.9L92.5 246.5L92.5 241.9L90.5 243.1L90.5 245.4Z"/><path class="ws-z" pathLength="1" d="M95.2 149.7L94.5 146.3L92.5 147.4L93.2 150.9L95.2 149.7Z"/><path class="ws-z" pathLength="1" d="M105.2 127.8L105.2 130.1L110.5 132.4L116.5 129.0L116.5 122.1L114.5 120.9L114.5 118.6L112.5 119.8L109.2 118.6L104.5 122.1L105.2 127.8ZM107.2 129.0L106.5 127.8L109.2 125.5L108.5 122.1L110.5 120.9L111.2 126.7L107.2 129.0Z"/><path class="ws-z" pathLength="1" d="M90.5 153.2L89.2 153.2L89.2 155.5L91.2 154.3L93.2 153.2L92.5 152.0L90.5 153.2Z"/><path class="ws-z" pathLength="1" d="M284.8 155.5L284.8 157.8L288.2 156.6L292.2 159.0L292.2 152.0L294.8 149.7L294.8 145.1L290.2 141.7L286.8 142.8L286.2 146.3L288.8 148.6L284.8 150.9L284.8 155.5Z"/><path class="ws-z" pathLength="1" d="M278.9 244.2L278.9 246.5L284.2 248.9L284.8 247.7L282.8 246.5L282.2 243.1L286.8 239.6L288.2 239.6L288.8 243.1L290.8 244.2L292.8 243.1L296.2 244.2L298.8 241.9L302.1 243.1L302.8 239.6L306.8 241.9L310.8 239.6L312.8 240.8L314.8 239.6L314.8 237.3L312.8 236.2L312.1 232.7L310.1 233.9L306.8 232.7L304.1 235.0L300.8 233.9L298.2 236.2L294.2 233.9L292.2 235.0L290.2 233.9L286.8 235.0L284.8 233.9L284.2 237.3L278.9 239.6L278.9 244.2Z"/><path class="ws-z" pathLength="1" d="M85.2 139.4L85.2 141.7L89.2 144.0L91.2 142.8L88.5 140.5L89.2 139.4L91.2 140.5L94.5 139.4L97.2 141.7L100.5 140.5L100.5 142.8L102.5 144.0L105.2 141.7L104.5 135.9L105.2 134.7L101.2 132.4L100.5 129.0L95.2 126.7L92.5 129.0L95.2 131.3L94.5 134.7L92.5 133.6L89.2 134.7L87.2 133.6L84.5 135.9L85.2 139.4Z"/><path class="ws-z" pathLength="1" d="M147.1 322.6L147.1 320.3L151.1 318.0L152.4 318.0L153.1 321.5L154.4 321.5L155.1 318.0L156.4 318.0L157.1 321.5L161.1 319.2L164.4 320.3L165.1 316.9L167.1 315.7L167.1 311.1L164.4 308.8L165.1 307.6L168.4 308.8L168.4 306.5L171.1 304.2L174.4 305.3L174.4 303.0L175.0 301.9L172.4 299.6L170.4 300.7L167.1 299.6L164.4 301.9L159.1 299.6L149.1 305.3L148.4 306.5L151.1 308.8L148.4 311.1L151.1 313.4L147.1 315.7L146.4 319.2L144.4 320.3L145.1 323.8L147.1 322.6Z"/><path class="ws-z" pathLength="1" d="M196.3 313.4L195.0 313.4L195.0 315.7L202.3 319.2L203.0 318.0L199.0 315.7L198.3 312.2L196.3 313.4Z"/><path class="ws-z" pathLength="1" d="M189.0 84.0L189.0 86.3L192.3 85.2L192.3 80.6L192.3 78.3L189.0 79.4L189.0 84.0Z"/><path class="ws-z" pathLength="1" d="M67.2 188.9L67.2 191.2L69.2 192.4L72.6 191.2L75.2 193.5L78.6 192.4L78.6 190.1L78.6 187.8L72.6 184.3L67.2 186.6L67.2 188.9Z"/><path class="ws-z" pathLength="1" d="M83.2 149.7L82.5 148.6L80.6 149.7L82.5 150.9L83.2 152.0L85.2 150.9L83.2 149.7Z"/><path class="ws-z" pathLength="1" d="M85.2 261.5L84.5 262.7L86.5 263.8L90.5 261.5L91.2 258.1L87.2 255.8L84.5 258.1L85.2 261.5Z"/><path class="ws-z" pathLength="1" d="M123.1 301.9L123.1 304.2L125.1 305.3L128.5 304.2L129.1 307.6L130.5 307.6L131.1 304.2L131.1 299.6L128.5 297.3L123.1 299.6L123.1 301.9Z"/><path class="ws-z" pathLength="1" d="M64.6 175.1L63.2 175.1L63.2 177.4L65.2 176.2L68.6 177.4L68.6 170.5L70.6 169.3L70.6 164.7L67.2 165.9L67.2 170.5L64.6 172.8L64.6 175.1Z"/><path class="ws-z" pathLength="1" d="M115.2 94.4L114.5 95.6L117.2 97.9L119.1 96.7L122.5 97.9L123.1 94.4L124.5 94.4L125.1 97.9L128.5 99.0L129.1 93.3L126.5 91.0L129.1 88.6L127.1 87.5L124.5 89.8L122.5 88.6L120.5 89.8L117.2 88.6L114.5 91.0L115.2 94.4Z"/><path class="ws-z" pathLength="1" d="M71.2 239.6L70.6 238.5L68.6 239.6L69.2 240.8L71.2 239.6Z"/><path class="ws-z" pathLength="1" d="M86.5 275.4L84.5 276.5L85.2 277.7L87.2 276.5L88.5 276.5L88.5 274.2L86.5 275.4Z"/><path class="ws-z" pathLength="1" d="M63.2 186.6L62.6 185.5L60.6 186.6L61.3 187.8L63.2 186.6Z"/><path class="ws-z" pathLength="1" d="M72.6 133.6L70.6 134.7L73.2 137.1L72.6 147.4L78.6 150.9L78.6 148.6L76.6 147.4L76.6 142.8L74.6 141.7L75.2 138.2L78.6 139.4L79.2 135.9L81.2 134.7L80.6 133.6L77.2 134.7L76.6 133.6L78.6 132.4L78.6 130.1L72.6 133.6Z"/><path class="ws-z" pathLength="1" d="M158.4 74.8L156.4 76.0L157.1 77.1L160.4 76.0L161.1 72.5L162.4 72.5L162.4 70.2L159.1 71.4L158.4 74.8Z"/><path class="ws-z" pathLength="1" d="M57.3 210.8L57.3 213.1L60.6 214.3L60.6 216.6L62.6 217.7L63.2 214.3L60.6 212.0L63.2 209.7L60.6 207.4L62.6 206.2L62.6 203.9L59.3 202.7L56.6 205.1L57.3 210.8Z"/><path class="ws-z" pathLength="1" d="M282.2 286.9L280.2 288.0L280.9 289.2L282.8 290.3L286.2 289.2L286.8 292.6L288.8 291.5L290.8 290.3L288.8 289.2L288.2 285.7L286.2 286.9L282.8 285.7L282.2 286.9Z"/><path class="ws-z" pathLength="1" d="M57.3 183.2L56.6 182.0L54.6 183.2L55.3 184.3L57.3 183.2Z"/><path class="ws-z" pathLength="1" d="M54.6 201.6L52.6 202.7L53.3 203.9L55.3 202.7L57.3 201.6L56.6 200.4L54.6 201.6Z"/><path class="ws-z" pathLength="1" d="M53.3 197.0L53.3 199.3L54.6 199.3L57.3 197.0L57.3 194.7L53.3 192.4L53.3 197.0Z"/><path class="ws-z" pathLength="1" d="M53.3 238.5L52.6 239.6L54.6 240.8L55.3 244.2L58.6 243.1L62.6 245.4L63.2 241.9L64.6 241.9L64.6 244.2L66.6 245.4L67.2 241.9L64.6 239.6L61.3 240.8L61.3 238.5L63.2 237.3L61.3 236.2L60.6 232.7L53.3 236.2L53.3 238.5Z"/><path class="ws-z" pathLength="1" d="M159.1 336.4L158.4 337.6L160.4 338.7L165.1 335.3L168.4 336.4L171.1 334.1L174.4 335.3L177.0 333.0L179.0 334.1L179.0 336.4L182.4 335.3L182.4 337.6L180.4 338.7L178.4 337.6L175.0 338.7L174.4 342.2L176.4 343.4L177.0 346.8L179.0 348.0L182.4 346.8L183.0 354.9L188.4 352.6L188.4 350.3L191.0 348.0L194.3 349.1L198.3 346.8L198.3 349.1L201.0 351.4L200.3 352.6L197.0 351.4L191.0 354.9L191.0 357.2L193.0 356.0L196.3 357.2L203.0 352.6L203.0 348.0L201.0 346.8L200.3 343.4L197.0 342.2L196.3 345.7L193.0 346.8L192.3 345.7L195.0 343.4L192.3 341.1L193.0 339.9L195.0 341.1L198.3 339.9L199.0 331.8L196.3 329.5L192.3 331.8L189.0 330.7L188.4 327.2L186.4 326.1L186.4 319.2L189.0 316.9L186.4 314.5L189.0 312.2L184.4 308.8L183.0 308.8L182.4 312.2L180.4 311.1L178.4 312.2L178.4 314.5L181.0 316.9L180.4 318.0L177.0 319.2L176.4 315.7L174.4 316.9L175.0 320.3L176.4 320.3L177.0 323.8L180.4 324.9L180.4 327.2L168.4 334.1L167.1 334.1L166.4 330.7L165.1 330.7L159.1 334.1L159.1 336.4ZM181.0 323.8L181.0 321.5L182.4 321.5L182.4 323.8L181.0 323.8ZM185.0 344.5L185.0 342.2L186.4 342.2L186.4 344.5L185.0 344.5Z"/><path class="ws-z" pathLength="1" d="M302.1 273.1L300.1 274.2L300.8 275.4L306.1 277.7L310.8 274.2L310.1 270.7L310.8 269.6L308.1 267.3L306.1 268.4L302.8 267.3L302.8 269.6L304.8 270.7L302.1 273.1Z"/><path class="ws-z" pathLength="1" d="M73.2 123.2L73.2 120.9L75.2 119.8L74.6 116.3L76.6 115.2L77.2 111.7L79.2 110.5L77.2 109.4L76.6 105.9L74.6 107.1L74.6 109.4L70.6 111.7L73.2 114.0L72.6 117.5L70.6 118.6L70.6 123.2L73.2 125.5L76.6 124.4L76.6 126.7L79.2 129.0L81.2 127.8L84.5 129.0L86.5 127.8L90.5 130.1L90.5 127.8L93.2 125.5L92.5 124.4L90.5 123.2L87.2 124.4L85.2 123.2L81.2 125.5L81.2 120.9L83.2 122.1L85.2 120.9L80.6 117.5L77.2 118.6L76.6 122.1L73.2 123.2Z"/><path class="ws-z" pathLength="1" d="M178.4 63.3L176.4 64.4L179.0 66.7L179.0 69.1L180.4 69.1L181.0 65.6L183.0 64.4L185.0 63.3L185.0 61.0L182.4 58.7L179.0 59.8L178.4 63.3Z"/><path class="ws-z" pathLength="1" d="M189.0 63.3L188.4 62.1L186.4 63.3L187.0 64.4L189.0 63.3Z"/><path class="ws-z" pathLength="1" d="M132.5 73.7L131.1 73.7L131.1 76.0L135.1 73.7L134.5 70.2L132.5 71.4L132.5 73.7Z"/><path class="ws-z" pathLength="1" d="M51.3 170.5L51.3 172.8L54.6 171.6L54.6 169.3L57.3 167.0L56.6 165.9L58.6 164.7L58.6 162.4L55.3 163.6L54.6 167.0L51.3 168.2L51.3 170.5Z"/><path class="ws-z" pathLength="1" d="M57.3 137.1L56.6 138.2L59.3 140.5L60.6 140.5L61.3 137.1L64.6 138.2L65.2 139.4L62.6 141.7L63.2 142.8L65.2 141.7L68.6 142.8L68.6 140.5L69.2 132.4L64.6 129.0L61.3 130.1L60.6 133.6L56.6 135.9L57.3 137.1Z"/><path class="ws-z" pathLength="1" d="M52.6 251.2L50.6 252.3L51.3 253.5L53.3 254.6L56.6 253.5L59.3 255.8L65.2 252.3L64.6 248.9L60.6 246.5L59.3 246.5L58.6 250.0L55.3 248.9L52.6 251.2Z"/><path class="ws-z" pathLength="1" d="M37.3 201.6L37.3 203.9L43.3 207.4L48.6 205.1L48.6 202.7L46.6 203.9L44.6 202.7L44.6 195.8L47.3 193.5L50.6 194.7L50.6 190.1L46.6 187.8L41.3 190.1L41.3 194.7L39.3 195.8L38.6 199.3L36.6 200.4L37.3 201.6Z"/><path class="ws-z" pathLength="1" d="M332.1 170.5L330.8 170.5L330.8 172.8L332.8 171.6L334.8 172.8L332.8 173.9L332.8 176.2L334.8 177.4L336.7 176.2L340.1 177.4L340.7 176.2L340.1 172.8L342.1 171.6L342.1 169.3L334.8 165.9L332.8 167.0L332.1 170.5Z"/><path class="ws-z" pathLength="1" d="M41.3 215.4L39.3 214.3L39.3 216.6L42.6 217.7L43.3 218.9L45.3 217.7L41.3 215.4Z"/><path class="ws-z" pathLength="1" d="M39.3 184.3L39.3 186.6L40.6 186.6L44.6 184.3L45.3 180.9L43.3 179.7L42.6 183.2L39.3 182.0L39.3 184.3Z"/><path class="ws-z" pathLength="1" d="M43.3 159.0L41.3 157.8L41.3 160.1L44.6 161.3L45.3 162.4L47.3 161.3L43.3 159.0Z"/><path class="ws-z" pathLength="1" d="M35.3 175.1L35.3 177.4L40.6 179.7L42.6 178.5L43.3 175.1L45.3 173.9L42.6 171.6L39.3 172.8L35.3 170.5L35.3 175.1Z"/><path class="ws-z" pathLength="1" d="M147.1 350.3L147.1 352.6L150.4 353.7L154.4 351.4L155.1 348.0L149.1 344.5L149.1 346.8L146.4 349.1L147.1 350.3Z"/><path class="ws-z" pathLength="1" d="M85.2 74.8L85.2 77.1L88.5 76.0L93.2 79.4L98.5 77.1L106.5 81.7L106.5 79.4L104.5 78.3L108.5 76.0L109.2 72.5L112.5 71.4L112.5 69.1L112.5 66.7L106.5 63.3L103.2 64.4L102.5 67.9L100.5 69.1L96.5 66.7L93.2 67.9L89.2 65.6L89.2 72.5L88.5 73.7L85.2 72.5L85.2 74.8ZM97.2 74.8L96.5 71.4L98.5 70.2L99.2 73.7L97.2 74.8ZM103.2 71.4L103.2 69.1L106.5 70.2L106.5 72.5L103.2 71.4Z"/><path class="ws-z" pathLength="1" d="M346.1 222.3L344.1 223.5L346.1 224.6L346.7 228.1L348.7 229.3L354.7 225.8L356.7 224.6L354.7 223.5L354.1 220.0L352.1 218.9L346.1 222.3Z"/><path class="ws-z" pathLength="1" d="M11.3 258.1L11.3 260.4L13.3 261.5L15.3 260.4L18.7 261.5L19.3 258.1L22.7 256.9L28.6 260.4L29.3 263.8L31.3 265.0L34.6 263.8L35.3 258.1L39.3 260.4L44.6 258.1L46.6 259.2L46.6 261.5L49.3 263.8L51.3 262.7L54.6 263.8L54.6 259.2L49.3 256.9L48.6 253.5L40.6 248.9L37.3 250.0L37.3 252.3L34.6 254.6L34.6 256.9L33.3 256.9L33.3 254.6L31.3 253.5L30.6 250.0L26.6 247.7L31.3 244.2L33.3 245.4L33.3 247.7L35.3 246.5L34.6 243.1L30.6 240.8L30.6 236.2L29.3 236.2L24.7 239.6L27.3 241.9L24.7 244.2L24.7 251.2L21.3 252.3L17.3 250.0L16.7 253.5L14.7 254.6L11.3 253.5L11.3 258.1Z"/><path class="ws-z" pathLength="1" d="M322.8 306.5L322.1 305.3L320.1 306.5L322.1 307.6L322.8 308.8L324.8 307.6L322.8 306.5Z"/><path class="ws-z" pathLength="1" d="M23.3 241.9L22.7 240.8L20.7 241.9L21.3 243.1L23.3 241.9Z"/><path class="ws-z" pathLength="1" d="M324.8 303.0L324.1 304.2L326.8 306.5L326.8 311.1L328.1 311.1L328.8 307.6L332.1 308.8L332.1 306.5L334.8 304.2L334.1 303.0L326.1 298.4L324.1 299.6L324.8 303.0Z"/><path class="ws-z" pathLength="1" d="M74.6 63.3L72.6 64.4L74.6 65.6L75.2 69.1L79.2 66.7L78.6 61.0L75.2 59.8L74.6 63.3Z"/><path class="ws-z" pathLength="1" d="M73.2 51.8L73.2 54.1L77.2 51.8L82.5 54.1L83.2 57.5L80.6 59.8L81.2 65.6L82.5 65.6L83.2 62.1L85.2 61.0L85.2 56.4L87.2 55.2L84.5 52.9L87.2 50.6L85.2 49.5L84.5 46.0L82.5 44.8L80.6 46.0L78.6 44.8L76.6 46.0L73.2 44.8L73.2 47.2L75.2 48.3L72.6 50.6L73.2 51.8Z"/><path class="ws-z" pathLength="1" d="M79.2 32.2L79.2 34.5L81.2 35.6L85.2 33.3L80.6 29.9L79.2 29.9L79.2 32.2Z"/></g>
+              <path class="ws-zc" d="M199.0 202.7L198.3 201.6L196.3 202.7L197.0 203.9L199.0 202.7ZM179.0 193.5L179.0 195.8L181.0 194.7L184.4 195.8L187.0 193.5L190.4 194.7L196.3 191.2L196.3 188.9L195.0 188.9L193.0 187.8L189.0 190.1L188.4 186.6L186.4 187.8L183.0 186.6L178.4 190.1L179.0 193.5ZM199.0 216.6L198.3 213.1L196.3 214.3L197.0 217.7L199.0 216.6ZM195.0 218.9L194.3 217.7L192.3 218.9L193.0 220.0L195.0 218.9ZM198.3 206.2L196.3 207.4L198.3 208.5L199.0 212.0L201.0 213.1L203.0 212.0L206.3 213.1L207.0 216.6L210.3 217.7L211.0 221.2L213.0 220.0L213.0 217.7L210.3 215.4L211.0 212.0L213.0 210.8L216.3 212.0L217.0 210.8L220.3 209.7L221.0 203.9L208.3 195.8L201.0 199.3L200.3 202.7L203.0 205.1L202.3 206.2L199.0 205.1L198.3 206.2ZM205.0 206.2L205.0 203.9L206.3 203.9L206.3 206.2L205.0 206.2ZM181.0 176.2L181.0 173.9L182.4 173.9L182.4 180.9L187.0 184.3L189.0 183.2L191.0 184.3L193.0 183.2L196.3 184.3L196.3 186.6L198.3 187.8L199.0 191.2L201.0 190.1L201.0 185.5L207.0 182.0L207.0 177.4L202.3 173.9L200.3 175.1L197.0 173.9L196.3 177.4L193.0 178.5L191.0 177.4L190.4 173.9L187.0 175.1L183.0 172.8L182.4 171.6L184.4 170.5L184.4 168.2L181.0 169.3L180.4 172.8L178.4 173.9L179.0 177.4L181.0 176.2ZM208.3 172.8L206.3 173.9L209.0 176.2L209.0 178.5L213.0 180.9L213.0 183.2L210.3 185.5L213.0 187.8L213.0 190.1L215.0 188.9L215.0 186.6L220.3 188.9L220.3 179.7L223.0 177.4L222.3 173.9L212.3 168.2L209.0 169.3L208.3 172.8ZM221.0 197.0L221.0 194.7L225.0 197.0L227.0 195.8L226.3 190.1L223.0 188.9L221.0 190.1L220.3 193.5L218.3 194.7L219.0 198.1L222.3 199.3L223.0 198.1L221.0 197.0ZM185.0 236.2L185.0 238.5L187.0 237.3L190.4 238.5L192.3 237.3L192.3 235.0L195.0 232.7L192.3 230.4L190.4 231.6L187.0 230.4L186.4 233.9L184.4 235.0L185.0 236.2ZM186.4 164.7L185.0 164.7L185.0 167.0L187.0 168.2L190.4 167.0L190.4 164.7L193.0 162.4L193.0 160.1L187.0 156.6L186.4 160.1L184.4 161.3L186.4 162.4L186.4 164.7ZM178.4 233.9L176.4 235.0L179.0 237.3L179.0 239.6L181.0 240.8L183.0 239.6L180.4 237.3L182.4 236.2L182.4 233.9L180.4 232.7L178.4 233.9ZM230.9 202.7L230.9 205.1L232.9 206.2L236.9 203.9L234.9 202.7L234.3 199.3L232.3 198.1L230.3 199.3L230.9 202.7ZM156.4 161.3L155.1 161.3L155.1 163.6L161.1 167.0L156.4 170.5L157.1 176.2L161.1 178.5L166.4 176.2L173.0 180.9L177.0 178.5L176.4 177.4L173.0 178.5L172.4 175.1L166.4 171.6L167.1 165.9L171.1 163.6L170.4 157.8L165.1 155.5L162.4 157.8L162.4 160.1L161.1 160.1L158.4 157.8L158.4 155.5L159.1 154.3L162.4 155.5L168.4 152.0L179.0 159.0L181.0 157.8L177.0 155.5L176.4 152.0L174.4 150.9L174.4 146.3L176.4 145.1L176.4 142.8L169.1 139.4L168.4 142.8L172.4 145.1L172.4 147.4L170.4 146.3L167.1 147.4L165.1 146.3L164.4 149.7L157.1 153.2L156.4 156.6L155.1 156.6L155.1 159.0L157.1 160.1L156.4 161.3ZM163.1 175.1L162.4 173.9L164.4 172.8L165.1 173.9L163.1 175.1ZM167.1 163.6L166.4 162.4L168.4 161.3L169.1 162.4L167.1 163.6ZM181.0 247.7L180.4 244.2L178.4 245.4L179.0 248.9L181.0 247.7ZM232.9 190.1L232.3 182.0L230.3 183.2L230.9 191.2L234.9 193.5L236.9 192.4L240.3 193.5L240.3 195.8L242.9 198.1L248.2 195.8L248.2 193.5L246.2 192.4L248.2 191.2L248.2 188.9L242.3 192.4L240.9 192.4L240.9 190.1L238.3 187.8L232.9 190.1ZM188.4 147.4L186.4 148.6L189.0 150.9L190.4 150.9L190.4 148.6L193.0 146.3L192.3 145.1L188.4 147.4ZM191.0 260.4L191.0 262.7L192.3 262.7L195.0 260.4L193.0 259.2L193.0 256.9L191.0 255.8L191.0 260.4ZM127.1 214.3L127.1 216.6L129.1 215.4L132.5 216.6L136.4 214.3L137.1 213.1L135.1 212.0L134.5 208.5L131.1 207.4L126.5 210.8L127.1 214.3ZM93.2 162.4L93.2 164.7L95.2 165.9L98.5 164.7L102.5 167.0L103.2 163.6L105.2 162.4L104.5 156.6L108.5 154.3L108.5 163.6L111.2 165.9L116.5 163.6L117.2 167.0L118.5 167.0L118.5 162.4L120.5 161.3L121.1 164.7L123.1 165.9L123.1 168.2L126.5 167.0L131.1 170.5L134.5 169.3L135.1 170.5L132.5 172.8L128.5 170.5L123.1 172.8L122.5 178.5L120.5 177.4L117.2 178.5L117.2 187.8L120.5 188.9L130.5 183.2L131.1 186.6L134.5 187.8L134.5 190.1L129.1 187.8L122.5 192.4L124.5 193.5L124.5 195.8L127.1 198.1L129.1 197.0L132.5 198.1L132.5 200.4L135.1 202.7L135.1 205.1L137.1 203.9L140.4 205.1L144.4 202.7L144.4 200.4L147.1 198.1L144.4 195.8L150.4 192.4L150.4 199.3L153.1 201.6L150.4 203.9L151.1 205.1L154.4 206.2L154.4 201.6L156.4 200.4L157.1 197.0L158.4 197.0L158.4 199.3L161.1 201.6L158.4 203.9L158.4 206.2L160.4 207.4L161.1 210.8L163.1 212.0L163.1 216.6L167.1 218.9L171.1 216.6L168.4 214.3L171.1 212.0L172.4 212.0L173.0 215.4L176.4 214.3L177.0 210.8L175.0 209.7L174.4 206.2L172.4 205.1L173.0 199.3L169.1 197.0L169.1 194.7L166.4 192.4L166.4 190.1L163.1 188.9L162.4 185.5L158.4 183.2L155.1 184.3L155.1 177.4L149.1 173.9L148.4 170.5L146.4 171.6L143.1 170.5L140.4 172.8L137.1 171.6L137.1 169.3L140.4 170.5L143.1 168.2L141.1 167.0L140.4 163.6L137.1 164.7L133.1 162.4L132.5 159.0L130.5 157.8L131.1 154.3L128.5 152.0L129.1 148.6L127.1 147.4L127.1 145.1L124.5 142.8L124.5 140.5L121.1 139.4L121.1 137.1L119.1 135.9L118.5 132.4L115.2 131.3L112.5 133.6L115.2 135.9L114.5 137.1L112.5 138.2L109.2 137.1L106.5 139.4L106.5 144.0L110.5 146.3L110.5 148.6L107.2 147.4L103.2 149.7L102.5 148.6L105.2 146.3L104.5 145.1L102.5 146.3L100.5 145.1L97.2 146.3L97.2 153.2L99.2 154.3L102.5 153.2L103.2 154.3L100.5 156.6L95.2 154.3L95.2 159.0L93.2 160.1L93.2 162.4ZM119.1 156.6L119.1 154.3L121.1 155.5L124.5 154.3L127.1 156.6L122.5 160.1L121.1 160.1L120.5 156.6L119.1 156.6ZM131.1 182.0L131.1 179.7L136.4 177.4L136.4 179.7L131.1 182.0ZM139.1 179.7L138.4 178.5L140.4 177.4L144.4 179.7L145.1 183.2L152.4 186.6L153.1 190.1L151.1 191.2L148.4 188.9L146.4 190.1L144.4 188.9L141.1 190.1L140.4 186.6L142.4 185.5L143.1 182.0L139.1 179.7ZM143.1 175.1L142.4 173.9L144.4 172.8L145.1 173.9L143.1 175.1ZM210.3 141.7L209.0 141.7L209.0 144.0L214.3 141.7L215.0 138.2L214.3 134.7L211.0 135.9L210.3 141.7ZM254.9 198.1L254.2 197.0L252.2 198.1L256.2 200.4L258.2 201.6L258.2 199.3L254.9 198.1ZM176.4 135.9L174.4 137.1L176.4 138.2L177.0 141.7L181.0 139.4L185.0 141.7L180.4 145.1L182.4 146.3L183.0 149.7L185.0 148.6L185.0 144.0L187.0 142.8L187.0 138.2L184.4 135.9L185.0 134.7L182.4 132.4L187.0 129.0L187.0 122.1L184.4 119.8L176.4 124.4L176.4 126.7L179.0 129.0L176.4 131.3L179.0 133.6L176.4 135.9ZM254.2 192.4L252.9 192.4L252.9 194.7L256.9 192.4L258.9 193.5L260.9 192.4L258.2 190.1L254.2 192.4ZM179.0 267.3L178.4 268.4L180.4 269.6L181.0 273.1L185.0 275.4L187.0 274.2L190.4 275.4L194.3 273.1L194.3 268.4L192.3 269.6L189.0 268.4L188.4 271.9L186.4 270.7L183.0 271.9L182.4 266.1L179.0 265.0L179.0 267.3ZM94.5 233.9L93.2 233.9L93.2 236.2L98.5 233.9L98.5 236.2L96.5 237.3L103.2 241.9L102.5 243.1L100.5 241.9L98.5 243.1L98.5 247.7L101.2 250.0L101.2 254.6L103.2 253.5L106.5 254.6L106.5 252.3L108.5 251.2L109.2 247.7L110.5 247.7L111.2 253.5L114.5 252.3L117.2 254.6L116.5 260.4L119.1 262.7L119.1 267.3L122.5 266.1L125.1 268.4L129.1 266.1L132.5 267.3L133.1 263.8L135.1 262.7L134.5 261.5L136.4 260.4L137.1 256.9L139.1 255.8L139.1 246.5L135.1 244.2L135.1 241.9L140.4 239.6L140.4 244.2L143.1 246.5L149.1 243.1L152.4 244.2L153.1 247.7L151.1 248.9L150.4 252.3L148.4 251.2L146.4 252.3L149.1 254.6L149.1 256.9L151.1 258.1L154.4 256.9L155.1 258.1L150.4 261.5L150.4 270.7L147.1 269.6L144.4 271.9L142.4 270.7L139.1 271.9L134.5 268.4L132.5 269.6L129.1 268.4L127.1 269.6L126.5 273.1L124.5 274.2L127.1 276.5L130.5 275.4L131.1 278.8L134.5 280.0L134.5 282.3L132.5 281.1L130.5 282.3L133.1 284.6L135.1 283.4L138.4 284.6L141.1 282.3L146.4 284.6L150.4 282.3L151.1 276.5L152.4 276.5L153.1 280.0L157.1 282.3L162.4 280.0L162.4 277.7L158.4 275.4L158.4 273.1L161.1 270.7L160.4 269.6L157.1 270.7L156.4 274.2L154.4 273.1L155.1 269.6L157.1 268.4L157.1 266.1L155.1 265.0L154.4 261.5L160.4 258.1L160.4 253.5L163.1 251.2L167.1 253.5L170.4 252.3L171.1 255.8L174.4 254.6L174.4 252.3L177.0 250.0L177.0 238.5L174.4 236.2L171.1 237.3L167.1 235.0L162.4 238.5L162.4 245.4L159.1 244.2L158.4 238.5L161.1 236.2L158.4 233.9L159.1 225.8L156.4 223.5L157.1 215.4L152.4 212.0L151.1 212.0L150.4 215.4L148.4 216.6L150.4 217.7L150.4 220.0L147.1 218.9L142.4 222.3L145.1 224.6L144.4 228.1L147.1 230.4L143.1 232.7L142.4 238.5L140.4 237.3L140.4 235.0L134.5 231.6L130.5 233.9L131.1 237.3L129.1 238.5L128.5 241.9L131.1 244.2L131.1 248.9L129.1 250.0L128.5 253.5L132.5 255.8L132.5 258.1L130.5 256.9L126.5 259.2L123.1 258.1L122.5 254.6L125.1 252.3L125.1 250.0L122.5 247.7L123.1 244.2L118.5 240.8L115.2 241.9L115.2 239.6L112.5 237.3L118.5 233.9L119.1 239.6L122.5 240.8L122.5 238.5L125.1 236.2L125.1 233.9L118.5 229.3L124.5 225.8L124.5 223.5L127.1 221.2L126.5 217.7L117.2 222.3L116.5 230.4L112.5 228.1L109.2 229.3L109.2 227.0L111.2 225.8L111.2 218.9L119.1 214.3L116.5 212.0L114.5 213.1L112.5 212.0L110.5 213.1L107.2 212.0L106.5 215.4L104.5 216.6L105.2 220.0L102.5 222.3L105.2 224.6L104.5 225.8L106.5 227.0L106.5 229.3L100.5 232.7L97.2 231.6L94.5 233.9ZM103.2 248.9L103.2 246.5L104.5 246.5L105.2 247.7L103.2 248.9ZM105.2 240.8L105.2 238.5L107.2 237.3L109.2 238.5L108.5 241.9L105.2 240.8ZM145.1 238.5L145.1 236.2L151.1 232.7L154.4 233.9L154.4 236.2L148.4 239.6L145.1 238.5ZM268.2 205.1L266.2 206.2L266.9 207.4L268.9 206.2L270.9 205.1L270.2 203.9L268.2 205.1ZM262.2 194.7L260.9 194.7L260.9 197.0L262.9 195.8L264.9 197.0L268.2 195.8L270.2 197.0L270.9 191.2L272.2 191.2L272.9 194.7L274.9 193.5L274.9 186.6L272.9 185.5L266.2 190.1L262.9 188.9L262.2 194.7ZM179.0 281.1L179.0 283.4L181.0 282.3L184.4 283.4L187.0 281.1L182.4 277.7L179.0 278.8L179.0 281.1ZM181.0 116.3L180.4 115.2L178.4 116.3L179.0 117.5L181.0 116.3ZM143.1 131.3L142.4 125.5L141.1 125.5L140.4 129.0L141.1 132.4L144.4 133.6L145.1 132.4L143.1 131.3ZM177.0 286.9L176.4 283.4L174.4 284.6L175.0 288.0L177.0 286.9ZM82.5 194.7L80.6 195.8L81.2 197.0L87.2 200.4L92.5 198.1L98.5 201.6L99.2 198.1L96.5 195.8L96.5 193.5L99.2 191.2L99.2 186.6L102.5 185.5L103.2 191.2L100.5 193.5L102.5 194.7L103.2 198.1L105.2 197.0L109.2 199.3L112.5 198.1L112.5 202.7L115.2 205.1L115.2 207.4L119.1 205.1L122.5 203.9L123.1 200.4L118.5 197.0L115.2 198.1L114.5 192.4L107.2 188.9L106.5 185.5L108.5 184.3L109.2 180.9L106.5 178.5L103.2 179.7L102.5 183.2L96.5 179.7L94.5 180.9L91.2 179.7L83.2 184.3L83.2 186.6L85.2 187.8L85.2 192.4L82.5 194.7ZM89.2 187.8L88.5 186.6L91.2 184.3L91.2 182.0L93.2 183.2L93.2 185.5L96.5 186.6L97.2 190.1L94.5 192.4L93.2 192.4L92.5 188.9L89.2 187.8ZM179.0 290.3L179.0 292.6L181.0 291.5L185.0 293.8L188.4 292.6L196.3 297.3L199.0 295.0L199.0 290.3L197.0 289.2L196.3 285.7L192.3 288.0L189.0 286.9L188.4 290.3L185.0 291.5L185.0 289.2L187.0 288.0L186.4 284.6L184.4 285.7L181.0 284.6L178.4 286.9L179.0 290.3ZM155.1 112.9L154.4 114.0L156.4 115.2L157.1 118.6L160.4 117.5L161.1 120.9L163.1 122.1L166.4 120.9L169.1 123.2L174.4 120.9L174.4 116.3L176.4 115.2L176.4 112.9L176.4 110.5L170.4 107.1L168.4 108.2L165.1 107.1L164.4 101.3L161.1 102.5L160.4 108.2L155.1 110.5L155.1 112.9ZM152.4 283.4L151.1 283.4L151.1 285.7L153.1 286.9L155.1 285.7L156.4 285.7L156.4 283.4L154.4 282.3L152.4 283.4ZM274.2 164.7L272.9 164.7L272.9 167.0L274.9 165.9L278.2 167.0L278.2 164.7L276.9 164.7L276.2 159.0L274.2 160.1L274.2 164.7ZM147.1 112.9L147.1 115.2L149.1 116.3L148.4 117.5L151.1 119.8L152.4 119.8L153.1 116.3L153.1 111.7L150.4 109.4L147.1 110.5L147.1 112.9ZM136.4 290.3L134.5 291.5L137.1 293.8L137.1 296.1L142.4 298.4L146.4 296.1L146.4 293.8L149.1 291.5L155.1 295.0L159.1 292.6L162.4 293.8L165.1 291.5L168.4 292.6L169.1 286.9L163.1 283.4L163.1 285.7L166.4 286.9L166.4 289.2L161.1 286.9L158.4 289.2L158.4 291.5L156.4 290.3L153.1 291.5L150.4 289.2L147.1 290.3L144.4 288.0L140.4 290.3L138.4 289.2L136.4 290.3ZM284.8 171.6L284.2 170.5L282.2 171.6L286.2 173.9L288.2 172.8L288.2 170.5L288.8 167.0L286.8 165.9L286.8 170.5L284.8 171.6ZM187.0 99.0L186.4 97.9L184.4 99.0L188.4 101.3L191.0 99.0L190.4 97.9L187.0 99.0ZM89.2 229.3L89.2 231.6L91.2 230.4L94.5 231.6L99.2 228.1L96.5 225.8L94.5 227.0L91.2 225.8L89.2 227.0L89.2 229.3ZM71.2 216.6L71.2 218.9L76.6 221.2L81.2 217.7L81.2 213.1L85.2 215.4L89.2 213.1L93.2 215.4L95.2 214.3L98.5 215.4L98.5 213.1L101.2 210.8L101.2 208.5L105.2 210.8L108.5 209.7L108.5 205.1L105.2 206.2L101.2 203.9L101.2 206.2L99.2 207.4L93.2 203.9L90.5 206.2L87.2 205.1L80.6 209.7L77.2 208.5L73.2 210.8L70.6 213.1L71.2 216.6ZM93.2 208.5L93.2 206.2L94.5 206.2L94.5 208.5L93.2 208.5ZM194.3 300.7L192.3 301.9L194.3 303.0L195.0 306.5L196.3 306.5L197.0 300.7L196.3 299.6L194.3 300.7ZM207.0 301.9L206.3 303.0L208.3 304.2L209.0 307.6L214.3 305.3L215.0 301.9L213.0 300.7L213.0 298.4L210.3 296.1L209.0 296.1L209.0 298.4L206.3 300.7L207.0 301.9ZM139.1 110.5L138.4 107.1L136.4 108.2L137.1 111.7L139.1 110.5ZM87.2 179.7L87.2 177.4L89.2 176.2L88.5 175.1L86.5 176.2L85.2 176.2L84.5 179.7L85.2 180.9L87.2 179.7ZM89.2 233.9L88.5 232.7L86.5 233.9L87.2 235.0L89.2 233.9ZM286.8 246.5L286.8 248.9L290.8 246.5L288.2 244.2L286.8 244.2L286.8 246.5ZM90.5 245.4L89.2 245.4L89.2 247.7L92.5 248.9L92.5 246.5L92.5 241.9L90.5 243.1L90.5 245.4ZM95.2 149.7L94.5 146.3L92.5 147.4L93.2 150.9L95.2 149.7ZM105.2 127.8L105.2 130.1L110.5 132.4L116.5 129.0L116.5 122.1L114.5 120.9L114.5 118.6L112.5 119.8L109.2 118.6L104.5 122.1L105.2 127.8ZM107.2 129.0L106.5 127.8L109.2 125.5L108.5 122.1L110.5 120.9L111.2 126.7L107.2 129.0ZM90.5 153.2L89.2 153.2L89.2 155.5L91.2 154.3L93.2 153.2L92.5 152.0L90.5 153.2ZM284.8 155.5L284.8 157.8L288.2 156.6L292.2 159.0L292.2 152.0L294.8 149.7L294.8 145.1L290.2 141.7L286.8 142.8L286.2 146.3L288.8 148.6L284.8 150.9L284.8 155.5ZM278.9 244.2L278.9 246.5L284.2 248.9L284.8 247.7L282.8 246.5L282.2 243.1L286.8 239.6L288.2 239.6L288.8 243.1L290.8 244.2L292.8 243.1L296.2 244.2L298.8 241.9L302.1 243.1L302.8 239.6L306.8 241.9L310.8 239.6L312.8 240.8L314.8 239.6L314.8 237.3L312.8 236.2L312.1 232.7L310.1 233.9L306.8 232.7L304.1 235.0L300.8 233.9L298.2 236.2L294.2 233.9L292.2 235.0L290.2 233.9L286.8 235.0L284.8 233.9L284.2 237.3L278.9 239.6L278.9 244.2ZM85.2 139.4L85.2 141.7L89.2 144.0L91.2 142.8L88.5 140.5L89.2 139.4L91.2 140.5L94.5 139.4L97.2 141.7L100.5 140.5L100.5 142.8L102.5 144.0L105.2 141.7L104.5 135.9L105.2 134.7L101.2 132.4L100.5 129.0L95.2 126.7L92.5 129.0L95.2 131.3L94.5 134.7L92.5 133.6L89.2 134.7L87.2 133.6L84.5 135.9L85.2 139.4ZM147.1 322.6L147.1 320.3L151.1 318.0L152.4 318.0L153.1 321.5L154.4 321.5L155.1 318.0L156.4 318.0L157.1 321.5L161.1 319.2L164.4 320.3L165.1 316.9L167.1 315.7L167.1 311.1L164.4 308.8L165.1 307.6L168.4 308.8L168.4 306.5L171.1 304.2L174.4 305.3L174.4 303.0L175.0 301.9L172.4 299.6L170.4 300.7L167.1 299.6L164.4 301.9L159.1 299.6L149.1 305.3L148.4 306.5L151.1 308.8L148.4 311.1L151.1 313.4L147.1 315.7L146.4 319.2L144.4 320.3L145.1 323.8L147.1 322.6ZM196.3 313.4L195.0 313.4L195.0 315.7L202.3 319.2L203.0 318.0L199.0 315.7L198.3 312.2L196.3 313.4ZM189.0 84.0L189.0 86.3L192.3 85.2L192.3 80.6L192.3 78.3L189.0 79.4L189.0 84.0ZM67.2 188.9L67.2 191.2L69.2 192.4L72.6 191.2L75.2 193.5L78.6 192.4L78.6 190.1L78.6 187.8L72.6 184.3L67.2 186.6L67.2 188.9ZM83.2 149.7L82.5 148.6L80.6 149.7L82.5 150.9L83.2 152.0L85.2 150.9L83.2 149.7ZM85.2 261.5L84.5 262.7L86.5 263.8L90.5 261.5L91.2 258.1L87.2 255.8L84.5 258.1L85.2 261.5ZM123.1 301.9L123.1 304.2L125.1 305.3L128.5 304.2L129.1 307.6L130.5 307.6L131.1 304.2L131.1 299.6L128.5 297.3L123.1 299.6L123.1 301.9ZM64.6 175.1L63.2 175.1L63.2 177.4L65.2 176.2L68.6 177.4L68.6 170.5L70.6 169.3L70.6 164.7L67.2 165.9L67.2 170.5L64.6 172.8L64.6 175.1ZM115.2 94.4L114.5 95.6L117.2 97.9L119.1 96.7L122.5 97.9L123.1 94.4L124.5 94.4L125.1 97.9L128.5 99.0L129.1 93.3L126.5 91.0L129.1 88.6L127.1 87.5L124.5 89.8L122.5 88.6L120.5 89.8L117.2 88.6L114.5 91.0L115.2 94.4ZM71.2 239.6L70.6 238.5L68.6 239.6L69.2 240.8L71.2 239.6ZM86.5 275.4L84.5 276.5L85.2 277.7L87.2 276.5L88.5 276.5L88.5 274.2L86.5 275.4ZM63.2 186.6L62.6 185.5L60.6 186.6L61.3 187.8L63.2 186.6ZM72.6 133.6L70.6 134.7L73.2 137.1L72.6 147.4L78.6 150.9L78.6 148.6L76.6 147.4L76.6 142.8L74.6 141.7L75.2 138.2L78.6 139.4L79.2 135.9L81.2 134.7L80.6 133.6L77.2 134.7L76.6 133.6L78.6 132.4L78.6 130.1L72.6 133.6ZM158.4 74.8L156.4 76.0L157.1 77.1L160.4 76.0L161.1 72.5L162.4 72.5L162.4 70.2L159.1 71.4L158.4 74.8ZM57.3 210.8L57.3 213.1L60.6 214.3L60.6 216.6L62.6 217.7L63.2 214.3L60.6 212.0L63.2 209.7L60.6 207.4L62.6 206.2L62.6 203.9L59.3 202.7L56.6 205.1L57.3 210.8ZM282.2 286.9L280.2 288.0L280.9 289.2L282.8 290.3L286.2 289.2L286.8 292.6L288.8 291.5L290.8 290.3L288.8 289.2L288.2 285.7L286.2 286.9L282.8 285.7L282.2 286.9ZM57.3 183.2L56.6 182.0L54.6 183.2L55.3 184.3L57.3 183.2ZM54.6 201.6L52.6 202.7L53.3 203.9L55.3 202.7L57.3 201.6L56.6 200.4L54.6 201.6ZM53.3 197.0L53.3 199.3L54.6 199.3L57.3 197.0L57.3 194.7L53.3 192.4L53.3 197.0ZM53.3 238.5L52.6 239.6L54.6 240.8L55.3 244.2L58.6 243.1L62.6 245.4L63.2 241.9L64.6 241.9L64.6 244.2L66.6 245.4L67.2 241.9L64.6 239.6L61.3 240.8L61.3 238.5L63.2 237.3L61.3 236.2L60.6 232.7L53.3 236.2L53.3 238.5ZM159.1 336.4L158.4 337.6L160.4 338.7L165.1 335.3L168.4 336.4L171.1 334.1L174.4 335.3L177.0 333.0L179.0 334.1L179.0 336.4L182.4 335.3L182.4 337.6L180.4 338.7L178.4 337.6L175.0 338.7L174.4 342.2L176.4 343.4L177.0 346.8L179.0 348.0L182.4 346.8L183.0 354.9L188.4 352.6L188.4 350.3L191.0 348.0L194.3 349.1L198.3 346.8L198.3 349.1L201.0 351.4L200.3 352.6L197.0 351.4L191.0 354.9L191.0 357.2L193.0 356.0L196.3 357.2L203.0 352.6L203.0 348.0L201.0 346.8L200.3 343.4L197.0 342.2L196.3 345.7L193.0 346.8L192.3 345.7L195.0 343.4L192.3 341.1L193.0 339.9L195.0 341.1L198.3 339.9L199.0 331.8L196.3 329.5L192.3 331.8L189.0 330.7L188.4 327.2L186.4 326.1L186.4 319.2L189.0 316.9L186.4 314.5L189.0 312.2L184.4 308.8L183.0 308.8L182.4 312.2L180.4 311.1L178.4 312.2L178.4 314.5L181.0 316.9L180.4 318.0L177.0 319.2L176.4 315.7L174.4 316.9L175.0 320.3L176.4 320.3L177.0 323.8L180.4 324.9L180.4 327.2L168.4 334.1L167.1 334.1L166.4 330.7L165.1 330.7L159.1 334.1L159.1 336.4ZM181.0 323.8L181.0 321.5L182.4 321.5L182.4 323.8L181.0 323.8ZM185.0 344.5L185.0 342.2L186.4 342.2L186.4 344.5L185.0 344.5ZM302.1 273.1L300.1 274.2L300.8 275.4L306.1 277.7L310.8 274.2L310.1 270.7L310.8 269.6L308.1 267.3L306.1 268.4L302.8 267.3L302.8 269.6L304.8 270.7L302.1 273.1ZM73.2 123.2L73.2 120.9L75.2 119.8L74.6 116.3L76.6 115.2L77.2 111.7L79.2 110.5L77.2 109.4L76.6 105.9L74.6 107.1L74.6 109.4L70.6 111.7L73.2 114.0L72.6 117.5L70.6 118.6L70.6 123.2L73.2 125.5L76.6 124.4L76.6 126.7L79.2 129.0L81.2 127.8L84.5 129.0L86.5 127.8L90.5 130.1L90.5 127.8L93.2 125.5L92.5 124.4L90.5 123.2L87.2 124.4L85.2 123.2L81.2 125.5L81.2 120.9L83.2 122.1L85.2 120.9L80.6 117.5L77.2 118.6L76.6 122.1L73.2 123.2ZM178.4 63.3L176.4 64.4L179.0 66.7L179.0 69.1L180.4 69.1L181.0 65.6L183.0 64.4L185.0 63.3L185.0 61.0L182.4 58.7L179.0 59.8L178.4 63.3ZM189.0 63.3L188.4 62.1L186.4 63.3L187.0 64.4L189.0 63.3ZM132.5 73.7L131.1 73.7L131.1 76.0L135.1 73.7L134.5 70.2L132.5 71.4L132.5 73.7ZM51.3 170.5L51.3 172.8L54.6 171.6L54.6 169.3L57.3 167.0L56.6 165.9L58.6 164.7L58.6 162.4L55.3 163.6L54.6 167.0L51.3 168.2L51.3 170.5ZM57.3 137.1L56.6 138.2L59.3 140.5L60.6 140.5L61.3 137.1L64.6 138.2L65.2 139.4L62.6 141.7L63.2 142.8L65.2 141.7L68.6 142.8L68.6 140.5L69.2 132.4L64.6 129.0L61.3 130.1L60.6 133.6L56.6 135.9L57.3 137.1ZM52.6 251.2L50.6 252.3L51.3 253.5L53.3 254.6L56.6 253.5L59.3 255.8L65.2 252.3L64.6 248.9L60.6 246.5L59.3 246.5L58.6 250.0L55.3 248.9L52.6 251.2ZM37.3 201.6L37.3 203.9L43.3 207.4L48.6 205.1L48.6 202.7L46.6 203.9L44.6 202.7L44.6 195.8L47.3 193.5L50.6 194.7L50.6 190.1L46.6 187.8L41.3 190.1L41.3 194.7L39.3 195.8L38.6 199.3L36.6 200.4L37.3 201.6ZM332.1 170.5L330.8 170.5L330.8 172.8L332.8 171.6L334.8 172.8L332.8 173.9L332.8 176.2L334.8 177.4L336.7 176.2L340.1 177.4L340.7 176.2L340.1 172.8L342.1 171.6L342.1 169.3L334.8 165.9L332.8 167.0L332.1 170.5ZM41.3 215.4L39.3 214.3L39.3 216.6L42.6 217.7L43.3 218.9L45.3 217.7L41.3 215.4ZM39.3 184.3L39.3 186.6L40.6 186.6L44.6 184.3L45.3 180.9L43.3 179.7L42.6 183.2L39.3 182.0L39.3 184.3ZM43.3 159.0L41.3 157.8L41.3 160.1L44.6 161.3L45.3 162.4L47.3 161.3L43.3 159.0ZM35.3 175.1L35.3 177.4L40.6 179.7L42.6 178.5L43.3 175.1L45.3 173.9L42.6 171.6L39.3 172.8L35.3 170.5L35.3 175.1ZM147.1 350.3L147.1 352.6L150.4 353.7L154.4 351.4L155.1 348.0L149.1 344.5L149.1 346.8L146.4 349.1L147.1 350.3ZM85.2 74.8L85.2 77.1L88.5 76.0L93.2 79.4L98.5 77.1L106.5 81.7L106.5 79.4L104.5 78.3L108.5 76.0L109.2 72.5L112.5 71.4L112.5 69.1L112.5 66.7L106.5 63.3L103.2 64.4L102.5 67.9L100.5 69.1L96.5 66.7L93.2 67.9L89.2 65.6L89.2 72.5L88.5 73.7L85.2 72.5L85.2 74.8ZM97.2 74.8L96.5 71.4L98.5 70.2L99.2 73.7L97.2 74.8ZM103.2 71.4L103.2 69.1L106.5 70.2L106.5 72.5L103.2 71.4ZM346.1 222.3L344.1 223.5L346.1 224.6L346.7 228.1L348.7 229.3L354.7 225.8L356.7 224.6L354.7 223.5L354.1 220.0L352.1 218.9L346.1 222.3ZM11.3 258.1L11.3 260.4L13.3 261.5L15.3 260.4L18.7 261.5L19.3 258.1L22.7 256.9L28.6 260.4L29.3 263.8L31.3 265.0L34.6 263.8L35.3 258.1L39.3 260.4L44.6 258.1L46.6 259.2L46.6 261.5L49.3 263.8L51.3 262.7L54.6 263.8L54.6 259.2L49.3 256.9L48.6 253.5L40.6 248.9L37.3 250.0L37.3 252.3L34.6 254.6L34.6 256.9L33.3 256.9L33.3 254.6L31.3 253.5L30.6 250.0L26.6 247.7L31.3 244.2L33.3 245.4L33.3 247.7L35.3 246.5L34.6 243.1L30.6 240.8L30.6 236.2L29.3 236.2L24.7 239.6L27.3 241.9L24.7 244.2L24.7 251.2L21.3 252.3L17.3 250.0L16.7 253.5L14.7 254.6L11.3 253.5L11.3 258.1ZM322.8 306.5L322.1 305.3L320.1 306.5L322.1 307.6L322.8 308.8L324.8 307.6L322.8 306.5ZM23.3 241.9L22.7 240.8L20.7 241.9L21.3 243.1L23.3 241.9ZM324.8 303.0L324.1 304.2L326.8 306.5L326.8 311.1L328.1 311.1L328.8 307.6L332.1 308.8L332.1 306.5L334.8 304.2L334.1 303.0L326.1 298.4L324.1 299.6L324.8 303.0ZM74.6 63.3L72.6 64.4L74.6 65.6L75.2 69.1L79.2 66.7L78.6 61.0L75.2 59.8L74.6 63.3ZM73.2 51.8L73.2 54.1L77.2 51.8L82.5 54.1L83.2 57.5L80.6 59.8L81.2 65.6L82.5 65.6L83.2 62.1L85.2 61.0L85.2 56.4L87.2 55.2L84.5 52.9L87.2 50.6L85.2 49.5L84.5 46.0L82.5 44.8L80.6 46.0L78.6 44.8L76.6 46.0L73.2 44.8L73.2 47.2L75.2 48.3L72.6 50.6L73.2 51.8ZM79.2 32.2L79.2 34.5L81.2 35.6L85.2 33.3L80.6 29.9L79.2 29.9L79.2 32.2Z"/>
+              <path class="ws-top" filter="url(#wsGlow)" d="M94.5 233.9L93.2 233.9L93.2 236.2L98.5 233.9L98.5 236.2L96.5 237.3L103.2 241.9L102.5 243.1L100.5 241.9L98.5 243.1L98.5 247.7L101.2 250.0L101.2 254.6L103.2 253.5L106.5 254.6L106.5 252.3L108.5 251.2L109.2 247.7L110.5 247.7L111.2 253.5L114.5 252.3L117.2 254.6L116.5 260.4L119.1 262.7L119.1 267.3L122.5 266.1L125.1 268.4L129.1 266.1L132.5 267.3L133.1 263.8L135.1 262.7L134.5 261.5L136.4 260.4L137.1 256.9L139.1 255.8L139.1 246.5L135.1 244.2L135.1 241.9L140.4 239.6L140.4 244.2L143.1 246.5L149.1 243.1L152.4 244.2L153.1 247.7L151.1 248.9L150.4 252.3L148.4 251.2L146.4 252.3L149.1 254.6L149.1 256.9L151.1 258.1L154.4 256.9L155.1 258.1L150.4 261.5L150.4 270.7L147.1 269.6L144.4 271.9L142.4 270.7L139.1 271.9L134.5 268.4L132.5 269.6L129.1 268.4L127.1 269.6L126.5 273.1L124.5 274.2L127.1 276.5L130.5 275.4L131.1 278.8L134.5 280.0L134.5 282.3L132.5 281.1L130.5 282.3L133.1 284.6L135.1 283.4L138.4 284.6L141.1 282.3L146.4 284.6L150.4 282.3L151.1 276.5L152.4 276.5L153.1 280.0L157.1 282.3L162.4 280.0L162.4 277.7L158.4 275.4L158.4 273.1L161.1 270.7L160.4 269.6L157.1 270.7L156.4 274.2L154.4 273.1L155.1 269.6L157.1 268.4L157.1 266.1L155.1 265.0L154.4 261.5L160.4 258.1L160.4 253.5L163.1 251.2L167.1 253.5L170.4 252.3L171.1 255.8L174.4 254.6L174.4 252.3L177.0 250.0L177.0 238.5L174.4 236.2L171.1 237.3L167.1 235.0L162.4 238.5L162.4 245.4L159.1 244.2L158.4 238.5L161.1 236.2L158.4 233.9L159.1 225.8L156.4 223.5L157.1 215.4L152.4 212.0L151.1 212.0L150.4 215.4L148.4 216.6L150.4 217.7L150.4 220.0L147.1 218.9L142.4 222.3L145.1 224.6L144.4 228.1L147.1 230.4L143.1 232.7L142.4 238.5L140.4 237.3L140.4 235.0L134.5 231.6L130.5 233.9L131.1 237.3L129.1 238.5L128.5 241.9L131.1 244.2L131.1 248.9L129.1 250.0L128.5 253.5L132.5 255.8L132.5 258.1L130.5 256.9L126.5 259.2L123.1 258.1L122.5 254.6L125.1 252.3L125.1 250.0L122.5 247.7L123.1 244.2L118.5 240.8L115.2 241.9L115.2 239.6L112.5 237.3L118.5 233.9L119.1 239.6L122.5 240.8L122.5 238.5L125.1 236.2L125.1 233.9L118.5 229.3L124.5 225.8L124.5 223.5L127.1 221.2L126.5 217.7L117.2 222.3L116.5 230.4L112.5 228.1L109.2 229.3L109.2 227.0L111.2 225.8L111.2 218.9L119.1 214.3L116.5 212.0L114.5 213.1L112.5 212.0L110.5 213.1L107.2 212.0L106.5 215.4L104.5 216.6L105.2 220.0L102.5 222.3L105.2 224.6L104.5 225.8L106.5 227.0L106.5 229.3L100.5 232.7L97.2 231.6L94.5 233.9Z"/>
+            </svg>
+          </figure>
+        </div>
+
+        <div class="ws-scr ws-problem">
+          <div class="ws-copy">
+            <h3 class="ws-h">A flat can look perfect and still be a bus ride from the pharmacy</h3>
+            <p class="ws-p">Listings promise “good transport links” and stop there. For someone who walks slowly, the real question is simpler: what can I reach in a few minutes on foot?</p>
+          </div>
+          <figure class="ws-fig" aria-hidden="true">
+            <svg class="ws-scene ws-ringscene" viewBox="0 0 400 400"><defs><filter id="wsGlow2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+              <line class="ws-tether" x1="200" y1="200" x2="341" y2="299"/>
+              <circle class="ws-ringf" cx="200" cy="200" r="122"/><circle class="ws-ring" cx="200" cy="200" r="122" filter="url(#wsGlow2)"/>
+              <g class="ws-pl in" transform="translate(131 160)"><circle r="25"/><g transform="translate(-12 -12)"><path d="M6 4v6a6 6 0 0 0 12 0V4M12 16v2a3 3 0 0 0 6 0v-2"/><circle cx="18" cy="14" r="2"/></g></g>
+              <g class="ws-pl in" transform="translate(273 158)"><circle r="25"/><g transform="translate(-12 -12)"><path d="M12 3l6 9h-4l4 6H6l4-6H6zM12 18v3"/></g></g>
+              <g class="ws-pl in" transform="translate(193 282)"><circle r="25"/><g transform="translate(-12 -12)"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/></g></g>
+              <g class="ws-pl out" transform="translate(341 299)"><circle r="25"/><g transform="translate(-12 -12)"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></g></g>
+              <g class="ws-pl home" transform="translate(200 200)"><circle r="31"/><g transform="translate(-16.8 -16.8) scale(1.4)"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></g></g>
+            </svg>
+          </figure>
+        </div>
+
+        <div class="ws-how">
+          <div class="ws-pin">
+            <div class="ws-track" aria-hidden="true"><i></i></div>
+            <ol class="ws-steps">
+              <li class="ws-step">
+                <div class="ws-copy"><span class="ws-n" aria-hidden="true">1</span><h3 class="ws-h">Pick who will live there</h3><p class="ws-p">A senior, a wheelchair user, or your own list. Each comes with walking limits you can change.</p></div>
+                <div class="ws-fig" aria-hidden="true"><div class="ws-card ws-wish">
+                  <div class="ws-seg"><span>Senior</span><span>Wheelchair</span><span>Choose myself</span><div class="ws-seg-on"><span>Senior</span><span>Wheelchair</span><span>Choose myself</span></div></div>
+                  <div class="ws-row"><svg viewBox="0 0 24 24"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></svg><b>Pharmacy</b><span>7 min</span><i class="ws-bar"><i style="--w:.47"></i></i></div>
+                  <div class="ws-row"><svg viewBox="0 0 24 24"><path d="M6 4v6a6 6 0 0 0 12 0V4M12 16v2a3 3 0 0 0 6 0v-2"/><circle cx="18" cy="14" r="2"/></svg><b>Clinic / doctor</b><span>8 min</span><i class="ws-bar"><i style="--w:.53"></i></i></div>
+                  <div class="ws-row"><svg viewBox="0 0 24 24"><path d="M12 3l6 9h-4l4 6H6l4-6H6zM12 18v3"/></svg><b>Park / forest</b><span>5 min</span><i class="ws-bar"><i style="--w:.33"></i></i></div>
+                  <div class="ws-row"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/></svg><b>Bus stop</b><span>5 min</span><i class="ws-bar"><i style="--w:.33"></i></i></div>
+                </div></div>
+              </li>
+              <li class="ws-step">
+                <div class="ws-copy"><span class="ws-n" aria-hidden="true">2</span><h3 class="ws-h">See where everything fits</h3><p class="ws-p">The map lights up wherever every wish is within its walking limit, and names the largest areas.</p></div>
+                <div class="ws-fig" aria-hidden="true">
+                  <svg class="ws-scene ws-overlap" viewBox="0 0 400 400"><defs>
+                    <clipPath id="wsA"><circle cx="150" cy="160" r="112"/></clipPath><clipPath id="wsB"><circle cx="250" cy="152" r="112"/></clipPath>
+                    <clipPath id="wsC"><circle cx="244" cy="250" r="112"/></clipPath><clipPath id="wsD"><circle cx="154" cy="246" r="112"/></clipPath>
+                    <filter id="wsGlow3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+                    <circle class="ws-oc" pathLength="1" cx="150" cy="160" r="112"/><circle class="ws-oc" pathLength="1" cx="250" cy="152" r="112"/>
+                    <circle class="ws-oc" pathLength="1" cx="244" cy="250" r="112"/><circle class="ws-oc" pathLength="1" cx="154" cy="246" r="112"/>
+                    <g class="ws-olit">
+                      <g clip-path="url(#wsA)"><g clip-path="url(#wsB)"><g clip-path="url(#wsC)"><rect class="ws-ofill" clip-path="url(#wsD)" width="400" height="400"/></g></g></g>
+                      <g clip-path="url(#wsB)"><g clip-path="url(#wsC)"><circle class="ws-oedge" filter="url(#wsGlow3)" clip-path="url(#wsD)" cx="150" cy="160" r="112"/></g></g>
+                      <g clip-path="url(#wsA)"><g clip-path="url(#wsC)"><circle class="ws-oedge" filter="url(#wsGlow3)" clip-path="url(#wsD)" cx="250" cy="152" r="112"/></g></g>
+                      <g clip-path="url(#wsA)"><g clip-path="url(#wsB)"><circle class="ws-oedge" filter="url(#wsGlow3)" clip-path="url(#wsD)" cx="244" cy="250" r="112"/></g></g>
+                      <g clip-path="url(#wsA)"><g clip-path="url(#wsB)"><circle class="ws-oedge" filter="url(#wsGlow3)" clip-path="url(#wsC)" cx="154" cy="246" r="112"/></g></g>
+                    </g>
+                    <g class="ws-pl in" transform="translate(98 110)"><circle r="23"/><g transform="translate(-12 -12)"><path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/></g></g>
+                    <g class="ws-pl in" transform="translate(302 104)"><circle r="23"/><g transform="translate(-12 -12)"><path d="M6 4v6a6 6 0 0 0 12 0V4M12 16v2a3 3 0 0 0 6 0v-2"/><circle cx="18" cy="14" r="2"/></g></g>
+                    <g class="ws-pl in" transform="translate(296 300)"><circle r="23"/><g transform="translate(-12 -12)"><path d="M12 3l6 9h-4l4 6H6l4-6H6zM12 18v3"/></g></g>
+                    <g class="ws-pl in" transform="translate(102 296)"><circle r="23"/><g transform="translate(-12 -12)"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 20v-3M16 20v-3"/></g></g>
+                  </svg>
+                </div>
+              </li>
+              <li class="ws-step">
+                <div class="ws-copy"><span class="ws-n" aria-hidden="true">3</span><h3 class="ws-h">Check a flat from a listing</h3><p class="ws-p">Type its address to see which wishes it meets, and by how much it misses the others.</p></div>
+                <div class="ws-fig" aria-hidden="true"><div class="ws-card ws-addr">
+                  <div class="ws-field"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg><span class="ws-typed">ul. Puławska 15</span></div>
+                  <p class="ws-verdict"><b>3 of 4</b> wishes met</p>
+                  <ul class="ws-checks">
+                    <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Pharmacy</b><span>2 min</span></li>
+                    <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Clinic / doctor</b><span>1 min</span></li>
+                    <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Bus stop</b><span>1 min</span></li>
+                    <li class="miss"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg><b>Park / forest</b><span>41 m too far</span></li>
+                  </ul>
+                </div></div>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="ws-scr ws-proof">
+          <h3 class="ws-h">Every place on the map is a real one</h3>
+          <p class="ws-count">It checks <b data-n="746">746</b> pharmacies, <b data-n="1082">1,082</b> clinics and doctors, <b data-n="3506">3,506</b> parks and forests and <b data-n="5700">5,700</b> bus stops.</p>
+          <p class="ws-p">All from OpenStreetMap, downloaded on 7 December 2026. For a senior, the largest areas that fit are Osiedle WSM Mokotów, Muranów II and Wyżyny-Wschód.</p>
+        </div>
+
+        <div class="ws-scr ws-close">
+          <h3 class="ws-h">Who will live here?</h3>
+          <div class="ws-again">
+            <button class="btn ws-pick" type="button" data-pick="senior"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="4.5" r="2"/><path d="M11 7.5v6l-2.5 7M11 13.5l2.5 7M8 11l3-2 3 2.5M17 10.5v10"/></svg>Senior</button>
+            <button class="btn ws-pick" type="button" data-pick="wheelchair"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="4.5" r="2"/><path d="M10 7.5v6h6l2 5"/><path d="M7.5 11.2a5.5 5.5 0 1 0 7.3 7.3"/></svg>Wheelchair</button>
+            <button class="btn ws-pick" type="button" data-pick="other"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Choose myself</button>
+          </div>
+          <p class="ws-p">You can change it any time.</p>
         </div>
       </section>
 
@@ -3954,6 +4126,19 @@ boot();
 </script>
 
 <script>
+/* v28 (Emil) welcome glue, no motion: the buttons at the end of the story pick a person through the real cards (app.js listens there);
+   "See how it works" scrolls to the next screen. */
+(() => {
+  const w = document.getElementById('welcome'); if (!w) return;
+  w.addEventListener('click', e => {
+    const p = e.target.closest('[data-pick]');
+    if (p) { const c = document.querySelector('#welcomeList [data-who="' + p.dataset.pick + '"]'); if (c) c.click(); return; }
+    const g = e.target.closest('[data-go]'), t = g && w.querySelector(g.dataset.go);
+    if (t) t.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  });
+})();
+</script>
+<script>
 /* GSAP motion layer (design, Emil). Animation only: reads the DOM app.js builds and changes no state.
    Without GSAP, or with reduced motion, the CSS motion above stays. */
 (() => {
@@ -3971,39 +4156,121 @@ boot();
   G.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const root = document.documentElement; root.classList.add('gsap');
     let intro = null, split = null, picked = null, lastScroll = 0;
-    const $w = s => welcome.querySelector(s);
+    const $w = s => welcome.querySelector(s), $$w = s => [...welcome.querySelectorAll(s)];
     const seen = () => !welcome.classList.contains('hidden');
     const scroller = () => (desk.matches ? welcome : panel);   /* desktop: the welcome is a full screen that scrolls itself */
 
-    /* 1. welcome, first visit: Warsaw draws, the question rises word by word from a mask, the cards follow as a wave */
+    /* safety net (audit P0 #6): an entrance never leaves content hidden. A hidden tab or stalled frames finish it at once,
+       and so does a timeline still unfinished well after it should have ended. */
+    const live = new Set();
+    const finish = tl => { if (tl && tl.progress() < 1) tl.progress(1); live.delete(tl); };
+    function once(tl) {
+      live.add(tl); const t0 = performance.now(), lim = tl.totalDuration() * 1000 + 1500;
+      const chk = () => { if (!live.has(tl) || tl.progress() >= 1) { live.delete(tl); return; }
+        if (document.hidden || performance.now() - t0 > lim) return finish(tl); setTimeout(chk, 400); };
+      setTimeout(chk, 400); return tl;
+    }
+    const onHide = () => { if (document.hidden) [...live].forEach(finish); };
+    document.addEventListener('visibilitychange', onHide);
+
+    /* 1. welcome, first visit: the tube "15" switches on, the promise rises word by word, the cards follow;
+       Warsaw draws in grey, then each fitting area lights along its own outline, from the centre outward; the largest burns brightest */
     function playIntro() {
       if (intro) intro.kill(); if (split) { split.revert(); split = null; }
-      const words = [$w('h2'), $w('.welcome-sub')], big = desk.matches;
+      const big = desk.matches, title = $w('.ws-title');
       intro = G.timeline({ defaults: { ease: OUT } })
-        .fromTo($w('.hm-line'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: big ? 1.8 : 1.15, ease: INOUT }, 0.1)
-        .from($w('.hm-fill'), { opacity: 0, duration: 0.8, ease: 'none' }, big ? 1.4 : 0.85);
-      if (big) intro.from($w('.hero-map'), { scale: 0.92, rotate: -4, transformOrigin: '50% 50%', duration: 2, ease: OUT }, 0);
-      if (Split) {
-        split = Split.create(words, { type: 'words', mask: 'words', wordsClass: 'w' });
-        intro.from(split.words, { yPercent: 120, duration: big ? 1 : 0.8, stagger: { amount: big ? 0.6 : 0.45, ease: 'power1.out' } }, 0.3);
-      } else intro.from(words, { opacity: 0, y: 16, duration: 0.8, stagger: 0.12 }, 0.3);
-      intro.from(welcome.querySelectorAll('.wcard'), { opacity: 0, x: big ? -48 : 0, y: big ? 0 : 16, duration: 0.8, stagger: { amount: 0.24, ease: 'power2.out' }, clearProps: 'opacity,transform' }, big ? 0.8 : 0.6)
-        .from($w('.welcome-how'), { opacity: 0, y: 32, duration: 0.9 }, big ? 1.1 : 0.8)
-        .add(() => { if (split) { split.revert(); split = null; } });
+        .fromTo($$w('.ws-mark .t path'), { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.7, ease: INOUT, stagger: 0.18, clearProps: 'strokeDasharray,strokeDashoffset' }, 0);
+      if (Split && !lite) {
+        split = Split.create(title, { type: 'words', mask: 'words', wordsClass: 'w' });
+        intro.from(split.words, { yPercent: 120, duration: big ? 1 : 0.8, stagger: { amount: 0.45, ease: 'power1.out' } }, 0.15);
+      } else intro.from(title, { opacity: 0, y: 16, duration: 0.8 }, 0.15);
+      intro.from([$w('.ws-lead'), $w('.ws-q')], { opacity: 0, y: 16, duration: 0.8, stagger: 0.1, clearProps: 'opacity,transform' }, 0.45)
+        .from($$w('.wcard'), { opacity: 0, y: 16, duration: 0.7, stagger: { amount: 0.2, ease: 'power2.out' }, clearProps: 'opacity,transform' }, 0.6)
+        .from($w('.ws-more'), { opacity: 0, duration: 0.6, clearProps: 'opacity' }, 0.95)
+        .fromTo($w('.ws-c-line'), { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: big ? 1.6 : 1.1, ease: INOUT, clearProps: 'strokeDasharray,strokeDashoffset' }, 0.1)
+        .from($w('.ws-c-fill'), { opacity: 0, duration: 0.8, ease: 'none', clearProps: 'opacity' }, big ? 0.9 : 0.6)
+        .fromTo($$w('.ws-z'), { strokeDasharray: '1 1', strokeDashoffset: 1, fillOpacity: 0 },
+          { strokeDashoffset: 0, fillOpacity: 1, duration: 0.9, ease: 'power2.inOut', stagger: { amount: 0.8 }, clearProps: 'strokeDasharray,strokeDashoffset,fillOpacity' }, big ? 1.3 : 0.9)
+        .from($w('.ws-zc'), { opacity: 0, duration: 0.4, clearProps: 'opacity' }, '>-0.3')
+        .from($w('.ws-top'), { opacity: 0, duration: 0.7, ease: 'power2.out', clearProps: 'opacity' }, '>-0.1');
+      if (big) intro.from($w('.ws-city svg'), { scale: 0.94, transformOrigin: '50% 50%', duration: 2.2, clearProps: 'transform' }, 0);
+      intro.add(() => { if (split) { split.revert(); split = null; } });
+      once(intro);
     }
 
-    /* 2. the three steps: a pinned strip that slides sideways while its screen scrolls, smoothed so it trails the scroll */
-    const how = $w('.welcome-how'), pin = $w('.wh-pin'), ol = $w('.welcome-how ol');
-    const top = () => Math.max(32, window.innerHeight / 2 - 150);   /* same as the sticky top in CSS */
-    const howY = () => { const sc = scroller(); return how.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop; };
-    let strip = null;
-    function makeStrip() {
-      if (strip) { strip.scrollTrigger && strip.scrollTrigger.kill(); strip.kill(); G.set(ol, { clearProps: 'transform' }); }
-      const sc = scroller();
-      strip = G.to(ol, { x: () => Math.min(0, pin.clientWidth - ol.offsetWidth), ease: 'none',
-        scrollTrigger: { scroller: sc, trigger: how, start: () => howY() - top(), end: () => Math.min(howY() + how.offsetHeight - top() - pin.offsetHeight, ST.maxScroll(sc)), scrub: 0.8, invalidateOnRefresh: true } });
+    /* 2. the mini-scenes: each is a paused timeline; desktop scrubs the three steps with the scroll (pinned), the phone plays each once in view */
+    function sceneRing(el) {
+      return G.timeline({ paused: true, defaults: { ease: OUT } })
+        .from(el.querySelector('.home'), { opacity: 0, scale: 0.8, transformOrigin: '50% 50%', duration: 0.5 }, 0)
+        .from([el.querySelector('.ws-ringf'), el.querySelector('.ws-ring')], { opacity: 0, scale: 0.25, transformOrigin: '50% 50%', duration: 1.1, ease: 'power3.out' }, 0.15)
+        .from(el.querySelectorAll('.ws-pl.in'), { opacity: 0, scale: 0.85, transformOrigin: '50% 50%', duration: 0.5, stagger: 0.12 }, 0.7)
+        .from(el.querySelector('.ws-pl.out'), { opacity: 0, x: 14, duration: 0.6 }, 1.1)
+        .from(el.querySelector('.ws-tether'), { opacity: 0, duration: 0.5, ease: 'none' }, 1.35);
     }
-    makeStrip(); desk.addEventListener('change', makeStrip);
+    function sceneWish(el) {
+      return G.timeline({ paused: true, defaults: { ease: OUT } })
+        .fromTo(el.querySelector('.ws-seg-on'), { clipPath: 'inset(0% 33.34% 0% 33.33% round 9px)' }, { clipPath: 'inset(0% 66.67% 0% 0% round 9px)', duration: 0.6, ease: INOUT }, 0.1)
+        .from(el.querySelectorAll('.ws-bar>i'), { scaleX: 0, duration: 0.8, stagger: 0.1 }, 0.45);
+    }
+    function sceneOverlap(el) {
+      const tl = G.timeline({ paused: true, defaults: { ease: OUT } }), rings = el.querySelectorAll('.ws-oc');
+      el.querySelectorAll('.ws-pl').forEach((p, i) => {
+        tl.from(p, { opacity: 0, scale: 0.85, transformOrigin: '50% 50%', duration: 0.4 }, i * 0.22)
+          .fromTo(rings[i], { strokeDasharray: '1 1', strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.8, ease: INOUT }, i * 0.22 + 0.1);
+      });
+      return tl.from(el.querySelector('.ws-olit'), { opacity: 0, duration: 0.6, ease: 'power2.out' }, '>-0.1');
+    }
+    function sceneAddr(el) {
+      const t = el.querySelector('.ws-typed'), full = t.textContent, o = { n: full.length };
+      return G.timeline({ paused: true, defaults: { ease: OUT } })
+        .fromTo(o, { n: 0 }, { n: full.length, duration: 0.9, ease: 'none', onUpdate: () => { t.textContent = full.slice(0, Math.round(o.n)); } }, 0)
+        .from(el.querySelector('.ws-verdict'), { opacity: 0, y: 12, duration: 0.5 }, 1)
+        .from(el.querySelectorAll('.ws-checks li'), { opacity: 0, x: -16, duration: 0.45, stagger: 0.12 }, 1.2);
+    }
+    function sceneCount(el) {
+      const tl = G.timeline({ paused: true });
+      el.querySelectorAll('b[data-n]').forEach((b, i) => {
+        const n = +b.dataset.n, txt = b.textContent, o = { v: 0 };
+        tl.to(o, { v: n, duration: 1.4, ease: 'power3.out',
+          onStart: () => { b.style.width = b.getBoundingClientRect().width + 'px'; },        /* fixed cell: the sentence never reflows while it counts */
+          onUpdate: () => { b.textContent = Math.round(o.v).toLocaleString('en-US'); },
+          onComplete: () => { b.textContent = txt; b.style.width = ''; } }, i * 0.15);
+      });
+      return tl;
+    }
+
+    let story = null;
+    function makeStory() {
+      if (story) story.revert();
+      story = G.context(() => {
+        const io = new IntersectionObserver(es => es.forEach(e => {
+          if (!e.isIntersecting) return; io.unobserve(e.target); if (e.target._ws) e.target._ws();
+        }), { threshold: 0.3 });
+        const run = tl => () => { if (document.hidden) tl.progress(1); else once(tl.play()); };
+        const onView = (el, tl) => { if (!el) return; el._ws = run(tl); io.observe(el); };
+        onView($w('.ws-ringscene'), sceneRing($w('.ws-ringscene')));
+        const cnt = $w('.ws-count'); if (cnt) onView(cnt, sceneCount(cnt));
+        const steps = $$w('.ws-step'), make = [sceneWish, sceneOverlap, sceneAddr];
+        if (ST && !lite && desk.matches && steps.length === 3) {
+          /* desktop: the three steps share one pinned screen. The scroll moves only the swap between steps and the cobalt line;
+             each step's little scene then plays once in its own time (a scene tied to the scroll feels mechanical when scrolled slowly).
+             Steps 2 and 3 start hidden in CSS (.ws-pin-on), so a refresh or revert can never leave two steps on top of each other. */
+          welcome.classList.add('ws-pin-on');
+          const sec = $w('.ws-how'), bar = $w('.ws-track i'), scenes = steps.map((s, i) => make[i](s)), done = new Set();
+          const play = i => { if (!done.has(i)) { done.add(i); run(scenes[i])(); } };
+          const how = G.timeline({ defaults: { ease: 'none' }, scrollTrigger: { scroller: welcome, trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.6, invalidateOnRefresh: true } });
+          how.to(bar, { scaleX: 1, duration: 10 }, 0);
+          const swap = (a, b, at, i) => how
+            .to([a.querySelector('.ws-copy'), a.querySelector('.ws-fig')], { opacity: 0, y: -32, duration: 0.5, ease: 'power1.inOut', stagger: 0.05 }, at)
+            .to([b.querySelector('.ws-copy'), b.querySelector('.ws-fig')], { opacity: 1, y: 0, duration: 0.6, ease: 'power2.out', stagger: 0.06 }, at + 0.45)
+            .call(() => play(i), null, at + 0.8);
+          swap(steps[0], steps[1], 2.9, 1); swap(steps[1], steps[2], 6.3, 2);
+          const s0 = steps[0].querySelector('.ws-fig'); s0._ws = () => play(0); io.observe(s0);
+        } else steps.forEach((s, i) => onView(s.querySelector('.ws-fig'), make[i](s)));
+        return () => { io.disconnect(); welcome.classList.remove('ws-pin-on'); };
+      });
+    }
+    makeStory(); desk.addEventListener('change', makeStory);
     welcome.addEventListener('scroll', () => { lastScroll = welcome.scrollTop; }, { passive: true });
     welcome.addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) picked = b.dataset.who; }, true);
 
@@ -4015,10 +4282,10 @@ boot();
       ghost.classList.remove('hidden'); ghost.classList.add('welcome-ghost');
       ghost.setAttribute('aria-hidden', 'true'); ghost.inert = true;
       document.body.appendChild(ghost); ghost.scrollTop = lastScroll;
-      const keep = picked && ghost.querySelector('[data-who="' + picked + '"]');
-      const rest = [...ghost.querySelectorAll('.hero, h2, .welcome-sub, .wcard, .welcome-how')].filter(n => n !== keep);
+      const keep = picked && (ghost.querySelector('.ws-close [data-pick="' + picked + '"]') && lastScroll > welcome.clientHeight ? ghost.querySelector('.ws-close [data-pick="' + picked + '"]') : ghost.querySelector('[data-who="' + picked + '"]'));
+      const rest = [...ghost.querySelectorAll('.ws-brand, .ws-title, .ws-lead, .ws-q, .wcard, .ws-more, .ws-city, .ws-problem, .ws-how, .ws-proof, .ws-close > :not(.ws-again), .ws-pick')].filter(n => n !== keep);
       G.timeline({ onComplete: () => ghost.remove() })
-        .to(rest, { opacity: 0, y: -24, duration: 0.4, ease: 'power2.inOut', stagger: 0.03 }, 0)
+        .to(rest, { opacity: 0, y: -24, duration: 0.4, ease: 'power2.inOut', stagger: 0.02 }, 0)
         .to(keep || [], { scale: 0.97, duration: 0.2, ease: 'power2.out' }, 0)
         .to(ghost, { clipPath: 'inset(0 0 100% 0)', duration: 0.9, ease: INOUT }, 0.3);
       enterApp(0.35);
@@ -4070,9 +4337,9 @@ boot();
 
     /* re-measure when the strip or a scroller changes size (fonts, cards, welcome shown, window resized) */
     let rt = 0; const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => ST.refresh(), 120); });
-    [pin, ol, panel, welcome].forEach(el => ro.observe(el));
+    [panel, welcome].forEach(el => ro.observe(el));
     window.addEventListener('load', () => ST.refresh()); if (document.fonts) document.fonts.ready.then(() => ST.refresh());
-    return () => { mo.disconnect(); ro.disconnect(); ro2.disconnect(); desk.removeEventListener('change', makeStrip); if (intro) intro.kill(); if (split) split.revert(); if (strip) strip.kill(); root.classList.remove('gsap'); };
+    return () => { mo.disconnect(); ro.disconnect(); ro2.disconnect(); desk.removeEventListener('change', makeStory); document.removeEventListener('visibilitychange', onHide); if (intro) intro.kill(); if (split) split.revert(); if (story) story.revert(); root.classList.remove('gsap'); };
   });
 })();
 </script>
