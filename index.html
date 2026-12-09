@@ -927,6 +927,21 @@
     .panel[data-sheet=mini] .top{visibility:hidden}
   }
 
+  /* ---------- v36 (Emil) phone check ---------- */
+  @media (max-width:767px){
+    /* the real map shows above the half-open welcome sheet: the drawing of the city only repeated it and pushed the promise and the choice of person below the fold */
+    .ws-hero .ws-city{display:none}
+    /* with the sheet at full height only a 48 px strip of map is left, where the map buttons showed cut in half */
+    .maptools{transition:opacity .2s ease,visibility 0s}
+    .app:has(.panel[data-sheet=full]) .maptools{opacity:0;visibility:hidden;transition:opacity .15s ease,visibility 0s .15s}
+    /* the map's credits stay on screen while the welcome sheet leaves the map in view */
+    .app:has(.panel.welcoming) .leaflet-control-container{visibility:visible}
+  }
+  /* "Current flat" (v34) takes two lines: the icons stay in one row and the one-line labels sit level with its first line */
+  .tab{justify-content:flex-start}
+  /* narrow phones with large text: the five tab labels need air between them ("Wishes" and "Your flat" ran together at 360 px) */
+  @media (max-width:389px){.large .tab{font-size:max(15px,4.6vw)}}
+
   /* ---------- v31 (Emil) stage 5: the cards answer in minutes ---------- */
   /* verdict line of the spot card: a ring marker (cobalt and lit when everything is close, ink ring otherwise, dashed outside Warsaw) */
   .sp-v{display:flex;align-items:center;gap:12px;margin:0 52px 8px 0;font-size:var(--fs-big);font-weight:600;line-height:1.25;color:var(--ink)}
