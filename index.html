@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Map of Warsaw with the areas where everything is a short walk away lit in blue">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111214'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%232456ff' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23fafafa'/%3E%3C/svg%3E">
-<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0e0f11';if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||''))document.documentElement.style.setProperty('--zone',p.zc);}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0e0f11';if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||'')&&p.zc.toLowerCase()!=='#12b27a')document.documentElement.style.setProperty('--zone',p.zc);if(p&&p.who==='senior')document.documentElement.classList.add('large');}catch(e){}</script><!-- v32 (Emil): large text and the cobalt migration before the first paint (no shift, no green flash on a return visit) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.L||document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
@@ -328,7 +328,7 @@
   .set-row>span{font-weight:700}
   .set-row select{min-width:170px}
   .swatches{display:flex;gap:12px;flex-wrap:wrap}
-  .sw{position:relative;width:44px;height:44px;padding:0;border-radius:10px;background:var(--c);border:0;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 0 0 1px var(--rule-2);transition:transform 160ms var(--ease-out),box-shadow 150ms ease}
+  .sw{position:relative;width:48px;height:48px;padding:0;border-radius:10px;background:var(--c);border:0;box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 0 0 1px var(--rule-2);transition:transform 160ms var(--ease-out),box-shadow 150ms ease}
   .sw:active{transform:scale(.96)}
   .sw[aria-pressed=true]{box-shadow:inset 0 0 0 3px rgba(255,255,255,.9),0 0 0 3px var(--ink)}
   .sw-custom{display:inline-flex;overflow:hidden;background:conic-gradient(#e0368f,#f08c00,#12b27a,#2f7cf6,#e03131,#e0368f);cursor:pointer}
@@ -448,7 +448,7 @@
   #map .leaflet-tile-pane{filter:saturate(calc(var(--sat,1.25) * .5)) contrast(.96) brightness(1.02)}
   [data-theme=dark] #map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.88) saturate(calc(var(--sat,1.25) * .4))}
   .leaflet-bar{border:1px solid var(--rule-2)!important;border-radius:12px!important;box-shadow:var(--float-shadow)!important;overflow:hidden}
-  .leaflet-bar a,.leaflet-bar a:hover{width:44px;height:44px;line-height:44px;font-size:22px;color:var(--ink);background:var(--sheet);border-bottom:1px solid var(--rule)}
+  .leaflet-bar a,.leaflet-bar a:hover,.leaflet-touch .leaflet-bar a{width:48px;height:48px;line-height:48px;font-size:24px;color:var(--ink);background:var(--sheet);border-bottom:1px solid var(--rule)}
   @media (hover:hover) and (pointer:fine){.leaflet-bar a:hover{background:var(--sunk)}}
   .leaflet-bar a:active{background:var(--sunk)}
   .leaflet-bar a.leaflet-disabled{color:var(--rule-2);background:var(--sheet)}
@@ -902,6 +902,7 @@
   .persona[aria-pressed=true],[data-theme=dark] .persona[aria-pressed=true]{background:transparent;box-shadow:none;transition:color 200ms ease}
   .personas::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 16px) / 3);border-radius:12px;background:var(--plate);
                     box-shadow:0 1px 2px rgba(17,18,20,.18);transform:translateX(calc(var(--ix,0) * (100% + 4px)));opacity:0;pointer-events:none}
+  .personas:has(.persona[aria-pressed=true])::before{opacity:1}   /* v32: the plate is there from the first paint (the white name must never sit on the pale tray); only the slide waits for data-on */
   .personas[data-on]::before{opacity:1;transition:transform 320ms cubic-bezier(.23,1,.32,1)}
   /* computing: the old result stays in place, dimmed (no jump), a thin cobalt line runs along its top after 0.3 s */
   #results{position:relative}
@@ -1005,7 +1006,7 @@
     <div id="map" role="region" aria-label="Map of Warsaw"></div>
     <div id="banner" class="overlay hidden"></div>
     <div class="maptools">
-      <button id="poiBtn" class="mapbtn" type="button" aria-pressed="false"></button>
+      <button id="poiBtn" class="mapbtn" type="button" aria-pressed="false" title="Hide all place markers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 3.2l13.6 13.6M8.3 4.8a7.7 7.7 0 0 1 1.7-.2c5 0 8 5.4 8 5.4a13.5 13.5 0 0 1-2.3 3M5.5 6.4A13 13 0 0 0 2 10s3 5.4 8 5.4a7.4 7.4 0 0 0 3.5-.85"/><path d="M8.4 8.4a2.3 2.3 0 0 0 3.2 3.2"/></svg><span>Hide places</span></button><!-- v32 (Emil): the label is in the page from the start, so the button does not grow when the app starts -->
     </div>
     <div class="dock">
       <div id="tileHelp" class="overlay warn hidden"></div>
@@ -1106,15 +1107,15 @@
                 </div>
               </li>
               <li class="ws-step">
-                <div class="ws-copy"><span class="ws-n" aria-hidden="true">3</span><h3 class="ws-h">Check a flat from a listing</h3><p class="ws-p">Type its address to see which wishes it meets, and by how much it misses the others.</p></div>
+                <div class="ws-copy"><span class="ws-n" aria-hidden="true">3</span><h3 class="ws-h">Check a flat from a listing</h3><p class="ws-p">Type its address to see which wishes it meets, and how many minutes each one is on foot.</p></div>
                 <div class="ws-fig" aria-hidden="true"><div class="ws-card ws-addr">
                   <div class="ws-field"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5"/></svg><span class="ws-typed">ul. Puławska 15</span></div>
-                  <p class="ws-verdict"><b>3 of 4</b> wishes met</p>
+                  <p class="ws-verdict"><b>3 of 4</b> wishes are close</p>
                   <ul class="ws-checks">
                     <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Pharmacy</b><span>2 min</span></li>
                     <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Clinic / doctor</b><span>1 min</span></li>
                     <li><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b>Bus stop</b><span>1 min</span></li>
-                    <li class="miss"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg><b>Park / forest</b><span>41 m too far</span></li>
+                    <li class="miss"><svg viewBox="0 0 24 24"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg><b>Park / forest</b><span>6 min</span></li>
                   </ul>
                 </div></div>
               </li>
@@ -1627,12 +1628,12 @@ function hideTileHelp() { const h = $('#tileHelp'); h.classList.add('hidden'); h
 function showTileHelp() {
   const h = $('#tileHelp');
   h.classList.remove('hidden');
-  h.innerHTML = `<b>The street map cannot be drawn here.</b> Every tile server was refused or unreachable.
+  h.innerHTML = `<b>The street map cannot be shown.</b>
     ${EMBEDDED
       ? 'This page runs <b>inside a preview pane</b> (for example a file preview in a chat app), and such panes block images and requests to other sites. The zones and the list still work; only the background is missing.'
-      : 'Check your internet connection, a VPN, an ad-blocker or a firewall that may block tile servers.'}
-    <div class="mt-2"><b>Fix:</b> download the file and open it in a normal Chrome / Edge / Firefox tab (or run <code>python -m http.server 8000</code> in its folder and open <code>http://localhost:8000</code>).</div>
-    <button class="chip mt-2" id="tileRetry">Retry map tiles</button>`;
+      : 'The places and the highlighted area still work; only the street map behind them is missing. Check your internet connection (a VPN, an ad blocker or a firewall can block it), then try again.'}
+    ${EMBEDDED || location.protocol === 'file:' ? '<div class="mt-2"><b>Fix:</b> download the file and open it in a normal Chrome / Edge / Firefox tab (or run <code>python -m http.server 8000</code> in its folder and open <code>http://localhost:8000</code>).</div>' : ''}
+    <button class="chip mt-2" id="tileRetry">Try the map again</button>`;
   $('#tileRetry').onclick = () => { tileLog = ''; useBase(0, false); };
 }
 function renderTileStatus() {
@@ -3670,10 +3671,10 @@ function showCompare(a, b) {
 }
 
 function geoFail(e) {
-  if (e.kind === 'rate') return 'Nominatim answered “too many requests” (HTTP 429). Wait about a minute and try again.';
-  if (e.kind === 'timeout') return 'Nominatim did not answer within 10 seconds. Try again in a moment.';
-  if (e.kind === 'network') return 'Could not reach Nominatim. Check the connection (a VPN, an ad blocker or a firewall can block it).' + (location.protocol === 'file:' ? ' This page is a local file, which sends no Referer; if the lookup keeps failing, open it through <code>http://localhost</code>.' : '');
-  return `Nominatim refused the request (${esc(e.message)}).` + (location.protocol === 'file:' ? ' This page is a local file, which sends no Referer; open it through <code>http://localhost</code> and try again.' : '');
+  if (e.kind === 'rate') return 'The address search is busy right now. Wait about a minute and try again.';
+  if (e.kind === 'timeout') return 'The address search did not answer in time. Try again in a moment.';
+  if (e.kind === 'network') return 'Could not look up the address. Check your internet connection (a VPN, an ad blocker or a firewall can block it).' + (location.protocol === 'file:' ? ' This page is a local file, which sends no Referer; if the lookup keeps failing, open it through <code>http://localhost</code>.' : '');
+  return `The address search said no (${esc(e.message)}). Try again in a moment.` + (location.protocol === 'file:' ? ' This page is a local file, which sends no Referer; open it through <code>http://localhost</code> and try again.' : '');
 }
 function syncAddrBtn() { const b = $('#addrB'); $('#addrBtn').textContent = b && b.value.trim().length >= 3 ? 'Compare' : 'Check'; }
 
@@ -3683,12 +3684,12 @@ async function checkAddress() {
   const qa = norm($('#addr').value), qb = norm(($('#addrB') || { value: '' }).value);
   if (qa.length < 3 && qb.length < 3) { addrMessage('Type an address first (street and number).'); return; }
   const left = nomBlockedUntil - Date.now();
-  if (left > 0) { addrMessage(`Nominatim asked this page to slow down. Try again in ${Math.ceil(left / 1000)} s.`, 'warn'); return; }
+  if (left > 0) { addrMessage(`One address at a time: try again in ${Math.ceil(left / 1000)} s.`, 'warn'); return; }
   nomBusy = true; $('#addrBtn').disabled = true; addrMessage(qa.length >= 3 && qb.length >= 3 ? 'Looking up both addresses…' : 'Looking up the address…');
   const look = async (q, letter) => {
     if (q.length < 3) return { none: true };
     const hit = await geocode(q);
-    if (!hit) return { err: `${letter}: Nominatim found nothing for this text. Try the street and the house number, for example “Puławska 15”.` };
+    if (!hit) return { err: `${letter}: no address found for this text. Try the street and the house number, for example “Puławska 15”.` };
     if (hit.outside) return { err: `${letter}: found <b>${esc(hit.name)}</b>, but it lies outside the area this app has data for (${esc(AREA_NAME)}).` };
     return { a: { lat: hit.lat, lon: hit.lon, name: hit.name } };
   };
@@ -3812,7 +3813,7 @@ async function checkSwap() {
   if (!now || !want) { msg('Type both sizes in m², between 12 and 400.'); return; }
   if (nomBusy) return;
   const left = nomBlockedUntil - Date.now();
-  if (left > 0) { msg(`Nominatim asked this page to slow down. Try again in ${Math.ceil(left / 1000)} s.`); return; }
+  if (left > 0) { msg(`One address at a time: try again in ${Math.ceil(left / 1000)} s.`); return; }
   nomBusy = true; $('#swapBtn').disabled = true; box.innerHTML = '<div class="note">Looking up the address…</div>';
   try {
     const hit = await geocode(q);
@@ -3920,7 +3921,7 @@ function renderHint() {
 
 let legendOpen = true;
 try {   // open on a computer, closed on a phone; crossing the width (rotating a tablet) follows it (v29 Emil: the open key covered a phone map)
-  const lgMQ = window.matchMedia('(min-width:768px)'); legendOpen = lgMQ.matches;
+  const lgMQ = window.matchMedia('(min-width:1024px)'); legendOpen = lgMQ.matches;   // v32 (Emil): on a tablet the map is ~360 px wide, so the key starts folded
   lgMQ.addEventListener('change', e => { legendOpen = e.matches; renderLegend(); });
 } catch (e) { /* keep open */ }
 function renderLegend() {
