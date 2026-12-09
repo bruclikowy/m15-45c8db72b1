@@ -701,6 +701,29 @@
     .panel,.dock,.leaflet-bottom,.grab span,.iconbtn,.btn,.chip,.persona,.wcard,.mapbtn,.sw,.minibar svg,.fold>summary::after,input[type=range]::-webkit-slider-thumb{transition-duration:1ms!important}
     .btn:active,.chip:active,.persona:active,.wcard:active,.mapbtn:active,.iconbtn:active,.sw:active{transform:none!important}
   }
+
+  /* v22 (Stasiek) touch sliders: on a touch screen the slider ignores taps and accidental brushes; app.js initRangeGuard moves it
+     only when a finger that started on the knob goes sideways. Mouse and keyboard work as before. */
+  @media (pointer:coarse){
+    #filters input[type=range]{pointer-events:none}
+    #filters input[type=range].grabbed::-webkit-slider-thumb{transform:scale(1.15)}
+    #filters input[type=range].grabbed::-moz-range-thumb{transform:scale(1.15)}
+  }
+  html.range-drag :is(.result,.rescue,.v-num,.verdict-sub,.r-index>li,.leaflet-tooltip.zone-label){animation:none!important}
+
+  /* v22 (Stasiek) tablets held upright (768–1023 px): a narrower panel leaves the map room; the welcome stacks the big Warsaw above the question */
+  @media (min-width:768px) and (max-width:1023px){
+    .app{grid-template-columns:380px 1fr}
+    #banner{width:380px}
+    .spot-card{width:min(400px,calc(100vw - 380px - 32px))}
+  }
+  @media (min-width:768px) and (orientation:portrait){
+    :is(.panel.welcoming #welcome,.welcome-ghost){grid-template-columns:minmax(0,1fr)}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .hero{grid-column:1;grid-row:auto;justify-content:flex-start;align-self:start}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .hero-map{width:auto;max-width:100%;height:min(30vh,340px);max-height:none}
+    :is(.panel.welcoming #welcome,.welcome-ghost) h2{margin-top:clamp(16px,4vh,48px)}
+    :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-list{max-width:720px}
+  }
 </style>
 </head>
 <body>
@@ -1556,12 +1579,16 @@ function readCache() {
   return null;
 }
 // Flat prices (RCN, GUGiK): median price per m² of flat sales within 500 m, precomputed per 200 m cell in EPSG:2180 by build/rcn.js.
-let priceCache;
+let priceCache, builtinParsed;
+function builtinJSON() {                              // the 3.5 MB built-in data block, parsed once (slow phones and in-app browsers felt each parse)
+  if (!builtinParsed) builtinParsed = JSON.parse(document.getElementById('builtinData').textContent);
+  return builtinParsed;
+}
 function builtinPrice() {
   if (priceCache !== undefined) return priceCache;
   const d = state.data && state.data.price;
   if (d) return (priceCache = d);
-  try { priceCache = JSON.parse(document.getElementById('builtinData').textContent).price || null; } catch (e) { priceCache = null; }
+  try { priceCache = builtinJSON().price || null; } catch (e) { priceCache = null; }
   return priceCache;
 }
 function to2180(lat, lon) {                          // WGS84 -> PL-1992 (Transverse Mercator on GRS80, lon0 19°, k0 0.9993)
@@ -1585,13 +1612,13 @@ function priceAt(lat, lon) {                         // { pm2, n, from, to } or 
 let quietCache = null;
 function builtinQuiet() {
   if (quietCache) return quietCache;
-  try { const d = JSON.parse(document.getElementById('builtinData').textContent); quietCache = (d.quiet || []).map(o => Object.assign(o, { cat: 'quiet', wc: 'unknown', name: '' })); }
+  try { const d = builtinJSON(); quietCache = (d.quiet || []).map(o => Object.assign(o, { cat: 'quiet', wc: 'unknown', name: '' })); }
   catch (e) { quietCache = []; }
   return quietCache;
 }
 function readBuiltin() {
   try {
-    const d = JSON.parse(document.getElementById('builtinData').textContent);
+    const d = builtinJSON();
     if (d && d.schema === SCHEMA && Array.isArray(d.pharmacy)) {
       for (const [k, arr] of Object.entries(d)) if (Array.isArray(arr)) arr.forEach((o, i) => { o.cat = k; if (!o.wc) o.wc = 'unknown'; if (o.name == null) o.name = ''; if (!o.id) o.id = k[0] + i; });
       return d;
@@ -3569,6 +3596,50 @@ function mapPad(px) {
   const p = document.getElementById('panel'), top = window.innerHeight - p.offsetHeight + sheetY(st);
   return { paddingTopLeft: [px, px + 44], paddingBottomRight: [px, window.innerHeight - top + px] };
 }
+// Touch sliders (v22): with a finger, a slider moves only when the touch starts on its knob and goes sideways.
+// A tap on the track, or a scroll that brushes a slider, changes nothing. CSS (pointer:coarse) turns the native slider's
+// pointer events off, so this code drives it and fires the same 'input' / 'change' events the mouse would.
+function initRangeGuard(root) {
+  if (!matchMedia('(pointer: coarse)').matches) return;
+  const KNOB = 32, NEAR = 30, START = 8;
+  let g = null;   // { el, x0, y0, rect, on }
+  const rangeAt = (x, y) => {
+    for (const el of root.querySelectorAll('input[type=range]')) {
+      const r = el.getBoundingClientRect();
+      if (y < r.top - 14 || y > r.bottom + 14 || x < r.left - 8 || x > r.right + 8) continue;
+      const k = (+el.value - +el.min) / ((+el.max - +el.min) || 1), kx = r.left + KNOB / 2 + k * (r.width - KNOB);
+      if (Math.abs(x - kx) <= NEAR) return { el, rect: r };
+    }
+    return null;
+  };
+  const setFrom = (x) => {
+    const { el, rect } = g, min = +el.min, max = +el.max, step = +el.step || 1;
+    const k = Math.min(1, Math.max(0, (x - rect.left - KNOB / 2) / (rect.width - KNOB)));
+    const v = Math.min(max, Math.max(min, Math.round((min + k * (max - min)) / step) * step));
+    if (+el.value !== v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
+  };
+  root.addEventListener('touchstart', e => {
+    g = null; if (e.touches.length !== 1) return;
+    const t = e.touches[0], hit = rangeAt(t.clientX, t.clientY);
+    if (hit) g = { el: hit.el, rect: hit.rect, x0: t.clientX, y0: t.clientY, on: false };
+  }, { passive: true });
+  root.addEventListener('touchmove', e => {
+    if (!g || e.touches.length !== 1) return;
+    const t = e.touches[0], dx = t.clientX - g.x0, dy = t.clientY - g.y0;
+    if (!g.on) {
+      if (Math.abs(dy) >= START && Math.abs(dy) > Math.abs(dx)) { g = null; return; }   // a scroll: let the panel have it
+      if (Math.abs(dx) < START) return;
+      g.on = true; g.el.classList.add('grabbed'); document.documentElement.classList.add('range-drag');
+    }
+    e.preventDefault(); e.stopPropagation();          // keep the sheet and the page still while the knob moves
+    setFrom(t.clientX);
+  }, { passive: false });
+  const end = () => {
+    if (g && g.on) { g.el.classList.remove('grabbed'); document.documentElement.classList.remove('range-drag'); g.el.dispatchEvent(new Event('change', { bubbles: true })); }
+    g = null;
+  };
+  root.addEventListener('touchend', end); root.addEventListener('touchcancel', end);
+}
 function initSheet() {
   const p = $('#panel'), grab = $('#grab'), handleZone = $('#sheetPeek');
   // One drag engine, two inputs: touch events on phones (iOS Safari ignores touch-action on a transformed panel and takes the swipe
@@ -3738,6 +3809,7 @@ function initUI() {
   $('#orsKey').oninput = (e) => { state.orsKey = e.target.value.trim(); schedule(); };
 
   const fl = $('#filters');
+  initRangeGuard(fl);
   fl.addEventListener('input', e => {
     const row = e.target.closest('.leg'); if (!row || e.target.dataset.act !== 'range') return;
     const f = state.filters.find(x => x.id == row.dataset.id); const v = +e.target.value;
@@ -3807,7 +3879,10 @@ boot();
   G.registerPlugin(ST); if (Split) G.registerPlugin(Split);
   const OUT = 'power4.out', INOUT = 'power4.inOut';   /* closest to --ease-out and --ease-in-out */
   const desk = matchMedia('(min-width: 768px)');
-  const sliding = () => !!document.querySelector('input[type=range]:active, input[type=range]:focus-visible');
+  const sliding = () => document.documentElement.classList.contains('range-drag') || !!document.querySelector('input[type=range]:active, input[type=range]:focus-visible');
+  /* lite: in-app browsers (Messenger, Facebook, Instagram) and weak devices skip the costly whole-map moves; the small motion stays */
+  const lite = /FBAN|FBAV|FB_IAB|Messenger|Instagram|; wv\)/.test(navigator.userAgent) || (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 3;
+  if (lite) document.documentElement.classList.add('lite');
 
   G.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const root = document.documentElement; root.classList.add('gsap');
@@ -3867,16 +3942,19 @@ boot();
 
     /* 4. every visit: the map settles in, the panel follows */
     function enterApp(at) {
-      if (map) G.fromTo(map, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 1.4, ease: OUT, delay: at, clearProps: 'opacity,transform' });
+      if (map && !lite) G.fromTo(map, { opacity: 0, scale: 1.05 }, { opacity: 1, scale: 1, duration: 1.4, ease: OUT, delay: at, clearProps: 'opacity,transform' });
       G.from(panel.querySelectorAll(':scope>.top, #resBlk'), { opacity: 0, y: 24, duration: 0.8, ease: OUT, stagger: 0.1, delay: at + 0.15, clearProps: 'opacity,transform' });
     }
 
-    /* 5. sections slide in from the side once, as they come into view; set up only after the welcome is gone */
+    /* 5. sections slide in from the side every time they come into view (v22, user's wish): scrolling down they rise from below,
+       scrolling back up they drop in from above; once fully out of view they are reset so the next entry plays again */
     let batched = false;
     const reveal = () => { if (batched) return; batched = true;
       const els = [...panel.querySelectorAll(':scope>.blk:not(#resBlk):not(#welcome), :scope>.folds')].filter(e => e.offsetParent);
-      ST.batch(els, { scroller: panel, start: 'top bottom', once: true,
-        onEnter: b => G.from(b, { x: 48, opacity: 0, duration: 0.8, ease: OUT, stagger: 0.08, clearProps: 'opacity,transform' }) }); };
+      const play = (b, dir) => { G.killTweensOf(b); G.fromTo(b, { x: 40, y: 28 * dir, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.7, ease: OUT, stagger: 0.07, overwrite: true, clearProps: 'opacity,transform' }); };
+      const hide = b => { G.killTweensOf(b); G.set(b, { opacity: 0 }); };
+      ST.batch(els, { scroller: panel, start: 'top bottom', end: 'bottom top',
+        onEnter: b => play(b, 1), onEnterBack: b => play(b, -1), onLeave: hide, onLeaveBack: hide }); };
 
     /* 6. each new result (not while a slider moves): the figure counts to its value, the zone brightens in, the areas slide in one by one */
     let shown = 0, count = null;
@@ -3890,7 +3968,7 @@ boot();
       }
       if (rows.length) G.from(rows, { opacity: 0, x: -32, duration: 0.7, ease: OUT, stagger: { each: 0.07, ease: 'power1.in' }, delay: 0.15, clearProps: 'opacity,transform' });
       const zone = document.querySelector('.leaflet-overlay-pane');
-      if (zone) G.fromTo(zone, { opacity: 0.2 }, { opacity: 1, duration: 0.9, ease: 'power2.out', clearProps: 'opacity' });
+      if (zone && !lite) G.fromTo(zone, { opacity: 0.2 }, { opacity: 1, duration: 0.9, ease: 'power2.out', clearProps: 'opacity' });
     }
     const ro2 = new MutationObserver(onResult); ro2.observe(results, { childList: true });
     if (results.querySelector('.v-num')) onResult();
