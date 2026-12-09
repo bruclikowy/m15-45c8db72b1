@@ -724,6 +724,20 @@
     :is(.panel.welcoming #welcome,.welcome-ghost) h2{margin-top:clamp(16px,4vh,48px)}
     :is(.panel.welcoming #welcome,.welcome-ghost) .welcome-list{max-width:720px}
   }
+
+  /* v25 (Stasiek) tabs under the result: one group at a time; the bar sticks to the top of the panel while it scrolls.
+     Undo: git tag przed-zakladkami. Emil: the look is yours to refine. */
+  .tabs{position:sticky;top:0;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:10px 24px;background:var(--paper);border-bottom:1px solid var(--rule)}
+  .tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:60px;padding:6px 2px;border:1px solid transparent;border-radius:12px;background:transparent;
+       color:var(--ink-2);font:inherit;font-size:max(15px,calc(var(--fs) - 3px));font-weight:600;line-height:1.15;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .tab svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .tab[aria-selected=true]{background:var(--plate);color:var(--plate-ink)}
+  .tab:active{transform:scale(.97)}
+  @media (hover:hover) and (pointer:fine){.tab[aria-selected=false]:hover{border-color:var(--rule);background:var(--plate-soft);color:var(--ink)}}
+  .tab:focus-visible{outline:3px solid var(--plate);outline-offset:2px}
+  .tab-off{display:none!important}
+  .panel.welcoming .tabs{display:none}
+  @media (max-width:767px){.tabs{top:66px;z-index:2;padding:8px 16px}}   /* phone: under the sticky handle (22 px) and mini bar (44 px), which must stay on top */
 </style>
 </head>
 <body>
@@ -783,12 +797,20 @@
 
 
 
-    <section class="blk" aria-labelledby="hWho" id="whoBlk">
+    <!-- v25 tabs (Stasiek): the result stays on top, the rest sits behind four tabs. To undo: git tag "przed-zakladkami" (v24). -->
+    <div class="tabs" id="tabs" role="tablist" aria-label="Panel sections">
+      <button class="tab" type="button" role="tab" data-tab="wishes" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Wishes</span></button>
+      <button class="tab" type="button" role="tab" data-tab="flat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Your flat</span></button>
+      <button class="tab" type="button" role="tab" data-tab="share" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17" cy="5.5" r="2.5"/><circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="18.5" r="2.5"/><path d="m9.2 10.8 5.6-3.9M9.2 13.2l5.6 3.9"/></svg><span>Share</span></button>
+      <button class="tab" type="button" role="tab" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>More</span></button>
+    </div>
+
+    <section class="blk" aria-labelledby="hWho" id="whoBlk" data-tab="wishes">
       <h2 id="hWho">Who will live here?</h2>
       <div class="personas" id="personas"></div>
     </section>
 
-    <section class="blk" aria-labelledby="hCond">
+    <section class="blk" aria-labelledby="hCond" data-tab="wishes">
       <h2 id="hCond">What must be nearby <span id="fcount" class="cnt"></span></h2>
       <div id="customHint" class="note hidden"></div>
       <div class="legend-card">
@@ -812,7 +834,7 @@
       <label class="check stepfree hidden" id="stepFreeRow"><input type="checkbox" id="stepFree" checked><span>Only places with a step-free entrance<span class="hint">Untick to also include places nobody has checked yet. Map data on access is incomplete.</span></span></label>
     </section>
 
-    <section class="blk" id="addrBlk" aria-labelledby="hAddr">
+    <section class="blk" id="addrBlk" aria-labelledby="hAddr" data-tab="flat">
       <h2 id="hAddr">Is this flat OK?</h2>
       <form id="addrForm" autocomplete="off" novalidate>
         <div class="addrrow"><span class="ab-badge hidden" id="badgeA" aria-hidden="true">A</span>
@@ -828,7 +850,7 @@
       <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
     </section>
 
-    <section class="blk" id="swapBlk" aria-labelledby="hSwap">
+    <section class="blk" id="swapBlk" aria-labelledby="hSwap" data-tab="flat">
       <h2 id="hSwap">Swap your flat</h2>
       <p class="fine-note">Sell the flat you have and buy one where every wish is met: see how much money is left, or how much more you need.</p>
       <form id="swapForm" autocomplete="off" novalidate>
@@ -844,12 +866,12 @@
       <div id="swapResult" class="mt-2" role="status" aria-live="polite"></div>
     </section>
     <div class="folds">
-      <details class="fold">
+      <details class="fold" data-tab="more">
         <summary>Places in the green area <span class="cnt" id="poiCount"></span></summary>
         <div class="fold-in"><div id="pois"><p class="pnone">Waiting for the result…</p></div></div>
       </details>
 
-      <details class="fold">
+      <details class="fold" data-tab="more">
         <summary>How the map looks</summary>
         <div class="fold-in">
           <div><div class="lbl">Colour of the green area</div><div class="swatches" id="zoneSw"></div></div>
@@ -888,7 +910,7 @@
         </div>
       </details>
 
-      <details class="fold">
+      <details class="fold" data-tab="share" open>
         <summary>Share with family</summary>
         <div class="fold-in">
           <div class="row">
@@ -899,7 +921,7 @@
         </div>
       </details>
 
-      <details class="fold">
+      <details class="fold" data-tab="more">
         <summary>About the data</summary>
         <div class="fold-in fine">
           <div id="dataStatus"></div>
@@ -3666,6 +3688,30 @@ function initRangeGuard(root) {
   };
   root.addEventListener('touchend', end); root.addEventListener('touchcancel', end);
 }
+// Tabs (v25): Wishes / Your flat / Share / More. Sections carry data-tab; the other groups get .tab-off.
+// The last tab is remembered. Undo the whole thing: git tag przed-zakladkami.
+function showTab(t, scroll) {
+  const bar = $('#tabs'); if (!bar || !bar.querySelector(`[data-tab="${t}"]`)) return;
+  state.tab = t;
+  bar.querySelectorAll('[data-tab]').forEach(b => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
+  document.querySelectorAll('#panel [data-tab]:not(.tab)').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== t));
+  const folds = $('#panel .folds'); if (folds) folds.classList.toggle('tab-off', !folds.querySelector(`[data-tab="${t}"]`));
+  try { localStorage.setItem('m15tab', t); } catch (e) { /* storage blocked: fine */ }
+  const p = $('#panel');
+  if (scroll && p.scrollTop > bar.offsetTop) p.scrollTop = bar.offsetTop;   // land on the top of the new tab, not halfway down
+}
+function initTabs() {
+  const bar = $('#tabs'); if (!bar) return;
+  let t = 'wishes'; try { t = localStorage.getItem('m15tab') || t; } catch (e) {}
+  showTab(t);
+  bar.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab, true); });
+  bar.addEventListener('keydown', e => {                       // arrow keys move between tabs (ARIA tabs pattern)
+    const bs = [...bar.querySelectorAll('[data-tab]')], i = bs.findIndex(b => b.dataset.tab === state.tab);
+    const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : null;
+    if (j == null) return; e.preventDefault();
+    const b = bs[(j + bs.length) % bs.length]; showTab(b.dataset.tab, true); b.focus();
+  });
+}
 function initSheet() {
   const p = $('#panel'), grab = $('#grab'), handleZone = $('#sheetPeek');
   // One drag engine, two inputs: touch events on phones (iOS Safari ignores touch-action on a transformed panel and takes the swipe
@@ -3836,6 +3882,7 @@ function initUI() {
 
   const fl = $('#filters');
   initRangeGuard(fl);
+  initTabs();
   fl.addEventListener('input', e => {
     const row = e.target.closest('.leg'); if (!row || e.target.dataset.act !== 'range') return;
     const f = state.filters.find(x => x.id == row.dataset.id); const v = +e.target.value;
