@@ -3405,7 +3405,7 @@ function renderFilters() {
     return `<li class="leg" data-id="${f.id}">
       <div class="leg-head">
         ${dot(f.cat, f.color, isPin ? pins.indexOf(f) + 1 : 0)}
-        <span class="leg-name">${esc(name)}${c.assumed ? '<span class="leg-tag" title="The default distance is an assumption. Adjust it.">assumed</span>' : ''}</span>
+        <span class="leg-name">${esc(name)}</span>
         <output class="leg-val">${valText(f)}</output>
         <button class="leg-rm" data-act="del" aria-label="Remove: ${esc(name)}" title="Remove">${ICON.x}</button>
       </div>
@@ -3859,6 +3859,12 @@ function initUI() {
 function afterData() {
   banner('');
   setLarge(state.who === 'senior');
+  // ?start in the link always opens the welcome screen (to look at it again), whatever was picked before; nothing is saved by it
+  if (/[?&]start(=|&|$)/.test(location.search) && !state.startShown) {
+    state.startShown = state.hashApplied = true;
+    if (!state.filters.length) applyPersona('senior'); else schedule();
+    showWelcome(true); return;
+  }
   if (!state.hashApplied) { state.hashApplied = true; if (applyHash()) { schedule(); return; } }
   if (state.who) { setLarge(state.who === 'senior'); applyPersona(state.who); return; }
   if (!state.filters.length && state.persona !== 'other') applyPersona('senior'); else schedule();
@@ -3946,15 +3952,19 @@ boot();
       G.from(panel.querySelectorAll(':scope>.top, #resBlk'), { opacity: 0, y: 24, duration: 0.8, ease: OUT, stagger: 0.1, delay: at + 0.15, clearProps: 'opacity,transform' });
     }
 
-    /* 5. sections slide in from the side every time they come into view (v22, user's wish): scrolling down they rise from below,
-       scrolling back up they drop in from above; once fully out of view they are reset so the next entry plays again */
+    /* 5. sections slide in from the side every time they come into view (user's wish): scrolling down they rise from below,
+       scrolling back up they drop in from above. v23: an IntersectionObserver on the live layout (v22 used ScrollTrigger
+       positions measured once; after wishes were added they went stale and sections stayed hidden = a white panel).
+       Nothing is ever hidden outside the 0.7 s entry tween, so a missed event can only skip an animation, not hide content. */
     let batched = false;
     const reveal = () => { if (batched) return; batched = true;
-      const els = [...panel.querySelectorAll(':scope>.blk:not(#resBlk):not(#welcome), :scope>.folds')].filter(e => e.offsetParent);
-      const play = (b, dir) => { G.killTweensOf(b); G.fromTo(b, { x: 40, y: 28 * dir, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.7, ease: OUT, stagger: 0.07, overwrite: true, clearProps: 'opacity,transform' }); };
-      const hide = b => { G.killTweensOf(b); G.set(b, { opacity: 0 }); };
-      ST.batch(els, { scroller: panel, start: 'top bottom', end: 'bottom top',
-        onEnter: b => play(b, 1), onEnterBack: b => play(b, -1), onLeave: hide, onLeaveBack: hide }); };
+      const play = (b, dir) => G.fromTo(b, { x: 40, y: 28 * dir, opacity: 0 }, { x: 0, y: 0, opacity: 1, duration: 0.7, ease: OUT, overwrite: true, clearProps: 'opacity,transform' });
+      const io = new IntersectionObserver(es => { for (const e of es) {
+        if (!e.isIntersecting || sliding()) continue;
+        const rt = e.rootBounds; if (!rt) continue;
+        play(e.target, e.boundingClientRect.top > rt.top + rt.height / 2 ? 1 : -1);    /* entering at the bottom edge: from below; at the top edge: from above */
+      } }, { root: panel, threshold: 0 });
+      panel.querySelectorAll(':scope>.blk:not(#resBlk):not(#welcome), :scope>.folds').forEach(el => io.observe(el)); };
 
     /* 6. each new result (not while a slider moves): the figure counts to its value, the zone brightens in, the areas slide in one by one */
     let shown = 0, count = null;
