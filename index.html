@@ -35,7 +35,7 @@
     --ok:#13703f; --ok-bg:#eaf6ef; --ok-line:#a9d8bd; --ok-ink:#0b5530;
     --warn:#f0c04a; --warn-bg:#fdf3d6; --warn-line:#e2c46e; --warn-ink:#4d3500;
     --danger:#a3190f; --danger-bg:#fcebe8; --danger-line:#e8b0a8;
-    --zone:#12b27a;
+    --zone:#2456ff;
     --rim:none;
     --plate-shadow:0 1px 2px rgba(17,18,20,.06),0 8px 24px -16px rgba(17,18,20,.28);
     --float-shadow:0 1px 2px rgba(17,18,20,.08),0 8px 24px -12px rgba(17,18,20,.22);
@@ -817,6 +817,61 @@
     .ws-hero .ws-city{order:-1;margin:0 0 4px}
     .ws-seg span{font-size:16px;padding:4px 2px}   /* a picture of the switch (aria-hidden): three labels must fit 375 px */
   }
+
+  /* ---------- v29 (Emil) stage 3: map key, tabs, "Coming soon" ---------- */
+  /* the map key starts from the zone (audit P0 #3): the zone row is drawn like the zone itself (tube line, pale core, faint fill);
+     the Swap rows show only while Swap tiles are on the map (its list exists); places follow as before (app.js renderLegend) */
+  .legend{max-width:320px}
+  .legend button{font-weight:600}
+  .lg-key{padding:0 16px}
+  #legendBtn[aria-expanded=false]+.lg-key{display:none}
+  .lg-key p{display:flex;align-items:center;gap:12px;margin:0;padding:4px 0;line-height:1.25}
+  .lg-zone{font-weight:600}
+  .lg-zone i{flex:none;width:30px;height:20px;border-radius:7px;background:color-mix(in srgb,var(--zone) 16%,transparent);border:2.5px solid var(--zone);
+             box-shadow:0 0 6px color-mix(in srgb,var(--zone) 55%,transparent),inset 0 0 0 1px color-mix(in srgb,var(--zone) 18%,#fff)}
+  [data-theme=dark] .lg-zone i{border-color:color-mix(in srgb,var(--zone) 55%,#fff)}
+  .lite .lg-zone i{box-shadow:none}
+  .lg-h{margin-top:8px!important;font-size:max(15px,calc(var(--fs) - 3px));font-weight:600;color:var(--ink-2)}
+  .lg-swap{display:none;padding-bottom:4px}
+  .app:has(#swapResult .r-index) .lg-swap{display:block}
+  .app:has(#swapResult .r-index) .leaflet-zone-pane{opacity:.4}   /* while Swap tiles are on the map they lead; the zone steps back to a faint outline */
+  .lg-swap i{flex:none;width:30px;height:20px;border-radius:4px}
+  .lg-swap .lot{background:#0b5c52}.lg-swap .keep{background:#3aa892}.lg-swap .short{background:#e0a21b}   /* = SWAP_LOT / SWAP_KEEP / SWAP_SHORT in app.js (change both together) */
+  .pp-sw{display:inline-block;width:14px;height:10px;margin:0 6px 0 2px;border-radius:2px;vertical-align:0}
+  /* an area name that would sit under the key or a map button steps out (app.js dodgeLabels) */
+  .leaflet-tooltip.zone-label{transition:opacity 200ms ease}
+  .leaflet-tooltip.zone-label.zl-off{opacity:0!important;pointer-events:none}   /* !important: Leaflet writes the tooltip opacity inline */
+  /* phone: a tighter key (it opens only on request) */
+  @media (max-width:767px){
+    .legend{max-width:calc(100vw - 28px)}
+    .legend ul{max-height:24vh}
+    .lg-key p{padding:2px 0}
+  }
+  .legend ul{padding-top:0}
+  .dock:has(#tileHelp:not(.hidden)) .lg-key{display:none}
+  /* a tour title on the map (.tour-name) never sits on the key: the key steps back while the tour runs (audit P0 #4) */
+  .legend{transition:opacity 200ms ease}
+  .app:has(.tour-name) .dock .legend{opacity:0;pointer-events:none}
+
+  /* tabs (DESIGN.md Tabs): text and icon in Ink 2, the active one in ink with a 3 px cobalt line and the tube glow; one line on a phone */
+  .tab{position:relative;min-height:60px;padding:6px 2px 9px;border:0;border-radius:10px;color:var(--ink-2);font-size:max(15px,calc(var(--fs) - 3px));white-space:nowrap}
+  .tab[aria-selected=true]{background:transparent;color:var(--ink)}
+  .tab[aria-selected=true] svg{stroke:var(--zone);stroke-width:2}
+  .tab::after{content:"";position:absolute;left:18%;right:18%;bottom:0;height:3px;border-radius:3px;background:var(--zone);opacity:0;transform:scaleX(.4);
+              transition:opacity 200ms ease,transform 250ms cubic-bezier(.23,1,.32,1)}
+  .tab[aria-selected=true]::after{opacity:1;transform:none;box-shadow:0 0 8px color-mix(in srgb,var(--zone) 60%,transparent)}
+  .lite .tab[aria-selected=true]::after{box-shadow:none}
+  @media (hover:hover) and (pointer:fine){.tab[aria-selected=false]:hover{border-color:transparent;background:var(--sunk);color:var(--ink)}}
+  .tab:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+  .tabs{padding-bottom:0}
+  @media (max-width:767px){.tabs{padding:4px 8px 0;gap:0}.tab{min-height:56px}}
+
+  /* "Coming soon": a quiet empty state, not a blank tab */
+  #soonBlk{display:grid;justify-items:center;gap:8px;padding:48px 24px;text-align:center}
+  #soonBlk h2{display:block;margin:0;font-size:var(--fs-big)}
+  #soonBlk .fine-note{max-width:22em;margin:0}
+  .soon-ic{width:56px;height:56px;fill:none;stroke:var(--zone);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--zone) 45%,transparent))}
+  .lite .soon-ic{filter:none}
 </style>
 </head>
 <body>
@@ -832,7 +887,7 @@
     <div class="dock">
       <div id="tileHelp" class="overlay warn hidden"></div>
       <div class="dockrow">
-        <div id="legend" class="legend hidden"><button id="legendBtn" type="button" aria-expanded="false" aria-controls="legendList">What the colours mean</button><ul id="legendList" class="hidden"></ul></div>
+        <div id="legend" class="legend hidden"><button id="legendBtn" type="button" aria-expanded="false" aria-controls="legendList">What the map shows</button><div class="lg-key"><p class="lg-zone"><i aria-hidden="true"></i>Everything on your list is a short walk</p><div class="lg-swap"><p class="lg-h">Swap your flat</p><p><i class="lot" aria-hidden="true"></i>You keep a quarter of the money or more</p><p><i class="keep" aria-hidden="true"></i>You keep some money</p><p><i class="short" aria-hidden="true"></i>Up to 10% short</p></div><p class="lg-h">Places</p></div><ul id="legendList" class="hidden"></ul></div>
         <button id="busy" class="hidden" title="Cancel the calculation">Computing… · tap to cancel</button>
       </div>
     </div>
@@ -854,7 +909,7 @@
              pinned on desktop), the numbers, the choice again. Everything here is readable without any script; the GSAP layer only adds motion. -->
         <div class="ws-scr ws-hero">
           <div class="ws-copy">
-            <p class="ws-brand"><svg class="ws-mark" viewBox="-4 -4 46 40" aria-hidden="true"><g class="t"><path pathLength="1" d="M2 6l7-5v31"/><path pathLength="1" d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g><g class="c"><path d="M2 6l7-5v31"/><path d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g></svg><span>15 minutes · Warsaw</span></p>
+            <p class="ws-brand"><svg class="ws-mark" viewBox="-4 -4 46 40" aria-hidden="true"><g class="t"><path pathLength="1" d="M2 6l7-5v31"/><path pathLength="1" d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g><g class="c"><path d="M2 6l7-5v31"/><path d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g></svg><span><span class="sr-only">15 </span>minutes · Warsaw</span></p>
             <h2 id="hWelcome" class="ws-title">Everything you need, a short walk from home</h2>
             <p class="ws-lead">A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only <b>about 14% of the city</b> has a pharmacy, a doctor, a park and a bus stop all within a short walk.</p>
             <h3 class="ws-q">Who will live here?</h3>
@@ -968,7 +1023,7 @@
       <button class="tab" type="button" role="tab" data-tab="result" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Result</span></button>
       <button class="tab" type="button" role="tab" data-tab="wishes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Wishes</span></button>
       <button class="tab" type="button" role="tab" data-tab="flat" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg><span>Your flat</span></button>
-      <button class="tab" type="button" role="tab" data-tab="soon" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Coming soon</span></button>
+      <button class="tab" type="button" role="tab" data-tab="soon" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Soon</span></button>
       <button class="tab" type="button" role="tab" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>More</span></button>
     </div>
 
@@ -1040,19 +1095,20 @@
       <div id="swapResult" class="mt-2" role="status" aria-live="polite"></div>
     </section>
     <section class="blk soon" id="soonBlk" aria-labelledby="hSoon" data-tab="soon">
+      <svg class="soon-ic" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="17"/><path d="M24 14v10l7 4"/></svg>
       <h2 id="hSoon">Coming soon</h2>
       <p class="fine-note">New tools to help you choose a flat are on the way.</p>
     </section>
     <div class="folds">
       <details class="fold" data-tab="more">
-        <summary>Places in the green area <span class="cnt" id="poiCount"></span></summary>
+        <summary>Places in the highlighted area <span class="cnt" id="poiCount"></span></summary>
         <div class="fold-in"><div id="pois"><p class="pnone">Waiting for the result…</p></div></div>
       </details>
 
       <details class="fold" data-tab="more">
         <summary>How the map looks</summary>
         <div class="fold-in">
-          <div><div class="lbl">Colour of the green area</div><div class="swatches" id="zoneSw"></div></div>
+          <div><div class="lbl">Colour of the highlighted area</div><div class="swatches" id="zoneSw"></div></div>
           <label class="check"><input type="checkbox" id="showPois" checked><span>Show places on the map</span></label>
           <label class="check"><input type="checkbox" id="dim" checked><span>Fade the rest of the map</span></label>
           <details class="adv">
@@ -1080,7 +1136,7 @@
                 <label for="sat">Map colour strength <output id="satVal" for="sat">1.25</output></label>
                 <input type="range" id="sat" min="0.8" max="1.6" step="0.05" value="1.25" style="--p:56%">
               </div>
-              <label class="check"><input type="checkbox" id="showLayers"><span>Show each wish's own area<span class="hint">Normally only the green area where all wishes are met is drawn.</span></span></label>
+              <label class="check"><input type="checkbox" id="showLayers"><span>Show each wish's own area<span class="hint">Normally only the highlighted area where all wishes are met is drawn.</span></span></label>
               <label class="check"><input type="checkbox" id="near"><span>Show areas that miss one wish<span class="hint">Works with 3 or more wishes.</span></span></label>
               <div id="nearList" class="nearlist"></div>
             </div>
@@ -1238,7 +1294,7 @@ const LEGACY_MULTI = { school: ['school_primary', 'school_secondary'] };
 const PIN_COLORS = ['#12201c', '#be185d', '#0369a1', '#a16207'];
 const SPEED_M_PER_MIN = { 'foot-walking': 75, 'wheelchair': 60, 'cycling-regular': 233, 'driving-car': 400 };  // approximation only (car ≈ 24 km/h door to door in city traffic)
 const PROFILE_LABEL = { 'foot-walking': 'On foot', 'wheelchair': 'Wheelchair', 'cycling-regular': 'Bicycle', 'driving-car': 'Car' };
-const ZONE_COLORS = [['#12b27a', 'Green'], ['#2f7cf6', 'Blue'], ['#e0368f', 'Magenta'], ['#f08c00', 'Amber'], ['#e03131', 'Red']];
+const ZONE_COLORS = [['#2456ff', 'Cobalt'], ['#12b27a', 'Green'], ['#e0368f', 'Magenta'], ['#f08c00', 'Amber'], ['#e03131', 'Red']];   // v29 (Emil): cobalt tube first (DESIGN.md), green is the park colour
 const DETOUR = 1.3;                                   // walking distance ≈ straight-line × DETOUR
 const WHEEL_MODES = ['off', 'strict', 'optimistic'];
 
@@ -2595,10 +2651,79 @@ const MASK_COLOR = '#f6f7f4', MASK_OPACITY = 0.55, MASK_DARK = '#0b1210', MASK_D
 
 /* ---------- tiles mode drawing: one canvas path per colour, never thousands of SVG elements ---------- */
 const gridRenderer = L.canvas({ pane: 'zone', padding: 0.3 });
-// zone colours follow the chosen swatch; the outline gets a halo in the paper colour so it reads on any basemap
+/* v29 (Emil, zone only): the zone is drawn as a neon tube (DESIGN.md "Neon over the door"): one smoothed outline instead of hexagon tiles,
+   a fill that gets fainter as you zoom in (streets stay readable up close, small areas stay visible over all of Warsaw), a soft glow,
+   the tube line and a pale core. The figures still come from the tiles; only the drawing is smoothed. */
+function zoneFillAt(zm) { return zm <= 11 ? 0.32 : zm <= 12 ? 0.26 : zm <= 13 ? 0.2 : zm <= 14 ? 0.15 : zm <= 15 ? 0.11 : 0.09; }
+function zoneWeightAt(zm) { return zm <= 11 ? 1.6 : zm <= 12 ? 2 : zm <= 14 ? 2.6 : 3; }
 function zoneStyle() {
-  const dark = state.theme === 'dark';
-  return { fill: state.zoneColor, fillOpacity: 0.5, line: dark ? state.zoneColor : shade(state.zoneColor, -0.35), halo: dark ? '#0b1210' : '#ffffff' };
+  const dark = state.theme === 'dark', c = state.zoneColor, tube = dark ? shade(c, 0.45) : c, zm = map.getZoom();
+  return { fill: tube, fillOpacity: zoneFillAt(zm) * (dark ? 1.3 : 1), line: tube, core: shade(c, dark ? 0.85 : 0.8), weight: zoneWeightAt(zm), halo: dark ? '#0b1210' : '#ffffff' };
+}
+// Chaikin corner cutting (each pass replaces a corner by two points at 1/4 and 3/4 of its edges): 100 m tile corners round off
+function chaikin(ring, n) {
+  let r = ring.length > 2 && ring[0][0] === ring[ring.length - 1][0] && ring[0][1] === ring[ring.length - 1][1] ? ring.slice(0, -1) : ring;
+  for (let k = 0; k < n && r.length >= 3; k++) {
+    const o = new Array(r.length * 2);
+    for (let i = 0; i < r.length; i++) {
+      const a = r[i], b = r[(i + 1) % r.length];
+      o[2 * i] = [a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25]; o[2 * i + 1] = [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75];
+    }
+    r = o;
+  }
+  return r;
+}
+// Douglas–Peucker in metres: drops the zigzag of the tile edges (tolerance about a third of a tile) before the corners are rounded,
+// so the edge reads as one calm line, not a row of waves
+function simplifyRing(r, tol) {
+  if (r.length > 2 && r[0][0] === r[r.length - 1][0] && r[0][1] === r[r.length - 1][1]) r = r.slice(0, -1);
+  if (r.length < 8) return r;
+  const kx = Math.cos(r[0][0] * Math.PI / 180) * 111320, ky = 110540, P = r.map(p => [p[1] * kx, p[0] * ky]);
+  const keep = new Uint8Array(r.length), mid = r.length >> 1; keep[0] = keep[mid] = keep[r.length - 1] = 1;
+  const st = [[0, mid], [mid, r.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(), ax = P[a][0], ay = P[a][1], dx = P[b][0] - ax, dy = P[b][1] - ay, len = Math.hypot(dx, dy) || 1e-9;
+    let dm = 0, im = -1;
+    for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * (P[i][0] - ax) - dx * (P[i][1] - ay)) / len; if (d > dm) { dm = d; im = i; } }
+    if (dm > tol && im > 0) { keep[im] = 1; st.push([a, im], [im, b]); }
+  }
+  const out = r.filter((_, i) => keep[i]);
+  return out.length >= 4 ? out : r;
+}
+function zonePolys(geom, n) {                        // GeoJSON (Multi)Polygon -> Leaflet [[outer, holes…], …] in [lat, lon]; n > 0 = tile outline, calmed and rounded
+  const g = geom.geometry || geom, tol = (state.cell || 100) * 0.35;
+  return (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(p => p.map(r => { const ll = r.map(c => [c[1], c[0]]); return n ? chaikin(simplifyRing(ll, tol), n) : ll; }));
+}
+let zoneDrawn = null;                                // the layers of the drawn zone, restyled when the zoom changes
+function drawZoneShape(geom, n) {
+  const z = zoneStyle(), polys = zonePolys(geom, n), lite = document.documentElement.classList.contains('lite');
+  const base = { pane: 'zone', renderer: gridRenderer, interactive: false, lineJoin: 'round', lineCap: 'round' };
+  const fill = L.polygon(polys, Object.assign({}, base, { stroke: false, fillColor: z.fill, fillOpacity: z.fillOpacity })).addTo(gZone);
+  const rich = !lite && !state.dragging;             // while a slider moves: only the fill and the tube (cheaper redraws)
+  const glow = rich ? L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: z.weight * 3.6, opacity: 0.16 })).addTo(gZone) : null;
+  const tube = L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: z.weight, opacity: 1 })).addTo(gZone);
+  const core = rich ? L.polygon(polys, Object.assign({}, base, { fill: false, color: z.core, weight: Math.max(0.8, z.weight * 0.3), opacity: 0.9 })).addTo(gZone) : null;
+  zoneDrawn = { fill, glow, tube, core };
+}
+map.on('zoomend', () => {
+  if (!zoneDrawn || !gZone.hasLayer(zoneDrawn.fill)) return;
+  const z = zoneStyle(), d = zoneDrawn;
+  d.fill.setStyle({ fillOpacity: z.fillOpacity }); d.tube.setStyle({ weight: z.weight });
+  if (d.glow) d.glow.setStyle({ weight: z.weight * 3.6 }); if (d.core) d.core.setStyle({ weight: Math.max(0.8, z.weight * 0.3) });
+  if (litArea) lightArea(litArea, true);
+});
+// v29 (Emil, zone only): pointing at a row of "Largest areas" lights that area brighter on the map; a click keeps it lit while its tour runs
+const gLit = L.layerGroup().addTo(map);
+let litArea = null, litHold = 0;
+function lightArea(p, keep) {
+  if (!p) { if (!keep && Date.now() < litHold) return; gLit.clearLayers(); litArea = null; return; }
+  gLit.clearLayers(); litArea = p;
+  const z = zoneStyle(), polys = zonePolys(p, state.shape === 'grid' ? 3 : 0), lite = document.documentElement.classList.contains('lite');
+  const base = { pane: 'zone', renderer: gridRenderer, interactive: false, lineJoin: 'round', lineCap: 'round' };
+  L.polygon(polys, Object.assign({}, base, { stroke: false, fillColor: z.fill, fillOpacity: Math.min(0.3, z.fillOpacity * 1.1) })).addTo(gLit);   // on top of the zone's own fill
+  if (!lite) L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: (z.weight + 1.5) * 3.6, opacity: 0.22 })).addTo(gLit);
+  L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: z.weight + 1.5, opacity: 1 })).addTo(gLit);
+  L.polygon(polys, Object.assign({}, base, { fill: false, color: z.core, weight: Math.max(1, (z.weight + 1.5) * 0.3), opacity: 0.95 })).addTo(gLit);
 }
 function shade(hex, k) {                              // k < 0 darker, k > 0 lighter (mix with black / white)
   const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -2614,17 +2739,9 @@ function hexRings(g, arr) {                          // centres [lat, lon, ...] 
   }
   return out;
 }
-function zoneOutline(zone) {                         // the loops of the traced zone as one multi-polyline
-  const lines = [], g = zone.geometry;
-  for (const poly of (g.type === 'Polygon' ? [g.coordinates] : g.coordinates)) for (const ring of poly) lines.push(ring.map(c => [c[1], c[0]]));
-  return lines;
-}
 function drawGridZone(res) {
-  const g = res.grid;
-  const z = zoneStyle();
-  if (g.nFull) L.polygon(hexRings(g, g.full), { pane: 'zone', renderer: gridRenderer, stroke: false, fillColor: z.fill, fillOpacity: z.fillOpacity, interactive: false }).addTo(gZone);
-  const lines = zoneOutline(res.zone);
-  L.polyline(lines, { pane: 'zone', renderer: gridRenderer, interactive: false, color: z.line, weight: 2, lineJoin: 'round', smoothFactor: 0 }).addTo(gZone);   // variant A (Emil): no white halo, 2 px line
+  gLit.clearLayers(); litArea = null;
+  if (res.zone) drawZoneShape(res.zone, 3);           // v29: smoothed tube over the traced tile outline (was: hexagon tiles + 2 px line, v24 variant A)
 }
 function showDebug(raw, engineMs, renderMs) {          // ?debug=1: where the time goes, in this browser
   const el = $('#debug'); if (!el) return;
@@ -2634,14 +2751,11 @@ function showDebug(raw, engineMs, renderMs) {          // ?debug=1: where the ti
     : `smooth · engine ${engineMs.toFixed(0)} ms · draw ${renderMs.toFixed(0)} ms`;
   el.classList.remove('hidden'); el.textContent = line; console.log('[debug]', line);
 }
-function drawMask(zone) {
+function drawMask(zone, n) {
   gMask.clearLayers();
   if (!state.dim || !zone) return;
   try {
-    const g = zone.geometry || zone;
-    const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
-    const rings = [];
-    polys.forEach(p => p.forEach(r => rings.push(r.map(c => [c[1], c[0]]))));
+    const rings = [].concat(...zonePolys(zone, n || 0));   // v29: the veil follows the same smoothed edge as the zone
     // A LIGHT veil, not a dark one. A dark overlay lowers the lightness of everything outside the zone, so street names and
     // line work lose contrast and the whole map looks dirty. A warm light veil only pulls colour toward the paper tone (chroma falls by
     // MASK_OPACITY) while lightness stays high: outside the zone the map is still readable, inside it is the only place at full saturation.
@@ -2669,7 +2783,7 @@ function wcNote() {
   }
   if (!rows.length) return '';
   const strict = state.wheel === 'strict';
-  return `<div class="wcnote">${strict ? 'Not every place has been checked for step-free access yet, so the real green area can be a little bigger.' : 'Places nobody has checked are counted as step-free, so the real green area can be smaller.'} Always check the entrance and the way there on site.</div>`;
+  return `<div class="wcnote">${strict ? 'Not every place has been checked for step-free access yet, so the real highlighted area can be a little bigger.' : 'Places nobody has checked are counted as step-free, so the real highlighted area can be smaller.'} Always check the entrance and the way there on site.</div>`;
 }
 function announce(msg) {                          // one short sentence for screen readers, never while a slider is moving
   const el = $('#srStatus'); if (el) el.textContent = msg;
@@ -2742,7 +2856,7 @@ function render(res) {
 
   if (res.none) {
     box.innerHTML = state.persona === 'other'
-      ? `<div class="note"><b>Choose what must be nearby.</b> Use “+ Add something nearby” below. The green area appears as soon as there is one wish.</div>`
+      ? `<div class="note"><b>Choose what must be nearby.</b> Use “+ Add something nearby” below. The highlighted area appears as soon as there is one wish.</div>`
       : 'Add at least one wish.';
     list.textContent = '—';
     if (!state.dragging) announce('No conditions selected.');
@@ -2798,13 +2912,9 @@ function render(res) {
   if (grid) { parts = grid.comps.map(c => ({ a: c.a, c: [c.lon, c.lat] })); total = grid.areaM2; nParts = grid.nComps; }   // tiles: area = tile count x tile area; areas = flood-fill components
   const apx = grid ? '≈ ' : '';
 
-  drawMask(zone);
+  drawMask(zone, grid ? 3 : 0);
   if (grid) drawGridZone(res);
-  else {
-    const z = zoneStyle();
-    L.geoJSON(zone, { pane: 'zone', interactive: false,
-      style: { color: z.line, weight: 2, fillColor: z.fill, fillOpacity: z.fillOpacity } }).addTo(gZone);
-  }
+  else { gLit.clearLayers(); litArea = null; drawZoneShape(zone, 0); }   // v29: the exact outline is already smooth
 
   const index = [], labelled = [];                   // the plan's index: named areas with their grid square, largest first
   parts.slice(0, 5).forEach((x, idx) => {
@@ -2817,6 +2927,7 @@ function render(res) {
     L.tooltip({ permanent: true, direction: 'center', className: 'zone-label' })
       .setLatLng([c[1], c[0]]).setContent(`<span class="zl-ref">${ref}</span>${esc(nm || 'Ideal zone')}`).addTo(gZone);   // name only: on a phone the area figure covered the zone (Emil)
   });
+  requestAnimationFrame(dodgeLabels);
 
   const approx = state.filters.filter(f => f.approx);
   const nc = state.filters.length;
@@ -2844,6 +2955,13 @@ function render(res) {
   box.querySelectorAll('[data-fly]').forEach((b, i) => b.onclick = () => {
     const [la, lo] = b.dataset.fly.split(',').map(Number), r = index[i];
     sheetTo('peek'); glideTo([la, lo]); if (r && r.named) tourName(r.nm, apx + fmtAreaR(r.a));   // a nameless area gets no big title
+  });
+  // v29 (Emil, zone only): the area under the pointer or keyboard focus lights up on the map; a click keeps it lit for its tour
+  const areaAt = (la, lo) => { for (const x of fb) { const q = x.bb; if (q && (lo < q[0] || lo > q[2] || la < q[1] || la > q[3])) continue; try { if (turf.booleanPointInPolygon([lo, la], x.p)) return x.p; } catch (e) { /* ignore */ } } return null; };
+  box.querySelectorAll('[data-fly]').forEach(b => {
+    const [la, lo] = b.dataset.fly.split(',').map(Number), on = () => { const p = areaAt(la, lo); if (p) lightArea(p, true); }, off = () => lightArea(null);
+    b.addEventListener('mouseenter', on); b.addEventListener('focus', on); b.addEventListener('mouseleave', off); b.addEventListener('blur', off);
+    b.addEventListener('click', () => { on(); litHold = Date.now() + 4500; setTimeout(() => { if (Date.now() >= litHold && !b.matches(':hover,:focus-visible')) lightArea(null); }, 4600); });
   });
   if (light) return;
 
@@ -3210,7 +3328,7 @@ function scoreAddress(a) {
 }
 function addrMarker(a, letter, inside) {
   const mk = L.marker([a.lat, a.lon], { title: 'Address ' + letter, keyboard: false, icon: L.divIcon({ className: 'addrmark' + (letter === 'B' ? ' b' : ''), html: `<i>${letter}</i>`, iconSize: [28, 28], iconAnchor: [14, 14] }) });
-  mk.bindPopup(`<b>${letter}: ${inside ? 'Good: inside the green area' : 'Not inside the green area'}</b><br>${esc(a.name)}`).addTo(gAddr);
+  mk.bindPopup(`<b>${letter}: ${inside ? 'Good: inside the highlighted area' : 'Not inside the highlighted area'}</b><br>${esc(a.name)}`).addTo(gAddr);
 }
 function inArea(a) { return !AREA || turf.booleanPointInPolygon(turf.point([a.lon, a.lat]), AREA); }
 
@@ -3291,7 +3409,7 @@ function showAddress() {
     if (inTiles !== inside) drawn = `<div class="small muted mt-1">This spot is within one tile of the zone border, so the map and this exact check can disagree.</div>`;
   }
   const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? ' (none in the data)' : r.f.cat === 'quiet' ? ` (${fmtM(r.shortM)} too close to a ${esc(r.name)})` : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
-  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span>${inside ? 'Good: inside the green area' : 'Not inside the green area'}</span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
+  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span>${inside ? 'Good: inside the highlighted area' : 'Not inside the highlighted area'}</span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
     <div class="small muted mt-1">${letter} · ${esc(one.name)}</div>${miss}${door.html}${rows.map(line).join('')}${drawn}
     <div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'} ${state.builtin ? 'Distances are exact, but taken from the built-in <b>starter set</b> (generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.' : 'Distances are exact, taken from the OpenStreetMap places loaded in this page.'} Screening only: check the place on site.</div>`;
   gAddr.clearLayers();
@@ -3387,13 +3505,13 @@ async function checkAddress() {
   } finally { nomBusy = false; $('#addrBtn').disabled = false; }
 }
 
-/* ---------- swap: sell the flat you have, buy a smaller one inside the green area ---------- */
+/* ---------- swap: sell the flat you have, buy a smaller one inside the highlighted area ---------- */
 // Uses only the RCN medians already in data.json (d.price): value now = median zł/m² at the address × m²,
-// then every 200 m price cell inside the green area is priced at the wanted size. Medians, never single sales.
+// then every 200 m price cell inside the highlighted area is priced at the wanted size. Medians, never single sales.
 map.createPane('swap').style.zIndex = 425;               // over the zone fill, under places and the clicked spot
 const gSwap = L.layerGroup().addTo(map);
 const swapRenderer = L.canvas({ pane: 'swap', padding: 0.3 });
-const SWAP_LOT = '#1d4f91', SWAP_KEEP = '#5b8fd0', SWAP_SHORT = '#e0a21b';   // tile colours, not green so they stand apart from the zone (Emil may tune)
+const SWAP_LOT = '#0b5c52', SWAP_KEEP = '#3aa892', SWAP_SHORT = '#e0a21b';   // v29 (Emil): a teal scale (dark = more money kept) + amber, so Swap tiles never read as the cobalt zone; shell.html .lg-swap repeats them
 function from2180(e, n) {                                // PL-1992 -> WGS84 by Newton steps on to2180 (cm-exact in Warsaw after 4 steps)
   let lat = 52.23, lon = 21.01;
   for (let it = 0; it < 5; it++) {
@@ -3440,10 +3558,10 @@ function swapRun() {
   const note = `<div class="pp-note">Not a valuation: medians of real flat sales within 500 m (Rejestr Cen Nieruchomości, GUGiK, ${s.from.slice(0, 4)}–${s.to.slice(0, 4)}). Floor, condition and the market change the real price. The address is looked up on OpenStreetMap and not saved.</div>`;
   L.marker([s.lat, s.lon], { title: 'Your flat now', keyboard: false, icon: L.divIcon({ className: 'addrmark', html: '<i>⌂</i>', iconSize: [28, 28], iconAnchor: [14, 14] }) }).bindPopup(`<b>Your flat now</b><br>${esc(s.name)}`).addTo(gSwap);
   const zone = state.lastZone;
-  if (!zone || zone.error || state.lastEmpty) { box.innerHTML = head + `<div class="note mt-2">There is no green area right now, so there is nothing to swap into. Loosen a wish to see prices.</div>` + note; return; }
+  if (!zone || zone.error || state.lastEmpty) { box.innerHTML = head + `<div class="note mt-2">There is no highlighted area right now, so there is nothing to swap into. Loosen a wish to see prices.</div>` + note; return; }
   let bb; try { bb = turf.bbox(zone); } catch (e) { return; }
   const inside = priceCells().filter(c => c.lon >= bb[0] && c.lon <= bb[2] && c.lat >= bb[1] && c.lat <= bb[3] && pointInZoneLL(zone, c.lon, c.lat));
-  if (!inside.length) { box.innerHTML = head + `<div class="note mt-2">The green area has too few flat sales (fewer than 10 within 500 m of any spot) to compare prices.</div>` + note; return; }
+  if (!inside.length) { box.innerHTML = head + `<div class="note mt-2">The highlighted area has too few flat sales (fewer than 10 within 500 m of any spot) to compare prices.</div>` + note; return; }
   const dLat = 100 / 111320;
   let ok = 0;
   const groups = new Map();
@@ -3452,7 +3570,7 @@ function swapRun() {
     if (keep >= 0) ok++;
     if (keep >= -0.1 * s.value) {
       const dLon = dLat / Math.cos(c.lat * Math.PI / 180);
-      L.rectangle([[c.lat - dLat, c.lon - dLon], [c.lat + dLat, c.lon + dLon]], { renderer: swapRenderer, pane: 'swap', interactive: false, stroke: false, fillColor: keep >= 0.25 * s.value ? SWAP_LOT : keep >= 0 ? SWAP_KEEP : SWAP_SHORT, fillOpacity: 0.3 }).addTo(gSwap);
+      L.rectangle([[c.lat - dLat, c.lon - dLon], [c.lat + dLat, c.lon + dLon]], { renderer: swapRenderer, pane: 'swap', interactive: false, stroke: false, fillColor: keep >= 0.25 * s.value ? SWAP_LOT : keep >= 0 ? SWAP_KEEP : SWAP_SHORT, fillOpacity: 0.5 }).addTo(gSwap);   // v29: 0.5, the zone steps back to 40% meanwhile (shell.html)
     }
     const nm = placeName(c.lat, c.lon) || 'Unnamed area';
     const g = groups.get(nm);
@@ -3462,11 +3580,11 @@ function swapRun() {
   const pct = Math.round(100 * ok / inside.length);
   const top = best[0];
   const sum = ok
-    ? `In <b>${pct}%</b> of the green area with known prices you keep money. Best: <b>${esc(top.nm)}</b>, ${zlFmt(top.pm2)} zł/m², you keep about <b>${zlRound(top.keep)}</b>.`
-    : `Everywhere in the green area a ${s.want} m² flat costs more than yours is worth. Closest: <b>${esc(top.nm)}</b>, about <b>${zlRound(-top.keep)}</b> short. Try fewer m² or loosen a wish.`;
-  box.innerHTML = head + `<p class="r-lbl">A ${s.want} m² flat inside the green area</p><div class="pp-note">${sum}</div>
+    ? `In <b>${pct}%</b> of the highlighted area with known prices you keep money. Best: <b>${esc(top.nm)}</b>, ${zlFmt(top.pm2)} zł/m², you keep about <b>${zlRound(top.keep)}</b>.`
+    : `Everywhere in the highlighted area a ${s.want} m² flat costs more than yours is worth. Closest: <b>${esc(top.nm)}</b>, about <b>${zlRound(-top.keep)}</b> short. Try fewer m² or loosen a wish.`;
+  box.innerHTML = head + `<p class="r-lbl">A ${s.want} m² flat inside the highlighted area</p><div class="pp-note">${sum}</div>
     <ol class="r-index all">${best.map((g, i) => `<li><button class="r-row" type="button" data-swapfly="${g.lat},${g.lon}"><span class="ref">${i + 1}</span><span class="nm">${esc(g.nm)}<small class="ab-sub">${zlNb(g.pm2)} zł/m² · up to ${Math.floor(s.value / g.pm2)} m²</small></span><span class="ar">${swapKeep(g.keep)}</span></button></li>`).join('')}</ol>
-    <div class="pp-note">On the map: <b style="color:${SWAP_LOT}">dark blue tiles</b> = you keep a quarter of the money or more, <b style="color:${SWAP_KEEP}">light blue</b> = you keep some, <b style="color:${SWAP_SHORT}">yellow</b> = up to 10% short.</div>` + note;
+    <div class="pp-note">On the map: <i class="pp-sw" style="background:${SWAP_LOT}"></i><b>dark teal tiles</b> = you keep a quarter of the money or more, <i class="pp-sw" style="background:${SWAP_KEEP}"></i><b>light teal</b> = you keep some, <i class="pp-sw" style="background:${SWAP_SHORT}"></i><b>amber</b> = up to 10% short.</div>` + note;
 }
 function swapNum(el, lo, hi) { const v = parseFloat(String(el.value).replace(',', '.')); return v >= lo && v <= hi ? Math.round(v) : null; }
 async function checkSwap() {
@@ -3583,7 +3701,10 @@ function renderHint() {
 }
 
 let legendOpen = true;
-try { legendOpen = window.matchMedia('(min-width:768px)').matches; } catch (e) { /* keep open */ }
+try {   // open on a computer, closed on a phone; crossing the width (rotating a tablet) follows it (v29 Emil: the open key covered a phone map)
+  const lgMQ = window.matchMedia('(min-width:768px)'); legendOpen = lgMQ.matches;
+  lgMQ.addEventListener('change', e => { legendOpen = e.matches; renderLegend(); });
+} catch (e) { /* keep open */ }
 function renderLegend() {
   const cats = [...new Set(state.filters.filter(f => f.cat !== 'pin' && f.cat !== 'quiet').map(f => f.cat))];
   const box = $('#legend'), ul = $('#legendList'), btn = $('#legendBtn');
@@ -3591,7 +3712,20 @@ function renderLegend() {
   ul.innerHTML = cats.map(c => `<li>${dot(c)}${esc(CATS[c].label)}</li>`).join('');
   ul.classList.toggle('hidden', !legendOpen);
   btn.setAttribute('aria-expanded', String(legendOpen));
+  requestAnimationFrame(dodgeLabels);
 }
+
+// v29 (Emil): an area name on the map never hides under the key or the map buttons: a label that overlaps them steps out (fades),
+// and comes back when the map moves or the key closes. Pure layout check, no effect on the result.
+function dodgeLabels() {
+  const blocks = [...document.querySelectorAll('.dock .legend, .dock button, .dock .tile-help, #poiBtn, #spotCard')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.width);
+  document.querySelectorAll('.leaflet-tooltip.zone-label').forEach(t => {
+    const r = t.getBoundingClientRect();
+    t.classList.toggle('zl-off', blocks.some(b => r.left < b.right + 6 && r.right > b.left - 6 && r.top < b.bottom + 6 && r.bottom > b.top - 6));
+  });
+}
+map.on('moveend zoomend', () => requestAnimationFrame(dodgeLabels));
+window.addEventListener('resize', () => setTimeout(dodgeLabels, 300));
 
 function renderAddOptions() {
   const sel = $('#addCat'), cur = sel.value;
@@ -3716,7 +3850,7 @@ function loadPrefs() {
   let dark = false; try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* ignore */ }
   state.themeChosen = !!(p && (p.theme === 'dark' || p.theme === 'light'));     // an explicit choice wins; otherwise follow the system
   state.theme = state.themeChosen ? p.theme : 'light';                            // light unless the user picked dark
-  if (p && /^#[0-9a-f]{6}$/i.test(p.zc || '')) state.zoneColor = p.zc;
+  if (p && /^#[0-9a-f]{6}$/i.test(p.zc || '') && p.zc.toLowerCase() !== '#12b27a') state.zoneColor = p.zc;   // v29 (Emil): the old default green gives way to the cobalt default; any other saved colour stays
   if (p && p.pois === false) state.showPois = false;
   if (p && CELL_SIZES.includes(p.cell)) state.cell = p.cell;
   state.planGrid = !!(p && p.grid2 === true);
@@ -3806,7 +3940,7 @@ function sheetY(st) {
   if (!document.getElementById('panel')) return 0; const h = sheetHeights(); return st === 'full' ? 0 : st === 'mini' ? h.mini : st === 'peek' ? h.peek : Math.min(h.half, h.peek); }
 function sheetTo(st, instant, flick) {
   if (!sheetMQ.matches) return;
-  sheetState = st;
+  sheetState = st; setTimeout(dodgeLabels, instant ? 50 : 460);   // the key rides with the sheet: re-check the area names
   if (st !== 'mini') closeSpot();                                  // opening the panel puts the tapped-spot card away
   const p = $('#panel');
   const from = +((p.style.transform.match(/translateY\(([-\d.]+)px/) || [])[1] || sheetY(st));
