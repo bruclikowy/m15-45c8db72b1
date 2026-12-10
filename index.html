@@ -1169,6 +1169,12 @@
     :root{--pw-off:392px}
     .spot-card{width:min(400px,calc(100vw - 392px - 32px))}
   }
+  /* v44 (Stasiek) redesign A, stage 4: a one-screen start. Only the promise and the choice of person stay; the story screens
+     (problem, how it works, numbers, choice again) and the "See how it works" link are hidden. The markup and its GSAP scenes stay,
+     so Emil can bring a screen back by deleting its selector here. Also matches the exit ghost (a clone of #welcome). */
+  .ws-problem,.ws-how,.ws-proof,.ws-close,.ws-hero .ws-more{display:none!important}
+  .ws-hero{padding-bottom:24px}
+  @media (min-width:1024px){.ws-hero{min-height:100vh}}
 </style>
 </head>
 <body>
