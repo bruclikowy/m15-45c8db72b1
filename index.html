@@ -1977,6 +1977,7 @@ function saveSnapshot() {
 
 function loadSnapshotScript() {
   return new Promise(res => {
+    if (location.protocol !== 'file:') { res(false); return; }   // v39: a saved snapshot.js only sits next to a local copy; on a web server it is a 404 on every visit
     const s = document.createElement('script');
     s.src = 'snapshot.js?' + Date.now();
     s.onload = () => res(!!window.SNAPSHOT);
@@ -3566,6 +3567,13 @@ function pointInZoneLL(zone, lon, lat) {               // plain even-odd test on
     if (ringContainsLL(poly[0], lon, lat) && !poly.slice(1).some(h => ringContainsLL(h, lon, lat))) return true;
   return false;
 }
+// v39 (Emil's v36 ask): on a phone the verdict landed below the visible part of the sheet. Raise the sheet to half and scroll the verdict to its top.
+function revealAddr() {
+  if (!isSheet()) return;
+  const box = $('#addrResult'), p = $('#panel'); if (!box || !p) return;
+  if (sheetState === 'mini' || sheetState === 'peek') sheetTo('half');
+  setTimeout(() => { try { p.scrollTo({ top: Math.max(0, p.scrollTop + box.getBoundingClientRect().top - p.getBoundingClientRect().top - 72), behavior: 'smooth' }); } catch (e) {} }, 460);
+}
 function addrMessage(html, cls) { $('#addrResult').innerHTML = `<div class="note ${cls || ''}">${html}</div>`; }
 function clearAddress() { state.addr = null; state.addrB = null; gAddr.clearLayers(); $('#addrResult').innerHTML = ''; }
 
@@ -3765,15 +3773,15 @@ async function checkAddress() {
     const errs = [ra.err, rb.err].filter(Boolean);
     state.addr = ra.a || null; state.addrB = rb.a || null;
     gAddr.clearLayers();
-    if (errs.length) { addrMessage(errs.map(e => (qb.length >= 3 ? e : e.replace(/^A: /, ''))).join('<br>'), 'warn'); if (state.addr || state.addrB) { const keep = $('#addrResult').innerHTML; showAddress(); $('#addrResult').insertAdjacentHTML('afterbegin', keep); } return; }
-    showAddress();
+    if (errs.length) { addrMessage(errs.map(e => (qb.length >= 3 ? e : e.replace(/^A: /, ''))).join('<br>'), 'warn'); if (state.addr || state.addrB) { const keep = $('#addrResult').innerHTML; showAddress(); $('#addrResult').insertAdjacentHTML('afterbegin', keep); } revealAddr(); return; }
+    showAddress(); revealAddr();
     try {
       const pts = [state.addr, state.addrB].filter(Boolean).map(p => [p.lat, p.lon]);
       if (pts.length > 1) map.fitBounds(pts, mapPad(60)); else map.setView(pts[0], Math.max(map.getZoom(), 16));
     } catch (e) { /* ignore */ }
   } catch (e) {
     gAddr.clearLayers(); state.addr = null; state.addrB = null;
-    addrMessage(geoFail(e), 'warn');
+    addrMessage(geoFail(e), 'warn'); revealAddr();
   } finally { nomBusy = false; $('#addrBtn').disabled = false; }
 }
 
