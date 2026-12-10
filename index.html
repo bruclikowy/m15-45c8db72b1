@@ -6,11 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#fafafa">
 <title>Find your ideal place to live · Warsaw 15-minute city</title>
-<meta name="description" content="A free map of Warsaw that shows where a pharmacy, a doctor, a park and a bus stop are all a short walk from home. For yourself, an older parent or a wheelchair user.">
+<meta name="description" content="A free map of Warsaw that shows where a pharmacy, a doctor, green space and a bus stop are all a short walk from home. For yourself, an older parent or a wheelchair user.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="15 minutes · Warsaw">
 <meta property="og:title" content="Where to live in Warsaw: everything you need, a short walk from home">
-<meta property="og:description" content="A free map for choosing a flat in Warsaw. For a senior, only about 14% of the city has a pharmacy, a doctor, a park and a bus stop all within a short walk.">
+<meta property="og:description" content="A free map for choosing a flat in Warsaw. For a senior, only about 14% of the city has a pharmacy, a doctor, green space and a bus stop all within a short walk.">
 <meta property="og:url" content="https://bruclikowy.github.io/m15-45c8db72b1/">
 <meta property="og:image" content="https://bruclikowy.github.io/m15-45c8db72b1/og.png">
 <meta property="og:image:width" content="1200">
@@ -67,13 +67,13 @@
     'Everything you need, a short walk from home': 'Wszystko, czego potrzebujesz, blisko domu',
     'A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only': 'Darmowa mapa do wyboru mieszkania w Warszawie: dla siebie, starszego rodzica albo osoby na wózku. Dla seniora tylko',
     'about 14% of the city': 'około 14% miasta',
-    'has a pharmacy, a doctor, a park and a bus stop all within a short walk.': 'ma aptekę, lekarza, park i przystanek autobusowy w zasięgu krótkiego spaceru.',
+    'has a pharmacy, a doctor, green space and a bus stop all within a short walk.': 'ma aptekę, lekarza, zielony teren i przystanek autobusowy w zasięgu krótkiego spaceru.',
     'Who will live here?': 'Kto tu zamieszka?',
     'Senior': 'Senior',
     'Wheelchair': 'Na wózku',
     'Choose myself': 'Własny wybór',
     '75+, larger text': '75+, większy tekst',
-    'Pharmacy, doctor, park and a bus stop a short walk away. Larger text and buttons.': 'Apteka, lekarz, park i przystanek autobusowy blisko. Większy tekst i przyciski.',
+    'Pharmacy, doctor, green space and a bus stop a short walk away. Larger text and buttons.': 'Apteka, lekarz, zielony teren i przystanek autobusowy blisko. Większy tekst i przyciski.',
     'Step-free metro, doctor and shops nearby.': 'Metro bez schodów, lekarz i sklepy w pobliżu.',
     'own wishes': 'własna lista',
     'Pick yourself what must be close: shops, school, work…': 'Wybierz sam, co musi być blisko: sklepy, szkoła, praca…',
@@ -160,7 +160,7 @@
     'Cobalt': 'Kobaltowy', 'Green': 'Zielony', 'Magenta': 'Purpurowy', 'Amber': 'Bursztynowy', 'Red': 'Czerwony',
 
     // ---------- kinds of places ----------
-    'Pharmacy': 'Apteka', 'Clinic / doctor': 'Przychodnia / lekarz', 'Green space': 'Zieleń', 'Metro station': 'Stacja metra',
+    'Pharmacy': 'Apteka', 'Clinic / doctor': 'Przychodnia / lekarz', 'Green space': 'Zielony teren', 'Metro station': 'Stacja metra',
     'Bus stop': 'Przystanek autobusowy', 'Tram stop': 'Przystanek tramwajowy', 'Train station (PKP / SKM / WKD)': 'Stacja kolejowa (PKP / SKM / WKD)',
     'Grocery / supermarket': 'Sklep spożywczy / supermarket', 'Bike path': 'Droga rowerowa', 'Bike-share station (Veturilo)': 'Stacja roweru miejskiego (Veturilo)',
     'Primary school': 'Szkoła podstawowa', 'Secondary school (liceum, technikum)': 'Szkoła średnia (liceum, technikum)', 'University / college': 'Uczelnia',
@@ -447,6 +447,7 @@
     [/^(\d+) areas?$/, function (m, n) { return n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów'); }],
     [/^(\d+) areas? · ≈ ([\d.,]+) km²$/, function (m, n, a) { return n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów') + ' · ≈ ' + dec(a) + ' km²'; }],
     [/^(\d+) areas? fits? · Largest: (.+)$/, function (m, n, a) { return n + ' ' + pl(n, 'obszar pasuje', 'obszary pasują', 'obszarów pasuje') + ' · Największy: ' + a.replace(/, about ([\d\s ]+) zł\/m²$/, ', około $1 zł/m²'); }],
+    [/^(\d+) areas? · (\d+)% of Warsaw$/, function (m, n, p) { return n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów') + ' · ' + p + '% Warszawy'; }],   // v51: the phone mini bar
     [/^(\d+) areas? fits?$/, function (m, n) { return n + ' ' + pl(n, 'obszar pasuje', 'obszary pasują', 'obszarów pasuje'); }],
     [/^Show (\d+) more areas?$/, function (m, n) { return 'Pokaż ' + n + ' ' + pl(n, 'kolejny obszar', 'kolejne obszary', 'kolejnych obszarów'); }],
     [/^of Warsaw has all (\d+) wishes a short walk away$/, 'Warszawy ma wszystkie $1 warunki blisko'],
@@ -1553,10 +1554,11 @@
   .door-n{min-width:0;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word}
   .door-n:empty{display:none}
   /* the price row: label and figure on one line, "72 sales nearby" under them (it was squeezed to nothing in the narrow spot card) */
-  .door-price{grid-template-columns:minmax(0,1fr) auto;row-gap:0}
-  .door-price .door-k{grid-row:1;grid-column:1}
-  .door-price .door-m{grid-row:1;grid-column:2}
-  .door-price .door-n{grid-row:2;grid-column:1 / -1;font-size:max(15px,calc(var(--fs) - 3px));color:var(--ink-2)}
+  /* v51: every row like the price row: label and figure on one line, the place name under them (a narrow middle column broke "Racławick-a") */
+  .door-row{grid-template-columns:minmax(0,1fr) auto;row-gap:0}
+  .door-row .door-k{grid-row:1;grid-column:1}
+  .door-row .door-m{grid-row:1;grid-column:2}
+  .door-row .door-n{grid-row:2;grid-column:1 / -1;font-size:max(15px,calc(var(--fs) - 3px));color:var(--ink-2);overflow-wrap:normal}
   /* Swap list: a bar per area in its tile colour, scaled to the best one; the bars grow once from the left */
   .sw-bar{display:block;width:calc(var(--w) * 1%);height:5px;margin-top:6px;border-radius:3px;background:var(--c);transform-origin:0 50%;animation:bar-grow 700ms cubic-bezier(.23,1,.32,1) calc(var(--i,0) * 60ms + 150ms) both}
   @keyframes bar-grow{from{transform:scaleX(0)}}
@@ -1772,10 +1774,15 @@
   .r-top .verdict .v-num{display:block;flex:none;margin:0;font-size:64px;line-height:.9;font-weight:700;letter-spacing:-.04em;color:var(--tint)}
   .r-top .verdict-sub{margin:8px 4px 0;padding:0;border:0;font-size:17px;line-height:1.4;color:var(--ink-2)}
   .r-top .verdict-sub .r-num{font-weight:400;color:var(--ink-2)}
-  .r-index .r-row,html:not(.plangrid) .r-index .r-row{grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;min-height:60px;padding:10px 16px}
+  .r-index .r-row,html:not(.plangrid) .r-index .r-row{grid-template-columns:auto minmax(0,1fr) auto;gap:14px;min-height:60px;padding:10px 16px}
   .r-dot{width:12px;height:12px;border-radius:50%;background:var(--zone)}
   .r-index .r-row .nm{font-weight:400;white-space:normal;overflow:visible;text-overflow:clip}
   .r-index .r-row .ar{font-weight:400;color:var(--ink-2)}
+  /* v51: the price sits under the name (it took half the row and broke "Wyżyny-Wschód" in two) */
+  .r-index .r-row .nm small.r-pr{display:block;font-size:var(--fs);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+  .panel.welcoming #grab{visibility:hidden}
+  /* v51: on a phone the area names covered much of the highlighted areas: smaller, lighter pills */
+  @media (max-width:767px){.leaflet-tooltip.zone-label{padding:3px 9px;font-size:13px;font-weight:600;box-shadow:0 1px 3px rgba(17,18,20,.14)}}
   .chev{flex:none;width:9px;height:15px;fill:none;stroke:var(--ink-2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
   .r-index+.map-hint{margin-top:16px}
 
@@ -1997,7 +2004,7 @@
           <div class="ws-copy">
             <p class="ws-brand"><svg class="ws-mark" viewBox="-4 -4 46 40" aria-hidden="true"><g class="t"><path pathLength="1" d="M2 6l7-5v31"/><path pathLength="1" d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g><g class="c"><path d="M2 6l7-5v31"/><path d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g></svg><span><span class="sr-only">15 </span>minutes · Warsaw</span></p>
             <h2 id="hWelcome" class="ws-title">Everything you need, a short walk from home</h2>
-            <p class="ws-lead">A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only <b>about 14% of the city</b> has a pharmacy, a doctor, a park and a bus stop all within a short walk.</p>
+            <p class="ws-lead">A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only <b>about 14% of the city</b> has a pharmacy, a doctor, green space and a bus stop all within a short walk.</p>
             <h3 class="ws-q">Who will live here?</h3>
             <div class="welcome-list" id="welcomeList"></div>
             <button class="ws-more" type="button" data-go=".ws-problem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>Learn more</button>
@@ -2385,7 +2392,7 @@ const DETOUR = 1.3;                                   // walking distance ≈ st
 const WHEEL_MODES = ['off', 'strict', 'optimistic'];
 
 const PERSONAS = {
-  senior:     { label: 'Senior<br>75+, larger text', desc: 'Pharmacy, doctor, park and a bus stop a short walk away. Larger text and buttons.', wheel: 'off', f: [['pharmacy',500],['clinic',600],['park',400],['bus',400]] },
+  senior:     { label: 'Senior<br>75+, larger text', desc: 'Pharmacy, doctor, green space and a bus stop a short walk away. Larger text and buttons.', wheel: 'off', f: [['pharmacy',500],['clinic',600],['park',400],['bus',400]] },
   wheelchair: { label: 'Wheelchair<br>step-free', desc: 'Step-free metro, doctor and shops nearby.', wheel: 'strict', f: [['metro',500],['clinic',500],['shop',700]] },
   other:      { label: 'Choose myself<br>own wishes', desc: 'Pick yourself what must be close: shops, school, work…', wheel: 'off', f: [] }
 };
@@ -4091,7 +4098,7 @@ function render(res) {
   const top = index[0];
   // v45 (mockup A): the share of the city as the big figure, the areas and km² under it; the phone mini bar keeps the old sentence (data-mini)
   const areasTxt = `${nParts} area${nParts > 1 ? 's' : ''}`;
-  const mini = `${areasTxt} fit${nParts > 1 ? '' : 's'}` + (top && top.named ? ` · Largest: ${top.nm}${top.pm2 ? `, about ${zlFmt(top.pm2)} zł/m²` : ''}` : '');
+  const mini = (pct >= 1 ? `${areasTxt}` : `${areasTxt} fit${nParts > 1 ? '' : 's'}`) + (pct >= 1 ? ` · ${Math.round(pct)}% of ${AREA_NAME}` : '');   // v51: short enough for one phone line (the area name and price were cut off)
   const wishTxt = nc > 1 ? `all ${nc} wishes` : 'your wish';
   const verdict = pct >= 1
     ? `<b class="v-num">${Math.round(pct)}%</b><span class="v-txt">of ${esc(AREA_NAME)} has ${wishTxt} a short walk away</span>`
@@ -4102,7 +4109,7 @@ function render(res) {
         <div class="verdict" data-mini="${esc(mini)}">${verdict}</div>
         <div class="verdict-sub">${areasTxt} · <span class="r-num">${apx}${fmtArea(total)}</span></div>
       </div>
-      ${rows3.length ? `<p class="r-lbl">${nParts > 1 ? 'Largest areas' : 'The area'}</p><ol class="r-index">${rows3.map(r => `<li><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="r-dot" aria-hidden="true"></span><span class="nm">${esc(r.nm)}<small>${apx}${fmtAreaR(r.a)}</small></span><span class="ar">${r.pm2 ? `${zlFmt(r.pm2)} zł/m²` : '<small>no price data</small>'}</span>${CHEV}</button></li>`).join('')}</ol>` : ''}
+      ${rows3.length ? `<p class="r-lbl">${nParts > 1 ? 'Largest areas' : 'The area'}</p><ol class="r-index">${rows3.map(r => `<li><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="r-dot" aria-hidden="true"></span><span class="nm">${esc(r.nm)}<small>${apx}${fmtAreaR(r.a)}</small><small class="r-pr">${r.pm2 ? `${zlFmt(r.pm2)} zł/m²` : 'no price data'}</small></span>${CHEV}</button></li>`).join('')}</ol>` : ''}
       ${MAP_HINT}
       ${approx.length ? `<p class="r-note warn">${approx.map(f => esc(f.name)).join(', ')}: straight-line estimate, not a routed trip.</p>` : ''}
     </div>
@@ -4304,7 +4311,7 @@ const CICON = {
   quiet: '<path d="M18.5 14.5A7.5 7.5 0 0 1 9.5 5.5a7.5 7.5 0 1 0 9 9z"/>'
 };
 CICON.bikeshare = CICON.bike; CICON.school_secondary = CICON.university = CICON.school_primary;
-const SHORT = { clinic: 'Doctor', park: 'Park', metro: 'Metro', tram: 'Tram stop', train: 'Train', shop: 'Groceries', bike: 'Bike path', bikeshare: 'Bike-share (Veturilo)', school_secondary: 'Secondary school', university: 'University', gym: 'Gym', quiet: 'Quiet street' };
+const SHORT = { clinic: 'Doctor', park: 'Green space', metro: 'Metro', tram: 'Tram stop', train: 'Train', shop: 'Groceries', bike: 'Bike path', bikeshare: 'Bike-share (Veturilo)', school_secondary: 'Secondary school', university: 'University', gym: 'Gym', quiet: 'Quiet street' };
 const shortName = (f) => f.cat === 'pin' ? f.name : SHORT[f.cat] || catLabel(f.cat);
 function sqIcon(f, no) {
   const c = f.color || (CATS[f.cat] && CATS[f.cat].color) || '#12201c', p = CICON[f.cat];
@@ -4313,7 +4320,7 @@ function sqIcon(f, no) {
 }
 const CHEV = '<svg class="chev" viewBox="0 0 9 15" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg>';
 function wishRow(r) {
-  const f = r.f, label = shortName(f);   // v45: short names (Doctor, Park), as in mockup A
+  const f = r.f, label = shortName(f);   // v45: short names (Doctor, Green space), as in mockup A
   let val, sub = '';
   if (f.cat === 'quiet') { val = r.d == null ? '—' : fmtM(Math.round(r.d)); sub = r.name ? 'nearest ' + esc(r.name) : ''; }
   else if (f.cat === 'price') { val = r.d == null ? 'no data' : zlFmt(r.d) + ' zł/m²'; sub = r.d == null ? 'too few sales nearby' : r.pass ? esc(r.name) : 'wanted up to ' + zlFmt(f.radius); }
@@ -5120,7 +5127,7 @@ function showWelcome(on) {
   if (on) {
     $('#welcomeList').innerHTML = Object.entries(PERSONAS).map(([k, p]) =>
       `<button class="wcard" type="button" data-who="${k}"><span class="wc-ic">${WICON[k] || ''}</span><span><b>${p.label.split('<br>')[0]}</b><span class="d">${esc(p.desc || '')}</span></span></button>`).join('');
-    sheetTo(isSheet() ? 'half' : 'full');   // v33 (Emil's v28 request): on a phone the welcome opens the sheet half way, the real map shows above it
+    sheetTo('full');   // v51 (user): the welcome opens the sheet all the way and stays there until a choice is tapped
   }
 }
 function choosePersona(k) {
@@ -5261,6 +5268,7 @@ function sheetY(st) {
   if (!document.getElementById('panel')) return 0; const h = sheetHeights(); return st === 'full' ? 0 : st === 'mini' ? h.mini : st === 'peek' ? h.peek : Math.min(h.half, h.peek); }
 function sheetTo(st, instant, flick) {
   if (!sheetMQ.matches) return;
+  if (state.welcome) st = 'full';                                  // v51: the welcome cannot be dragged down, a choice must be tapped
   sheetState = st; setTimeout(dodgeLabels, instant ? 50 : 460);   // the key rides with the sheet: re-check the area names
   if (st !== 'mini') closeSpot();                                  // opening the panel puts the tapped-spot card away
   const p = $('#panel');
