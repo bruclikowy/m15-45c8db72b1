@@ -1134,6 +1134,41 @@
   .wr-m{font-weight:700}
   .door{margin-top:16px;padding:12px 16px;background:var(--sheet);border:0;border-radius:16px}
   .door-row{border-top-color:var(--rule)}
+  /* ---------- v43 (Stasiek) redesign A, stage 3: no tabs. One main view (flat check, result, person, wishes) and a "More" page
+     behind the "…" button (app.js showTab: views main / more). On a computer the panel floats over a full-width map, like Apple Maps. ---------- */
+  .tabs{display:none!important}
+  .top .iconbtn#moreBtn svg{width:24px;height:24px}
+  .viewhead{display:flex;align-items:center;gap:8px;padding:20px 20px 12px 12px}
+  .viewhead h2{flex:1;margin:0;font-size:var(--fs-h);font-weight:700}
+  .back{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px 0 4px;font:inherit;font-size:var(--fs);font-weight:600;color:var(--tint);background:none;border:0;border-radius:10px;cursor:pointer}
+  .back svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  @media (hover:hover) and (pointer:fine){.back:hover{background:var(--fill)}}
+  .back:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+  #whoBlk h2,#hCond{margin:0 4px 8px;font-size:16px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-2)}
+  #resBlk{padding-bottom:8px}
+  .panel[data-view=more] .top{display:none}
+  .panel.welcoming #moreBtn{display:none}
+  @media (max-width:767px){.viewhead{padding-right:52px}}   /* the sheet's collapse chevron sits at the top right of the phone sheet */
+
+  @media (min-width:768px){
+    .app{display:block;position:relative}
+    .stage{position:absolute;inset:0}
+    .panel{--pw:416px;position:absolute;z-index:1100;top:16px;left:16px;bottom:16px;width:var(--pw);height:auto;border:1px solid var(--glass-line);border-radius:24px;
+      background:color-mix(in srgb,var(--paper) 90%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:var(--glass-shadow)}
+    .panel.welcoming{-webkit-backdrop-filter:none;backdrop-filter:none}   /* the welcome is position:fixed inside the panel: a backdrop filter would trap it */
+    .panel .top{padding:20px 20px 12px 24px}
+    .panel .blk{padding-left:20px;padding-right:20px}
+    .folds{margin-left:20px;margin-right:20px}
+    .leaflet-top.leaflet-left{left:calc(var(--pw-off,448px))}
+    .dock{left:var(--pw-off,448px)}
+    #banner{left:var(--pw-off,448px);width:auto;right:16px}
+    .spot-card{width:min(400px,calc(100vw - 448px - 32px))}
+  }
+  @media (min-width:768px) and (max-width:1023px){
+    .panel{--pw:360px}
+    :root{--pw-off:392px}
+    .spot-card{width:min(400px,calc(100vw - 392px - 32px))}
+  }
 </style>
 </head>
 <body>
@@ -1163,7 +1198,7 @@
         <div class="ttl">
           <h1>Where to live in <span id="areaName">Warsaw</span></h1>
         </div>
-        <button id="themeBtn" class="iconbtn" type="button"></button>
+        <button id="moreBtn" class="iconbtn" type="button" aria-label="More: swap your flat, places, map look, share" title="More" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
       </header>
 
       <section id="welcome" class="blk welcome hidden" aria-labelledby="hWelcome">
@@ -1281,7 +1316,7 @@
     </div>
 
     <!-- v42 (Stasiek): the flat check sits on top of the panel, above the tabs, like the search field in Apple Maps -->
-    <section class="blk" id="addrBlk" aria-labelledby="hAddr">
+    <section class="blk" id="addrBlk" aria-labelledby="hAddr" data-tab="main">
       <h2 id="hAddr">Check a flat from a listing</h2>
       <form id="addrForm" autocomplete="off" novalidate>
         <div class="addrrow"><span class="ab-badge hidden" id="badgeA" aria-hidden="true">A</span>
@@ -1297,26 +1332,20 @@
       <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
     </section>
 
-    <!-- v26 tabs (Stasiek): right under the title; the result is the first tab. Undo: git tag przed-zakladkami (v24). -->
-    <div class="tabs" id="tabs" role="tablist" aria-label="Panel sections">
-      <button class="tab" type="button" role="tab" data-tab="result" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Result</span></button>
-      <button class="tab" type="button" role="tab" data-tab="wishes" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg><span>Wishes</span></button>
-      <button class="tab" type="button" role="tab" data-tab="more" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18.5" cy="12" r="1.6"/></svg><span>More</span></button>
-    </div>
 
-    <section class="blk" id="resBlk" aria-label="Result" data-tab="result">
+    <section class="blk" id="resBlk" aria-label="Result" data-tab="main">
       <div id="results" aria-live="off"><div class="skel"></div></div>
       <div id="debug" class="debug" role="status"></div>
     </section>
 
 
 
-    <section class="blk" aria-labelledby="hWho" id="whoBlk" data-tab="wishes">
+    <section class="blk" aria-labelledby="hWho" id="whoBlk" data-tab="main">
       <h2 id="hWho">Who will live here?</h2>
       <div class="personas" id="personas"></div>
     </section>
 
-    <section class="blk" aria-labelledby="hCond" data-tab="wishes">
+    <section class="blk" aria-labelledby="hCond" data-tab="main">
       <h2 id="hCond">What must be nearby <span id="fcount" class="cnt"></span></h2>
       <div id="customHint" class="note hidden"></div>
       <div class="legend-card">
@@ -1341,6 +1370,8 @@
       <button class="btn start-over" id="startOver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Start over</button>
     </section>
 
+
+    <div class="viewhead" data-tab="more"><button id="backBtn" class="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><h2>More</h2><button id="themeBtn" class="iconbtn" type="button"></button></div>
 
     <section class="blk" id="swapBlk" aria-labelledby="hSwap" data-tab="more">
       <h2 id="hSwap">Selling your flat? See what you can buy</h2>
@@ -3677,7 +3708,7 @@ function revealAddr() {
   if (!isSheet()) return;
   const box = $('#addrResult'), p = $('#panel'); if (!box || !p) return;
   if (sheetState === 'mini' || sheetState === 'peek') sheetTo('half');
-  setTimeout(() => { try { p.scrollTo({ top: Math.max(0, p.scrollTop + box.getBoundingClientRect().top - p.getBoundingClientRect().top - 72), behavior: 'smooth' }); } catch (e) {} }, 460);
+  setTimeout(() => { try { p.scrollTo({ top: Math.max(0, p.scrollTop + box.getBoundingClientRect().top - p.getBoundingClientRect().top - 16), behavior: 'smooth' }); } catch (e) {} }, 460);
 }
 function addrMessage(html, cls) { $('#addrResult').innerHTML = `<div class="note ${cls || ''}">${html}</div>`; }
 function clearAddress() { state.addr = null; state.addrB = null; gAddr.clearLayers(); $('#addrResult').innerHTML = ''; }
@@ -4251,7 +4282,7 @@ function choosePersona(k) {
   const was = state.welcome;
   showWelcome(false);
   applyPersona(k);
-  if (was) { showTab('result'); $('#panel').scrollTop = 0; state.glideNext = true; state.glideAt = performance.now() + (isSheet() ? 600 : 250); if (isSheet()) { sheetTo('mini'); setTimeout(homeView, 480); } }   // phone: the map is the answer, the bar says it in one line
+  if (was) { showTab('main'); $('#panel').scrollTop = 0; state.glideNext = true; state.glideAt = performance.now() + (isSheet() ? 600 : 250); if (isSheet()) { sheetTo('mini'); setTimeout(homeView, 480); } }   // phone: the map is the answer, the bar says it in one line
 }
 function applyPersona(k) {
   const p = PERSONAS[k]; if (!p) return;              // old share links may name a persona that no longer exists
@@ -4372,7 +4403,7 @@ const sheetMQ = window.matchMedia ? window.matchMedia('(max-width:767px)') : { m
 
 function sheetHeights() {
   const H = window.innerHeight, panel = $('#panel');
-  const rb = $('#resBlk'), tb = $('#tabs'), lastEl = rb && rb.offsetParent ? rb : tb;   // v26: peek shows the title, the tabs and the result
+  const rb = $('#resBlk'), tb = $('#addrBlk'), lastEl = rb && rb.offsetParent ? rb : tb;   // v43: peek shows the title, the flat check and the result
   const peek = Math.min(H * 0.45, (lastEl ? lastEl.offsetTop + lastEl.offsetHeight : 160) + 22);
   // mini: grab + the summary bar + the phone's bottom safe area (home indicator), so the whole sentence stays visible
   const safe = parseFloat(getComputedStyle(panel).paddingBottom) || 0;
@@ -4396,7 +4427,10 @@ function sheetTo(st, instant, flick) {
   document.documentElement.style.setProperty('--sheet-vis', (p.offsetHeight - sheetY(st)) + 'px');
 }
 function mapPad(px) {
-  if (!isSheet()) return { padding: [px, px] };
+  if (!isSheet()) {   // v43: on a computer the panel floats over the map, so the map's useful part starts right of it
+    const r = $('#panel').getBoundingClientRect(), l = r.width && r.width < window.innerWidth * 0.6 ? Math.round(r.right) : 0;
+    return { paddingTopLeft: [l + px, px], paddingBottomRight: [px, px] };
+  }
   const st = sheetState === 'full' ? 'half' : sheetState;          // the map area above the sheet as it sits now
   const p = document.getElementById('panel'), top = window.innerHeight - p.offsetHeight + sheetY(st);
   return { paddingTopLeft: [px, px + 44], paddingBottomRight: [px, window.innerHeight - top + px] };
@@ -4448,27 +4482,24 @@ function initRangeGuard(root) {
 // Tabs (v26, v33: three): Result / Wishes / More (the flat check and Swap moved into More), right under the title; Result opens on every load. Sections carry data-tab; the other groups get .tab-off.
 // The last tab is remembered. Undo the whole thing: git tag przed-zakladkami.
 function showTab(t, scroll) {
-  const bar = $('#tabs'); if (!bar || !bar.querySelector(`[data-tab="${t}"]`)) return;
-  state.tab = t;
-  bar.querySelectorAll('[data-tab]').forEach((b, i) => { const on = b.dataset.tab === t; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on) bar.style.setProperty('--ix', i); });
-  requestAnimationFrame(() => bar.dataset.on = '1');   // v30: the cobalt line slides between tabs (shell.html .tabs::after); no slide on the first paint
-  document.querySelectorAll('#panel [data-tab]:not(.tab)').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== t));
-  const folds = $('#panel .folds'); if (folds) folds.classList.toggle('tab-off', !folds.querySelector(`[data-tab="${t}"]`));
-  const p = $('#panel');
-  if (scroll && p.scrollTop > bar.offsetTop) p.scrollTop = bar.offsetTop;   // land on the top of the new tab, not halfway down
+  // v43 (redesign A): no tab bar. Two views: 'main' (flat check, result, person, wishes) and 'more' (Swap, places, map look, share, data).
+  // Old names still work: 'result' and 'wishes' mean the main view.
+  const v = t === 'more' ? 'more' : 'main', p = $('#panel');
+  state.tab = v; p.dataset.view = v;
+  document.querySelectorAll('#panel [data-tab]').forEach(el => el.classList.toggle('tab-off', el.dataset.tab !== v));
+  const folds = $('#panel .folds'); if (folds) folds.classList.toggle('tab-off', !folds.querySelector(`[data-tab="${v}"]`));
+  const mb = $('#moreBtn'); if (mb) mb.setAttribute('aria-expanded', String(v === 'more'));
+  if (scroll) p.scrollTop = 0;
 }
+window.__showView = showTab;   // for the browser tests
 // v33 (tester): nobody guessed that the map answers taps; the hint sits right under the result card, above "Largest areas"
 const MAP_HINT = '<p class="map-hint" id="mapHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span><b>Tap any spot on the map</b> to see flat prices and what is close by.</span></p>';
 function initTabs() {
-  const bar = $('#tabs'); if (!bar) return;
-  showTab('result');
-  bar.addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab, true); });
-  bar.addEventListener('keydown', e => {                       // arrow keys move between tabs (ARIA tabs pattern)
-    const bs = [...bar.querySelectorAll('[data-tab]')], i = bs.findIndex(b => b.dataset.tab === state.tab);
-    const j = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? bs.length - 1 : null;
-    if (j == null) return; e.preventDefault();
-    const b = bs[(j + bs.length) % bs.length]; showTab(b.dataset.tab, true); b.focus();
-  });
+  showTab('main');
+  const more = $('#moreBtn'), back = $('#backBtn');
+  if (more) more.onclick = () => { showTab('more', true); if (isSheet() && sheetState !== 'full') sheetTo('full'); requestAnimationFrame(() => back && back.focus()); };
+  if (back) back.onclick = () => { showTab('main', true); requestAnimationFrame(() => more && more.focus()); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.tab === 'more' && !document.querySelector('.spot-card:not(.hidden)')) back && back.click(); });
   // v33 (tester): one clear way back to the beginning. Forgets the chosen person and the wishes in the link, keeps the theme and
   // the map settings, and opens the welcome screen again (a reload: the simplest state there is).
   const so = $('#startOver');
