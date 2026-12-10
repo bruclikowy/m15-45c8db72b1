@@ -18,7 +18,566 @@
 <meta property="og:image:alt" content="Map of Warsaw with the areas where everything is a short walk away lit in blue">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111214'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%232456ff' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23fafafa'/%3E%3C/svg%3E">
-<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0e0f11';if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||'')&&p.zc.toLowerCase()!=='#12b27a')document.documentElement.style.setProperty('--zone',p.zc);if(p&&p.who==='senior')document.documentElement.classList.add('large');}catch(e){}</script><!-- v32 (Emil): large text and the cobalt migration before the first paint (no shift, no green flash on a return visit) -->
+<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0e0f11';if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||'')&&p.zc.toLowerCase()!=='#12b27a')document.documentElement.style.setProperty('--zone',p.zc);if(p&&p.who==='senior')document.documentElement.classList.add('large');}catch(e){}</script>
+<script>/* v48 (Stasiek): Polish. The page is written in English; in Polish mode every text the page shows is swapped for its Polish
+   version as it appears (a MutationObserver from the first parsed tag on), so app.js and shell.html stay in English.
+   - EX: exact texts (whitespace collapsed). PAT: [regex, replacement] for texts with numbers or names in them.
+   - A replacement that starts with "," or "." sticks to the text before it (no space).
+   - Language: ?lang=pl|en, else the saved choice (More > Polski / English), else the browser language.
+   - window.__tr(text) translates one string (confirm boxes); window.__lang is 'pl' or 'en'; window.__setLang(l) saves and reloads.
+   - In Polish mode, texts without a translation are collected in window.__i18nMissing (for the tests). */
+(function () {
+  var KEY = 'm15-lang', lang = null;
+  try { lang = localStorage.getItem(KEY); } catch (e) {}
+  try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'pl' || q === 'en') lang = q; } catch (e) {}
+  if (lang !== 'pl' && lang !== 'en') lang = /^pl\b/i.test(navigator.language || '') ? 'pl' : 'en';
+  window.__lang = lang;
+  window.__setLang = function (l) {
+    try { localStorage.setItem(KEY, l); } catch (e) {}
+    try { var u = new URL(location.href); u.searchParams.delete('lang'); history.replaceState(null, '', u); } catch (e) {}
+    location.reload();
+  };
+  window.__tr = function (s) { return s; };
+  // the language button in More (shell.html #langBtn): names the other language in that language
+  document.addEventListener('DOMContentLoaded', function () {
+    var b = document.getElementById('langBtn'); if (!b) return;
+    var to = lang === 'pl' ? 'en' : 'pl';
+    b.textContent = to === 'pl' ? 'Polski' : 'English';
+    b.setAttribute('lang', to);
+    b.setAttribute('aria-label', to === 'pl' ? 'Zmień język na polski' : 'Switch the language to English');
+    b.onclick = function () { window.__setLang(to); };
+  });
+  if (lang !== 'pl') return;
+  document.documentElement.lang = 'pl';
+
+  // Polish plural: 1 dom, 2-4 domy, 5+ domów (12-14 domów)
+  function pl(n, one, few, many) { n = Math.abs(+String(n).replace(/\s| /g, '').replace(',', '.')); if (n === 1) return one; var d = n % 10, h = n % 100; return d >= 2 && d <= 4 && (h < 12 || h > 14) ? few : many; }
+  function dec(s) { return String(s).replace(/(\d)\.(\d)/g, '$1,$2'); }
+
+  var EX = {
+    // ---------- start screen ----------
+    'Map of Warsaw': 'Mapa Warszawy',
+    'Warsaw': 'Warszawa',
+    'minutes ·': 'minut ·',
+    'minutes · Warsaw': 'minut · Warszawa',
+    '15 minutes · Warsaw': '15 minut · Warszawa',
+    'Everything you need, a short walk from home': 'Wszystko, czego potrzebujesz, blisko domu',
+    'A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only': 'Darmowa mapa do wyboru mieszkania w Warszawie: dla siebie, starszego rodzica albo osoby na wózku. Dla seniora tylko',
+    'about 14% of the city': 'około 14% miasta',
+    'has a pharmacy, a doctor, a park and a bus stop all within a short walk.': 'ma aptekę, lekarza, park i przystanek autobusowy w zasięgu krótkiego spaceru.',
+    'Who will live here?': 'Kto tu zamieszka?',
+    'Senior': 'Senior',
+    'Wheelchair': 'Na wózku',
+    'Choose myself': 'Własny wybór',
+    '75+, larger text': '75+, większy tekst',
+    'Pharmacy, doctor, park and a bus stop a short walk away. Larger text and buttons.': 'Apteka, lekarz, park i przystanek autobusowy blisko. Większy tekst i przyciski.',
+    'Step-free metro, doctor and shops nearby.': 'Metro bez schodów, lekarz i sklepy w pobliżu.',
+    'own wishes': 'własna lista',
+    'Pick yourself what must be close: shops, school, work…': 'Wybierz sam, co musi być blisko: sklepy, szkoła, praca…',
+    'Learn more': 'Dowiedz się więcej',
+    'Learn more: back to the first screen of the story': 'Dowiedz się więcej: wróć do pierwszego slajdu',
+    'A flat can look perfect and still be a bus ride from the pharmacy': 'Mieszkanie może wyglądać idealnie, a do apteki i tak trzeba jechać autobusem',
+    'Listings promise “good transport links” and stop there. For someone who walks slowly, the real question is simpler: what can I reach in a few minutes on foot?': 'Ogłoszenia obiecują „dobry dojazd” i na tym koniec. Dla kogoś, kto chodzi powoli, prawdziwe pytanie jest prostsze: dokąd dojdę w kilka minut?',
+    'Pick who will live there': 'Wybierz, kto tam zamieszka',
+    'A senior, a wheelchair user, or your own list. Each comes with walking limits you can change.': 'Senior, osoba na wózku albo własna lista. Każdy ma limity dojścia, które możesz zmienić.',
+    'See where everything fits': 'Zobacz, gdzie wszystko pasuje',
+    'The map lights up wherever every wish is within its walking limit, and names the largest areas.': 'Mapa podświetla miejsca, gdzie każdy warunek mieści się w swoim limicie dojścia, i podaje nazwy największych obszarów.',
+    'Check a flat from a listing': 'Sprawdź mieszkanie z ogłoszenia',
+    'Type its address to see which wishes it meets, and how many minutes each one is on foot.': 'Wpisz adres, żeby zobaczyć, które warunki spełnia i ile minut pieszo jest do każdego miejsca.',
+    'wishes are close': 'warunki blisko',
+    'Every place on the map is a real one': 'Każde miejsce na mapie jest prawdziwe',
+    'It checks': 'Mapa sprawdza',
+    'pharmacies,': 'aptek,',
+    'clinics and doctors,': 'przychodni i lekarzy,',
+    'green spaces and': 'terenów zielonych i',
+    'bus stops.': 'przystanków autobusowych.',
+    'All from OpenStreetMap, downloaded on 7 December 2026. For a senior, the largest areas that fit are Osiedle WSM Mokotów, Muranów II and Wyżyny-Wschód.': 'Wszystko z OpenStreetMap, pobrane 7 grudnia 2026. Dla seniora największe pasujące obszary to Osiedle WSM Mokotów, Muranów II i Wyżyny-Wschód.',
+    'Find your ideal place to live · Warsaw 15-minute city': 'Znajdź idealne miejsce do życia · Warszawa, miasto 15 minut',
+    'Map of Warsaw with the areas where everything is a short walk away lit in blue': 'Mapa Warszawy z obszarami, gdzie wszystko jest blisko, podświetlonymi na niebiesko',
+
+    // ---------- panel ----------
+    'Settings and results': 'Ustawienia i wyniki',
+    'Expand or collapse the panel': 'Rozwiń albo zwiń panel',
+    'Collapse or open the panel': 'Zwiń albo otwórz panel',
+    'Who?': 'Kto?',
+    'Own list': 'Własna lista',
+    'Check an address from a listing': 'Sprawdź adres z ogłoszenia',
+    'Check a flat from a listing': 'Sprawdź mieszkanie z ogłoszenia',
+    'Address of the flat from a listing': 'Adres mieszkania z ogłoszenia',
+    'Clear the address': 'Wyczyść adres',
+    'Clear': 'Wyczyść',
+    'Second flat to compare': 'Drugie mieszkanie do porównania',
+    'Address of a second flat to compare': 'Adres drugiego mieszkania do porównania',
+    'Compare with another flat': 'Porównaj z innym mieszkaniem',
+    'Check': 'Sprawdź',
+    'Compare': 'Porównaj',
+    'Result': 'Wynik',
+    'A short walk to': 'Blisko do',
+    'What must be a short walk away?': 'Co musi być blisko?',
+    'Tap one to start. The highlighted area appears with the first wish.': 'Dotknij jednego, żeby zacząć. Obszar pojawi się po pierwszym wyborze.',
+    'Add something that must be nearby': 'Dodaj coś, co musi być blisko',
+    '+ Add something nearby…': '+ Dodaj coś w pobliżu…',
+    'Kind of place': 'Rodzaj miejsca',
+    'Add work or another place': 'Dodaj pracę albo inne miejsce',
+    'Add work or another place…': 'Dodaj pracę albo inne miejsce…',
+    'Work or another place to reach': 'Praca albo inne miejsce, do którego jeździsz',
+    'Address, e.g. Rondo ONZ 1': 'Adres, np. Rondo ONZ 1',
+    'Add this address': 'Dodaj ten adres',
+    'Pick the place on the map': 'Wskaż miejsce na mapie',
+    'Pick on map': 'Wskaż na mapie',
+    'Work': 'Praca', 'Family': 'Rodzina', 'School': 'Szkoła', 'Place': 'Miejsce',
+    'Only places with a step-free entrance': 'Tylko miejsca z wejściem bez schodów',
+    'Untick to also include places nobody has checked yet. Map data on access is incomplete.': 'Odznacz, żeby uwzględnić też miejsca, których nikt jeszcze nie sprawdził. Dane o dostępności są niepełne.',
+    'Everything on your list is a short walk': 'Wszystko z Twojej listy jest blisko',
+    'Everything on your list is close': 'Wszystko z Twojej listy jest blisko',
+    'Nothing chosen yet. Pick who will live here, or add something below.': 'Nic jeszcze nie wybrano. Wybierz, kto tu zamieszka, albo dodaj coś poniżej.',
+    'Your own setup.': 'Twoje ustawienia.',
+    'Add categories below, or start from a template:': 'Dodaj kategorie poniżej albo zacznij od szablonu:',
+    'Flat': 'Mieszkanie', 'Office': 'Biuro', 'School run': 'Dojazd do szkoły', 'Campus': 'Kampus',
+    'Loading…': 'Wczytywanie…',
+    'loading…': 'wczytywanie…',
+    'Computing… · tap to cancel': 'Liczę… · dotknij, żeby przerwać',
+    'Cancel the calculation': 'Przerwij liczenie',
+    'Tap any spot on the map': 'Dotknij dowolnego miejsca na mapie',
+    'to see flat prices and what is close by.': ', żeby zobaczyć ceny mieszkań i co jest blisko.',
+    'Largest areas': 'Największe obszary',
+    'The area': 'Obszar',
+    'Unnamed area': 'Obszar bez nazwy',
+    'Ideal zone': 'Idealny obszar',
+    'Show fewer areas': 'Pokaż mniej obszarów',
+    'no price data': 'brak danych o cenach',
+    'Distance': 'Odległość', 'Travel time': 'Czas dojazdu', 'Exactly': 'Dokładnie',
+    'walking distance': 'odległość pieszo', 'straight line': 'w linii prostej',
+    'walking distance from this place': 'odległość pieszo od tego miejsca',
+    'straight line from this place': 'w linii prostej od tego miejsca',
+    'from busy roads': 'od ruchliwych ulic',
+    'Remove pin': 'Usuń pinezkę',
+    'On foot': 'Pieszo', 'Bicycle': 'Rowerem', 'Car': 'Samochodem',
+    'Any colour': 'Dowolny kolor', 'Custom zone colour': 'Własny kolor obszaru',
+    'Cobalt': 'Kobaltowy', 'Green': 'Zielony', 'Magenta': 'Purpurowy', 'Amber': 'Bursztynowy', 'Red': 'Czerwony',
+
+    // ---------- kinds of places ----------
+    'Pharmacy': 'Apteka', 'Clinic / doctor': 'Przychodnia / lekarz', 'Green space': 'Zieleń', 'Metro station': 'Stacja metra',
+    'Bus stop': 'Przystanek autobusowy', 'Tram stop': 'Przystanek tramwajowy', 'Train station (PKP / SKM / WKD)': 'Stacja kolejowa (PKP / SKM / WKD)',
+    'Grocery / supermarket': 'Sklep spożywczy / supermarket', 'Bike path': 'Droga rowerowa', 'Bike-share station (Veturilo)': 'Stacja roweru miejskiego (Veturilo)',
+    'Primary school': 'Szkoła podstawowa', 'Secondary school (liceum, technikum)': 'Szkoła średnia (liceum, technikum)', 'University / college': 'Uczelnia',
+    'Gym / fitness': 'Siłownia / fitness', 'Library': 'Biblioteka', 'Quiet: away from busy roads': 'Cisza: z dala od ruchliwych ulic', 'Flat price': 'Cena mieszkania', 'Pin': 'Pinezka',
+    'Doctor': 'Lekarz', 'Park': 'Park', 'Metro': 'Metro', 'Train': 'Pociąg', 'Groceries': 'Zakupy', 'Bike-share (Veturilo)': 'Rower miejski (Veturilo)',
+    'Secondary school': 'Szkoła średnia', 'University': 'Uczelnia', 'Gym': 'Siłownia', 'Quiet street': 'Cicha ulica',
+    'Tram': 'Tramwaj', 'Bus': 'Autobus', 'Shop': 'Sklep', 'Noise': 'Hałas', 'green space': 'teren zielony', 'green spaces': 'tereny zielone',
+    'busy road': 'ruchliwa ulica', 'railway line': 'linia kolejowa', 'airport runway': 'pas startowy lotniska',
+    'Entrance': 'Wejście', '· entrance': '· wejście',
+
+    // ---------- results, address ----------
+    'Walk from the door': 'Spacer od drzwi',
+    'Walk from the door, flat A and flat B': 'Spacer od drzwi, mieszkanie A i mieszkanie B',
+    'Send to family': 'Wyślij rodzinie',
+    'Check one flat': 'Sprawdź jedno mieszkanie',
+    'Details': 'Szczegóły',
+    'Exact distances': 'Dokładne odległości',
+    'Near the door': 'Przy drzwiach',
+    'Good for a senior': 'Dobre dla seniora',
+    'Good for a wheelchair user': 'Dobre dla osoby na wózku',
+    'Good: everything is close': 'Dobrze: wszystko jest blisko',
+    'Not everything is close': 'Nie wszystko jest blisko',
+    'Good: inside the highlighted area': 'Dobrze: w podświetlonym obszarze',
+    'Outside the highlighted area': 'Poza podświetlonym obszarem',
+    'Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep': 'Wynik bliskości: 50 = dokładnie na granicy każdego limitu, 100 = wszystko pod drzwiami',
+    'A and B are about even': 'A i B wypadają podobnie',
+    'Prices are about the same.': 'Ceny są podobne.',
+    '“—”: fewer than 10 flat sales within 500 m, so no price. Source: Rejestr Cen Nieruchomości (GUGiK).': '„—”: mniej niż 10 transakcji w promieniu 500 m, więc brak ceny. Źródło: Rejestr Cen Nieruchomości (GUGiK).',
+    ', cheaper': ', taniej', ', closer': ', bliżej', ', close enough': ', wystarczająco blisko', ', too far': ', za daleko',
+    'zł per m²': 'zł za m²',
+    'Straight-line distances.': 'Odległości w linii prostej.',
+    'Straight-line distances, not walking routes.': 'Odległości w linii prostej, nie trasy piesze.',
+    'no data': 'brak danych', 'too few sales nearby': 'za mało transakcji w pobliżu', 'in reach': 'w zasięgu', 'too far': 'za daleko', 'none': 'brak',
+    'inside the travel-time area': 'w obszarze dojazdu', 'outside the travel-time area': 'poza obszarem dojazdu',
+    'too few flat sales nearby to tell': 'za mało transakcji w pobliżu, żeby ocenić',
+    'none in the data': 'brak w danych', 'no such place in the data': 'brak takiego miejsca w danych',
+    'Met': 'Spełnione', 'Not met': 'Niespełnione', 'Missing': 'Brakuje', 'Missing:': 'Brakuje:',
+    '(no price known here)': '(brak ceny w tym miejscu)', '(none in the data)': '(brak w danych)',
+    'on foot': 'pieszo', 'sales nearby': 'transakcji w pobliżu', 'at least': 'co najmniej',
+    'This spot': 'To miejsce', 'Close': 'Zamknij', 'Address': 'Adres',
+    'The verdict uses exact distances; the drawn zone is made of tiles, so spots right at its border can differ by one tile.': 'Ocena używa dokładnych odległości; narysowany obszar składa się z kafelków, więc miejsca tuż przy granicy mogą się różnić o jeden kafelek.',
+    'This spot is within one tile of the zone border, so the map and this exact check can disagree.': 'To miejsce leży o jeden kafelek od granicy obszaru, więc mapa i ta dokładna ocena mogą się różnić.',
+    'Distances are exact, taken from the OpenStreetMap places loaded in this page.': 'Odległości są dokładne, liczone do miejsc z OpenStreetMap wczytanych na tej stronie.',
+    'Distances are exact, but taken from the built-in': 'Odległości są dokładne, ale liczone do wbudowanych',
+    'starter set': 'danych startowych',
+    '(generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.': '(wygenerowane miejsca, nie OpenStreetMap), więc ocena to tylko pokaz, dopóki nie wczytają się prawdziwe dane.',
+    'Demonstration data: the verdict uses the built-in starter set until live data loads.': 'Dane pokazowe: ocena używa wbudowanych danych startowych, dopóki nie wczytają się prawdziwe.',
+    'Map data is still loading. The verdict appears when it is ready.': 'Dane mapy jeszcze się wczytują. Ocena pojawi się, gdy będą gotowe.',
+    'Add at least one wish to check this address.': 'Dodaj co najmniej jeden warunek, żeby sprawdzić ten adres.',
+    'The address search is busy right now. Wait about a minute and try again.': 'Wyszukiwarka adresów jest teraz zajęta. Poczekaj około minuty i spróbuj ponownie.',
+    'The address search did not answer in time. Try again in a moment.': 'Wyszukiwarka adresów nie odpowiedziała na czas. Spróbuj za chwilę.',
+    'Could not look up the address. Check your internet connection (a VPN, an ad blocker or a firewall can block it).': 'Nie udało się wyszukać adresu. Sprawdź połączenie z internetem (może je blokować VPN, bloker reklam albo zapora).',
+    'This page is a local file, which sends no Referer; if the lookup keeps failing, open it through': 'Ta strona to plik lokalny, który nie wysyła nagłówka Referer; jeśli wyszukiwanie dalej nie działa, otwórz ją przez',
+    'This page is a local file, which sends no Referer; open it through': 'Ta strona to plik lokalny, który nie wysyła nagłówka Referer; otwórz ją przez',
+    'and try again.': 'i spróbuj ponownie.',
+    'Type an address first (street and number).': 'Najpierw wpisz adres (ulica i numer).',
+    'Looking up both addresses…': 'Szukam obu adresów…',
+    'Looking up the address…': 'Szukam adresu…',
+    'Found': 'Znaleziono',
+    'Nominatim found nothing for this text. Try the street and the house number, for example “Puławska 15”.': 'Nominatim nic nie znalazł dla tego tekstu. Wpisz ulicę i numer domu, np. „Puławska 15”.',
+    'Type a street and number, e.g. Rondo ONZ 1.': 'Wpisz ulicę i numer, np. Rondo ONZ 1.',
+    'Looking it up…': 'Szukam…',
+    'Not found. Try a street and number, or use Pick on map.': 'Nie znaleziono. Wpisz ulicę i numer albo użyj „Wskaż na mapie”.',
+    'Too many lookups. Wait a minute, or use Pick on map.': 'Za dużo wyszukiwań. Poczekaj minutę albo użyj „Wskaż na mapie”.',
+    'The address service did not answer. Use Pick on map instead.': 'Wyszukiwarka adresów nie odpowiedziała. Użyj „Wskaż na mapie”.',
+    'Click the map to place': 'Kliknij mapę, żeby umieścić',
+
+    // ---------- empty / errors ----------
+    'Add at least one wish.': 'Dodaj co najmniej jeden warunek.',
+    'No conditions selected.': 'Nie wybrano warunków.',
+    'Geometry error.': 'Błąd geometrii.',
+    'Geometry error. Try changing a distance slightly.': 'Błąd geometrii. Spróbuj lekko zmienić odległość.',
+    'The conditions hold only outside its boundary.': 'Warunki są spełnione tylko poza granicą miasta.',
+    'Loosen a distance or remove a condition; the map shows each condition’s own area (dashed).': 'Zwiększ odległość albo usuń warunek; mapa pokazuje osobno obszar każdego warunku (linią przerywaną).',
+    'Access data is incomplete: untick “Only places with a step-free entrance” to include places nobody has checked yet.': 'Dane o dostępności są niepełne: odznacz „Tylko miejsca z wejściem bez schodów”, żeby uwzględnić miejsca, których nikt jeszcze nie sprawdził.',
+    'Release the slider to see the easiest fix.': 'Puść suwak, żeby zobaczyć najprostszą poprawkę.',
+    'The clash starts with': 'Konflikt zaczyna się od',
+    'Nothing meets all the wishes': 'Żadne miejsce nie spełnia wszystkich warunków',
+    'No overlapping zone: the conditions exclude each other.': 'Brak wspólnego obszaru: warunki się wykluczają.',
+    'Easiest fix: let': 'Najprostsza poprawka:',
+    'Apply this fix': 'Zastosuj tę poprawkę',
+    'No small change fixes it. Remove one wish in the list below.': 'Mała zmiana nie pomoże. Usuń jeden warunek z listy poniżej.',
+    'Calculation cancelled.': 'Obliczenie przerwane.',
+    'The data set is large. Lower the distances, remove the bike-path condition, or change a slider to try again.': 'Danych jest dużo. Zmniejsz odległości, usuń warunek drogi rowerowej albo przesuń suwak, żeby spróbować ponownie.',
+    'Unexpected error.': 'Nieoczekiwany błąd.',
+    'Open the browser console (F12) for details.': 'Szczegóły w konsoli przeglądarki (F12).',
+    'Unexpected error while calculating.': 'Nieoczekiwany błąd podczas liczenia.',
+    'The calculation did not finish.': 'Obliczenie się nie skończyło.',
+    'Try again': 'Spróbuj ponownie',
+    'Recalculating the overlap…': 'Przeliczam część wspólną…',
+    'Waiting for the zone…': 'Czekam na obszar…',
+    'Not every place has been checked for step-free access yet, so the real highlighted area can be a little bigger.': 'Nie każde miejsce sprawdzono pod kątem wejścia bez schodów, więc prawdziwy obszar może być trochę większy.',
+    'Places nobody has checked are counted as step-free, so the real highlighted area can be smaller.': 'Miejsca, których nikt nie sprawdził, liczymy jako bez schodów, więc prawdziwy obszar może być mniejszy.',
+    'Polygon intersection failed (see console).': 'Błąd liczenia części wspólnej obszarów (szczegóły w konsoli).',
+    'Clipping to the area boundary failed (see console).': 'Błąd przycinania do granicy miasta (szczegóły w konsoli).',
+    'Libraries did not load': 'Nie wczytały się biblioteki',
+    'This page needs internet access to load Leaflet and Turf.js from public CDNs. Check your connection and reload.': 'Ta strona potrzebuje internetu, żeby wczytać Leaflet i Turf.js z publicznych serwerów. Sprawdź połączenie i odśwież stronę.',
+    'Smooth outlines for the whole city can take 10–60 s. Tap the “Computing” pill to cancel, or switch back to Tiles.': 'Gładkie krawędzie dla całego miasta liczą się 10–60 s. Dotknij „Liczę”, żeby przerwać, albo wróć do kafelków.',
+
+    // ---------- near misses, places list ----------
+    'Add at least 3 wishes to see areas that miss one.': 'Dodaj co najmniej 3 warunki, żeby zobaczyć obszary, którym brakuje jednego.',
+    'Near misses unavailable: a condition has no matching places in the data.': 'Prawie pasujące obszary niedostępne: dla jednego warunku nie ma miejsc w danych.',
+    'Missing only:': 'Brakuje tylko:',
+    'Missing just one wish:': 'Brakuje tylko jednego warunku:',
+    'The first line is the biggest bottleneck — relaxing that condition adds the most area.': 'Pierwszy wiersz to największe ograniczenie — poluzowanie tego warunku doda najwięcej obszaru.',
+    'No area misses just one wish.': 'Żadnemu obszarowi nie brakuje tylko jednego warunku.',
+    'No name on the map': 'Bez nazwy na mapie',
+    'Classification uncertain:': 'Niepewna klasyfikacja:',
+    'None inside the highlighted area; the nearest ones are just outside it.': 'Żadnego w podświetlonym obszarze; najbliższe są tuż obok.',
+    'not step-free': 'ze schodami', 'partly step-free': 'częściowo bez schodów', 'type uncertain': 'typ niepewny',
+    'Only bike paths or pins are active; they have no listable places.': 'Aktywne są tylko drogi rowerowe albo pinezki; nie mają miejsc do wypisania.',
+    'no busy road in the data': 'brak ruchliwej ulicy w danych',
+    'Places in the highlighted area': 'Miejsca w podświetlonym obszarze',
+    'Waiting for the result…': 'Czekam na wynik…',
+
+    // ---------- More ----------
+    'More': 'Więcej',
+    'More: swap your flat, places, map look, share': 'Więcej: zamiana mieszkania, miejsca, wygląd mapy, udostępnianie',
+    'Back': 'Wróć',
+    'Zoom in': 'Przybliż', 'Zoom out': 'Oddal',
+    'Hide places': 'Ukryj miejsca', 'Show places': 'Pokaż miejsca',
+    'Hide all place markers': 'Ukryj wszystkie znaczniki miejsc', 'Show place markers': 'Pokaż znaczniki miejsc',
+    'Places': 'Miejsca',
+    'Switch to light mode': 'Przełącz na tryb jasny', 'Switch to dark mode': 'Przełącz na tryb ciemny',
+    'Selling your flat? See what you can buy': 'Sprzedajesz mieszkanie? Zobacz, co możesz kupić',
+    'Sell the flat you have and buy one where every wish is met: see how much money is left, or how much more you need.': 'Sprzedaj obecne mieszkanie i kup takie, gdzie każdy warunek jest spełniony: zobacz, ile pieniędzy zostanie albo ile brakuje.',
+    'Current flat, e.g. ul. Puławska 300': 'Obecne mieszkanie, np. ul. Puławska 300',
+    'Address of the flat you have now': 'Adres mieszkania, które masz teraz',
+    'Count': 'Policz', 'Now, m²': 'Teraz, m²', 'New, m²': 'Nowe, m²',
+    'Swap your flat': 'Zamień mieszkanie', 'Swap': 'Zamiana', 'Current flat': 'Obecne mieszkanie', 'Value': 'Wartość', 'Your flat now': 'Twoje mieszkanie teraz',
+    'You keep a quarter of the money or more': 'Zostaje Ci ćwierć pieniędzy albo więcej',
+    'You keep some money': 'Zostaje Ci trochę pieniędzy',
+    'Up to 10% short': 'Brakuje do 10%',
+    'There is no highlighted area right now, so there is nothing to swap into. Loosen a wish to see prices.': 'Teraz nie ma podświetlonego obszaru, więc nie ma na co zamienić. Poluzuj warunek, żeby zobaczyć ceny.',
+    'The highlighted area has too few flat sales (fewer than 10 within 500 m of any spot) to compare prices.': 'W podświetlonym obszarze jest za mało transakcji (mniej niż 10 w promieniu 500 m od każdego miejsca), żeby porównać ceny.',
+    'Type the address of the flat you have now (street and number).': 'Wpisz adres mieszkania, które masz teraz (ulica i numer).',
+    'Type both sizes in m², between 12 and 400.': 'Wpisz oba metraże w m², od 12 do 400.',
+    'you keep': 'zostaje', 'short by': 'brakuje',
+    'On the map:': 'Na mapie:', 'dark teal tiles': 'ciemne turkusowe kafelki', 'light teal': 'jasne turkusowe',
+    '= you keep a quarter of the money or more,': '= zostaje ćwierć pieniędzy albo więcej,', '= you keep some,': '= zostaje trochę,', '= up to 10% short.': '= brakuje do 10%.',
+    'short. Try fewer m² or loosen a wish.': 'brakuje. Spróbuj mniej m² albo poluzuj warunek.',
+    'How the map looks': 'Wygląd mapy',
+    'Colour of the highlighted area': 'Kolor podświetlonego obszaru',
+    'Show places on the map': 'Pokaż miejsca na mapie',
+    'Fade the rest of the map': 'Przyciemnij resztę mapy',
+    'For experts': 'Dla zaawansowanych',
+    'Distances are walking distances': 'Odległości liczone pieszo',
+    'Off: straight-line distances.': 'Wyłączone: odległości w linii prostej.',
+    'Wheelchair filter': 'Filtr dla wózka', 'Off': 'Wyłączony', 'Strict': 'Ścisły', 'Optimistic': 'Optymistyczny',
+    "Strict keeps only places tagged wheelchair=yes. Optimistic also keeps untagged places and drops only 'no' and 'limited'. Green spaces and bike paths are never filtered.": 'Ścisły zostawia tylko miejsca oznaczone wheelchair=yes. Optymistyczny zostawia też miejsca bez oznaczenia i odrzuca tylko „no” i „limited”. Tereny zielone i drogi rowerowe nie są filtrowane.',
+    'Grid with letters and numbers (2 km squares)': 'Siatka z literami i cyframi (kwadraty 2 km)',
+    'Detail level': 'Dokładność', 'Detail level (tile size); finer is slower': 'Dokładność (rozmiar kafelka); dokładniej znaczy wolniej',
+    'Outline': 'Krawędź', 'Tiles': 'Kafelki', 'Smooth': 'Gładko',
+    'Tiles: built from hexagons, fast. Smooth: rounded outline, slower with many conditions.': 'Kafelki: z sześciokątów, szybko. Gładko: zaokrąglona krawędź, wolniej przy wielu warunkach.',
+    'Map colour strength': 'Intensywność kolorów mapy',
+    "Show each wish's own area": 'Pokaż osobno obszar każdego warunku',
+    'Normally only the highlighted area where all wishes are met is drawn.': 'Zwykle rysowany jest tylko obszar, gdzie spełnione są wszystkie warunki.',
+    'Show areas that miss one wish': 'Pokaż obszary, którym brakuje jednego warunku',
+    'Works with 3 or more wishes.': 'Działa przy 3 lub więcej warunkach.',
+    'Share with family': 'Udostępnij rodzinie',
+    'Copy link to this map': 'Skopiuj link do tej mapy',
+    'Download area file': 'Pobierz plik obszaru',
+    'The link opens this exact map with the same wishes. Tip: tap any spot on the map to see which wishes it meets.': 'Link otwiera dokładnie tę mapę z tymi samymi warunkami. Wskazówka: dotknij dowolnego miejsca na mapie, żeby zobaczyć, które warunki spełnia.',
+    'Link copied.': 'Link skopiowany.', 'Copy this link:': 'Skopiuj ten link:',
+    'This link only works on your computer (the page is a local file). Host the page to share it with others.': 'Ten link działa tylko na Twoim komputerze (strona to plik lokalny). Opublikuj stronę, żeby udostępnić ją innym.',
+    'Download failed:': 'Pobieranie nie powiodło się:', '(downloads are blocked inside some previews).': '(niektóre podglądy blokują pobieranie).',
+    'About the data': 'O danych',
+    'The address is looked up on OpenStreetMap only when you press Check. It is not saved.': 'Adres jest wyszukiwany w OpenStreetMap tylko po naciśnięciu „Sprawdź”. Nie jest zapisywany.',
+    'The places come from OpenStreetMap, a free map of the world made by volunteers, for all of Warsaw. Walking times assume an easy pace of 4.5 km/h. Some places may be missing or out of date, so look at a flat on site before you decide.': 'Miejsca pochodzą z OpenStreetMap, darmowej mapy świata tworzonej przez wolontariuszy, dla całej Warszawy. Czas dojścia zakłada spokojne tempo 4,5 km/h. Niektórych miejsc może brakować albo mogą być nieaktualne, więc obejrzyj mieszkanie na miejscu, zanim zdecydujesz.',
+    'This is a guide for choosing where to look, not medical, legal or housing advice.': 'To pomoc w wyborze, gdzie szukać, a nie porada medyczna, prawna ani mieszkaniowa.',
+    'Real travel times (OpenRouteService key)': 'Prawdziwe czasy dojazdu (klucz OpenRouteService)',
+    'OpenRouteService API key (optional)': 'Klucz API OpenRouteService (opcjonalny)',
+    'Places measured by travel time use a straight-line estimate (walk 4.5 km/h, wheelchair 3.6 km/h, bicycle 14 km/h, car 24 km/h door to door). With a free ORS key the app requests real isochrones instead. The key stays in memory only.': 'Miejsca mierzone czasem dojazdu używają szacunku w linii prostej (pieszo 4,5 km/h, wózek 3,6 km/h, rower 14 km/h, samochód 24 km/h od drzwi do drzwi). Z darmowym kluczem ORS aplikacja pobiera prawdziwe izochrony. Klucz jest trzymany tylko w pamięci.',
+    'Method.': 'Metoda.',
+    'Walking minutes assume 4.5 km/h. A walking distance becomes a straight-line radius divided by 1.3, a rule of thumb rather than a routed path. Metro is measured from subway entrances. Parks are measured from their outline; private parks and outlines under 0.5 ha are ignored. “Quiet” keeps a straight-line distance from busy roads (motorway, expressway, primary and secondary streets), railway lines and Chopin airport runways (always at least 3 km); roads and tracks in tunnels are ignored. It is a proxy, not a measured noise map. Timetables are not used. The highlighted area is built from hexagonal tiles, so its area and border are exact to about one tile. This is a screening tool, not medical, legal or housing advice: check accessibility on site.': 'Minuty pieszo zakładają 4,5 km/h. Odległość pieszo zamieniamy na promień w linii prostej podzielony przez 1,3: to reguła kciuka, nie wyznaczona trasa. Metro liczymy od wejść do stacji. Parki liczymy od ich granicy; parki prywatne i tereny poniżej 0,5 ha pomijamy. „Cisza” to odległość w linii prostej od ruchliwych ulic (autostrady, drogi ekspresowe, ulice główne i zbiorcze), linii kolejowych i pasów lotniska Chopina (zawsze co najmniej 3 km); drogi i tory w tunelach pomijamy. To przybliżenie, nie zmierzona mapa hałasu. Rozkłady jazdy nie są używane. Podświetlony obszar składa się z sześciokątnych kafelków, więc jego powierzchnia i granica są dokładne do około jednego kafelka. To narzędzie do wstępnego wyboru, nie porada medyczna, prawna ani mieszkaniowa: dostępność sprawdź na miejscu.',
+    'Data © OpenStreetMap contributors (ODbL) · geometry: Turf.js · map: Leaflet · optional isochrones: OpenRouteService.': 'Dane © autorzy OpenStreetMap (ODbL) · geometria: Turf.js · mapa: Leaflet · opcjonalne izochrony: OpenRouteService.',
+    'Start over': 'Zacznij od nowa',
+    'Start over? Your wishes and addresses will be cleared.': 'Zacząć od nowa?\n\nTwoje warunki i adresy zostaną usunięte.',
+
+    // ---------- data, map tiles ----------
+    'The street map cannot be shown.': 'Nie da się pokazać mapy ulic.',
+    'This page runs': 'Ta strona działa',
+    'inside a preview pane': 'w okienku podglądu',
+    '(for example a file preview in a chat app), and such panes block images and requests to other sites. The zones and the list still work; only the background is missing.': '(np. podgląd pliku w czacie), a takie okienka blokują obrazki i połączenia z innymi stronami. Obszary i lista działają; brakuje tylko tła mapy.',
+    'The places and the highlighted area still work; only the street map behind them is missing. Check your internet connection (a VPN, an ad blocker or a firewall can block it), then try again.': 'Miejsca i podświetlony obszar działają; brakuje tylko mapy ulic w tle. Sprawdź połączenie z internetem (może je blokować VPN, bloker reklam albo zapora), potem spróbuj ponownie.',
+    'Fix:': 'Rozwiązanie:',
+    'download the file and open it in a normal Chrome / Edge / Firefox tab (or run': 'pobierz plik i otwórz go w zwykłej karcie Chrome / Edge / Firefox (albo uruchom',
+    'in its folder and open': 'w jego folderze i otwórz',
+    'in this folder and open': 'w tym folderze i otwórz',
+    'Try the map again': 'Spróbuj ponownie wczytać mapę',
+    'tiles loaded': 'kafelki wczytane', 'selected manually': 'wybrane ręcznie',
+    'all sources failed — tiles blocked or unreachable': 'żadne źródło nie działa — kafelki zablokowane albo niedostępne',
+    'Opened as a local file.': 'Otwarto jako plik lokalny.',
+    "OpenStreetMap's tile servers need a Referer, which file pages do not send. Most reliable fix: run": 'Serwery kafelków OpenStreetMap wymagają nagłówka Referer, którego pliki lokalne nie wysyłają. Najpewniejsze rozwiązanie: uruchom',
+    'optional, free — carto.com/basemaps/apikey': 'opcjonalny, darmowy — carto.com/basemaps/apikey',
+    'Map tiles:': 'Kafelki mapy:', 'Basemap': 'Mapa w tle', 'CARTO key': 'Klucz CARTO',
+    'Esri World Street Map (no key needed)': 'Esri World Street Map (bez klucza)',
+    'OpenStreetMap standard (needs a Referer: open via http://localhost)': 'OpenStreetMap standard (wymaga nagłówka Referer: otwórz przez http://localhost)',
+    'CARTO Voyager (your free API key)': 'CARTO Voyager (Twój darmowy klucz API)',
+    'Offline snapshot file (snapshot.js)': 'Plik z zapisanymi danymi (snapshot.js)',
+    'Live OpenStreetMap (Overpass)': 'OpenStreetMap na żywo (Overpass)',
+    'Browser cache': 'Pamięć przeglądarki',
+    'Built-in OpenStreetMap snapshot for all of Warsaw': 'Wbudowane dane OpenStreetMap dla całej Warszawy',
+    '(OpenStreetMap data)': '(dane OpenStreetMap)',
+    'Starter data, not real places.': 'Dane startowe, nie prawdziwe miejsca.',
+    "So that the map works at once on any device, these places were generated along Mokotów's main streets: positions and names are approximate and are not from OpenStreetMap. The app is asking Overpass for the real data in the background and replaces this set when it arrives. Do not use these results for real decisions.": 'Żeby mapa działała od razu na każdym urządzeniu, te miejsca wygenerowano wzdłuż głównych ulic Mokotowa: położenie i nazwy są przybliżone i nie pochodzą z OpenStreetMap. Aplikacja pobiera w tle prawdziwe dane z Overpass i podmieni je, gdy przyjdą. Nie podejmuj na tej podstawie prawdziwych decyzji.',
+    'Fetching…': 'Pobieranie…', 'Fetch live OpenStreetMap data': 'Pobierz aktualne dane OpenStreetMap',
+    'Data source:': 'Źródło danych:', 'Save offline snapshot': 'Zapisz dane offline', 'Clear cached data': 'Wyczyść zapisane dane',
+    'Overpass blocked or no data? Load a file instead': 'Overpass zablokowany albo brak danych? Wczytaj plik',
+    'Open': 'Otwórz', "overpass-turbo.eu with this app's query filled in": 'overpass-turbo.eu z zapytaniem tej aplikacji',
+    'copy the query': 'skopiuj zapytanie', 'and paste it there).': 'i wklej je tam).', 'In Export, then Data, choose': 'W menu Export, potem Data, wybierz',
+    'and save the': 'i zapisz plik', 'file (not GeoJSON).': '(nie GeoJSON).', 'Choose the file here:': 'Wybierz plik tutaj:',
+    'The page starts from the OpenStreetMap snapshot built into this file (or a newer one saved in this browser). Nothing waits for the network; “Fetch live” replaces it with today\'s data.': 'Strona startuje z danymi OpenStreetMap wbudowanymi w ten plik (albo nowszymi, zapisanymi w tej przeglądarce). Nic nie czeka na sieć; „Pobierz aktualne” podmienia je na dzisiejsze.',
+    'Cached data cleared. Reload the page (or open it as index.html?nocache).': 'Zapisane dane wyczyszczone. Odśwież stronę (albo otwórz ją jako index.html?nocache).',
+    'Query copied.': 'Zapytanie skopiowane.', 'Copy failed — open the link above instead.': 'Nie udało się skopiować — otwórz link powyżej.',
+    'Imported file:': 'Wczytany plik:', 'Could not use the file:': 'Nie można użyć pliku:', 'Could not create the snapshot:': 'Nie udało się zapisać danych:',
+    'Real OpenStreetMap data arrived and replaced the starter set. Zones were recalculated.': 'Przyszły prawdziwe dane OpenStreetMap i zastąpiły dane startowe. Obszary przeliczone od nowa.',
+    'The built-in starter set stays in use.': 'Zostają wbudowane dane startowe.',
+    'Keeping the data already loaded.': 'Zostają już wczytane dane.',
+    'No data is loaded — use “Load a file instead” below.': 'Brak danych — użyj „Wczytaj plik” poniżej.',
+    'Trying again in a minute.': 'Ponowna próba za minutę.',
+    'Press “Fetch live OpenStreetMap data” to try again.': 'Naciśnij „Pobierz aktualne dane OpenStreetMap”, żeby spróbować ponownie.',
+    'You are inside an embedded preview, which usually blocks requests to other sites — open the file in a normal browser tab.': 'Jesteś w osadzonym podglądzie, który zwykle blokuje połączenia z innymi stronami — otwórz plik w zwykłej karcie przeglądarki.',
+    'No map data loaded.': 'Nie wczytano danych mapy.',
+    'Fetch live OpenStreetMap data or load a file (“Data, map tiles & method” at the bottom of this panel).': 'Pobierz aktualne dane OpenStreetMap albo wczytaj plik („Dane, kafelki mapy i metoda” na dole panelu).',
+    'No saved data and the built-in starter set could not be read.': 'Brak zapisanych danych, a wbudowanych danych startowych nie da się odczytać.',
+    'This snapshot was downloaded for a different map area: fetch live data.': 'Te dane pobrano dla innego obszaru mapy: pobierz aktualne dane.',
+    'Object counts & accessibility tags': 'Liczba obiektów i oznaczenia dostępności',
+    'OSM accessibility tagging is incomplete: “Strict” hides every place without a tag, “Optimistic” keeps them.': 'Oznaczenia dostępności w OSM są niepełne: „Ścisły” ukrywa każde miejsce bez oznaczenia, „Optymistyczny” je zostawia.',
+    'none loaded': 'nic nie wczytano',
+    'Bike paths: cycleways and designated paths (street lanes not downloaded).': 'Drogi rowerowe: drogi i ścieżki dla rowerów (pasy na jezdni nie są pobierane).',
+    'Metro: no entrance information in this data.': 'Metro: brak informacji o wejściach w tych danych.',
+    'Schools in this old data were sorted by name only (no isced:level); unclear ones are marked uncertain (and listed as primary when there is no evidence).': 'Szkoły w tych starych danych posortowano tylko po nazwie (bez isced:level); niejasne oznaczono jako niepewne (i wypisano jako podstawowe, gdy brak dowodów).',
+    'This data was saved before buses and trams were separated: all its stops are treated as bus stops.': 'Te dane zapisano, zanim rozdzielono autobusy i tramwaje: wszystkie przystanki liczą się jako autobusowe.',
+    'step-free': 'bez schodów', 'active': 'aktywne', '(or': '(albo', 'In': 'W', 'up to': 'do', 'or': 'albo', 'and': 'i', 'of': 'z', 'to': 'do', 'by': 'przez', 'at': 'w',
+    'cobalt': 'kobaltowy', 'green': 'zielony', 'magenta': 'purpurowy', 'amber': 'bursztynowy', 'red': 'czerwony',
+    ', close enough, closer': ', wystarczająco blisko, bliżej', ', too far, closer': ', za daleko, bliżej',
+    ', cheaper, closer': ', taniej, bliżej',
+    'raw data directly from Overpass API': 'raw data directly from Overpass API',
+    'OpenStreetMap France': 'OpenStreetMap France'
+  };
+
+  var PAT = [
+    [/^(\d+) m \(default\)$/, '$1 m (domyślnie)'],
+    [/^up to (.+)$/, function (m, a) { return 'do ' + a; }],
+    [/^(\d+) of (\d+)$/, '$1 z $2'],
+    [/^entrance (\w+)$/, 'wejście $1'],
+    [/^· (\d+)% untagged$/, '· $1% bez oznaczenia'],
+    [/^Metro: (\d+) subway entrances are used \((\d+) station points in the data are not\)\.$/, 'Metro: liczymy $1 wejść do stacji (a nie $2 punktów stacji z danych).'],
+    [/^Metro: OSM has no subway entrances here, so (\d+) station points are used\.$/, 'Metro: OSM nie ma tu wejść do stacji, więc liczymy $1 punktów stacji.'],
+    [/^Education: (\d+) universities \/ colleges; schools sorted by isced:level (\d+), by name (\d+), uncertain (\d+) \(flagged in popups and lists; with no evidence at all they are listed as primary\)\.$/, 'Edukacja: $1 uczelni; szkoły według isced:level $2, według nazwy $3, niepewne $4 (oznaczone w opisach i listach; bez żadnych dowodów wypisane jako podstawowe).'],
+    [/^Parks ignored: (\d+) closed outlines under ([\d.]+) ha, (\d+) tagged private \/ no access\.(.*)$/, function (m, a, b, c, d) { return 'Pominięte parki: ' + a + ' zamkniętych terenów poniżej ' + dec(b) + ' ha, ' + c + ' oznaczonych jako prywatne / bez wstępu.' + (d ? ' ' + t(d.trim()) : ''); }],
+    [/^(.+) metres$/, function (m, a) { return t(a) + ': metry'; }],
+    [/^About (\d+)% of (.+) fits: (\d+) areas? where all (\d+) wish(?:es)? (?:are|is) a short walk away\.$/, function (m, p, a, n, w) { return 'Około ' + p + '% ' + (a === 'Warsaw' ? 'Warszawy' : t(a)) + ' pasuje: ' + n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów') + ', gdzie ' + (w === '1' ? 'Twój warunek jest' : 'wszystkie ' + w + ' ' + pl(w, 'warunek', 'warunki', 'warunków') + ' są') + ' blisko.'; }],
+    [/^(.+): (\d+) areas? where all (\d+) wish(?:es)? (?:are|is) a short walk away\.$/, function (m, a, n, w) { return t(a) + ': ' + n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów') + ', gdzie wszystkie warunki są blisko.'; }],
+    [/^Address (A|B)$/, 'Adres $1'],
+    [/^, you keep (.+)$/, ', zostaje $1'],
+    [/^, short by (.+)$/, ', brakuje $1'],
+    [/^([−-]?[\d.,]+) mln zł$/, function (m, a) { return dec(a) + ' mln zł'; }],
+    [/^: (.+)$/, function (m, a) { return ': ' + t(a); }],
+    // numbers with units, scores, counts
+    [/^≈ ([\d.,\s]+) km²$/, function (m, a) { return '≈ ' + dec(a) + ' km²'; }],
+    [/^≈ ([\d.,\s]+) mln zł$/, function (m, a) { return '≈ ' + dec(a) + ' mln zł'; }],
+    [/^([\d.,]+) mln zł$/, function (m, a) { return dec(a) + ' mln zł'; }],
+    [/^(\d+) of (\d+) close$/, '$1 z $2 blisko'],
+    [/^(\d+) of (\d+) close ·$/, '$1 z $2 blisko ·'],
+    [/^(\d+) of (\d+) wishes are close$/, '$1 z $2 warunków blisko'],
+    [/^(\d+) of (\d+) wishes met vs (\d+) · score (\d+) vs (\d+)$/, '$1 z $2 warunków spełnionych wobec $3 · wynik $4 do $5'],
+    [/^(A|B) is the better fit$/, '$1 pasuje lepiej'],
+    [/^Flat (A|B): score$/, 'Mieszkanie $1: wynik'],
+    [/^(A|B) is about (\d+)% cheaper per m²\.$/, '$1 jest o około $2% tańsze za m².'],
+    [/^(A|B): $/, '$1: '],
+    [/^within (\d+) min$/, 'do $1 min'],
+    [/^wanted within (\d+) min$/, 'chciane do $1 min'],
+    [/^(.+) · wanted within (\d+) min$/, function (m, a, b) { return t(a) + ' · chciane do ' + b + ' min'; }],
+    [/^wanted up to (.+)$/, 'chciane do $1'],
+    [/^walk, (.+)$/, 'pieszo, $1'],
+    [/^nearest (.+)$/, 'najbliżej: $1'],
+    [/^Nearest (.+)$/, function (m, a) { return 'Najbliżej: ' + t(a); }],
+    [/^at least (.+)$/, 'co najmniej $1'],
+    [/^(\d+) sales nearby$/, function (m, n) { return n + ' ' + pl(n, 'transakcja', 'transakcje', 'transakcji') + ' w pobliżu'; }],
+    [/^(\d+) areas?$/, function (m, n) { return n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów'); }],
+    [/^(\d+) areas? · ≈ ([\d.,]+) km²$/, function (m, n, a) { return n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów') + ' · ≈ ' + dec(a) + ' km²'; }],
+    [/^(\d+) areas? fits? · Largest: (.+)$/, function (m, n, a) { return n + ' ' + pl(n, 'obszar pasuje', 'obszary pasują', 'obszarów pasuje') + ' · Największy: ' + a.replace(/, about ([\d\s ]+) zł\/m²$/, ', około $1 zł/m²'); }],
+    [/^(\d+) areas? fits?$/, function (m, n) { return n + ' ' + pl(n, 'obszar pasuje', 'obszary pasują', 'obszarów pasuje'); }],
+    [/^Show (\d+) more areas?$/, function (m, n) { return 'Pokaż ' + n + ' ' + pl(n, 'kolejny obszar', 'kolejne obszary', 'kolejnych obszarów'); }],
+    [/^of Warsaw has all (\d+) wishes a short walk away$/, 'Warszawy ma wszystkie $1 warunki blisko'],
+    [/^of Warsaw has your wish a short walk away$/, 'Warszawy ma Twój warunek blisko'],
+    [/^of (.+) has all (\d+) wishes a short walk away$/, function (m, a, n) { return t(a) + ' ma ' + pl(n, 'swój warunek', 'wszystkie ' + n + ' warunki', 'wszystkie ' + n + ' warunków') + ' blisko'; }],
+    [/^of (.+) has your wish a short walk away$/, function (m, a) { return t(a) + ' ma Twój warunek blisko'; }],
+    [/^About (\d+)% of (.+) fits$/, function (m, n, a) { return 'Około ' + n + '% ' + (a === 'Warsaw' ? 'Warszawy' : a) + ' pasuje'; }],
+    [/^(\d+) min$/, '$1 min'],
+    [/^(\d+) m$/, '$1 m'],
+    [/^\((\d+) min walk\)$/, '($1 min pieszo)'],
+    [/^\(about (\d+) min walk\)$/, '(około $1 min pieszo)'],
+    [/^(\d+) min walk$/, '$1 min pieszo'],
+    [/^(.+) straight-line · ≈ (.+) on foot$/, '$1 w linii prostej · ≈ $2 pieszo'],
+    [/^\((.+) straight-line\)$/, '($1 w linii prostej)'],
+    [/^(.+) on foot$/, '$1 pieszo'],
+    [/^(.+) too far$/, '$1 za daleko'],
+    [/^(.+) too close$/, '$1 za blisko'],
+    [/^(.+) away$/, function (m, a) { return /^[\d≈]/.test(a) ? a + ' dalej' : m; }],
+    [/^\(limit (.+)\)$/, function (m, a) { return '(limit ' + t(a) + ')'; }],
+    [/^≤ (.+)$/, function (m, a) { return '≤ ' + t(a); }],
+    [/^(\d+) m on foot$/, '$1 m pieszo'],
+    [/^(\d+) m straight-line$/, '$1 m w linii prostej'],
+    [/^median (.+) zł\/m² \((.+)\)$/, 'mediana $1 zł/m² ($2)'],
+    [/^(.+) zł\/m² over$/, '$1 zł/m² za drogo'],
+    [/^\((.+) zł\/m² over\)$/, '($1 zł/m² za drogo)'],
+    [/^Within 500 m: (.+)$/, function (m, a) { return 'W promieniu 500 m: ' + a.split(', ').map(t).join(', '); }],
+    [/^Outside (.+)$/, function (m, a) { return 'Poza: ' + t(a); }],
+    [/^This map only checks places inside (.+)\.$/, function (m, a) { return 'Ta mapa sprawdza tylko miejsca w granicach: ' + t(a) + '.'; }],
+    [/^This address is outside (.+), which is the only area this app evaluates\.$/, function (m, a) { return 'Ten adres leży poza obszarem: ' + t(a) + '. Aplikacja ocenia tylko ten obszar.'; }],
+    [/^Address (A and B are|A is|B is) outside (.+), which is the only area this app evaluates\.$/, function (m, w, a) { return (w === 'A and B are' ? 'Adresy A i B leżą' : 'Adres ' + w.charAt(0) + ' leży') + ' poza obszarem: ' + t(a) + '. Aplikacja ocenia tylko ten obszar.'; }],
+    [/^Nothing qualifies inside (.+)\.$/, function (m, a) { return 'Nic nie pasuje w granicach: ' + t(a) + '.'; }],
+    [/^No place in (.+) has everything close at once\. The map shows each wish’s own area \(dashed\), so you can see what clashes\.$/, function (m, a) { return 'Żadne miejsce w granicach: ' + t(a) + ' nie ma wszystkiego blisko naraz. Mapa pokazuje osobno obszar każdego warunku (linią przerywaną), więc widać, co się wyklucza.'; }],
+    [/^No (.+) found in the loaded data\.$/, function (m, a) { return 'Brak w danych: ' + t(a) + '.'; }],
+    [/^Or remove (.+)$/, function (m, a) { return 'Albo usuń: ' + t(a); }],
+    [/^Remove (.+)$/, function (m, a) { return 'Usuń: ' + t(a); }],
+    [/^(.+) Always check the entrance and the way there on site\.$/, function (m, a) { return t(a) + ' Zawsze sprawdź na miejscu wejście i drogę do niego.'; }],
+    [/^Filter: (.+)\. Try changing its distance slightly\.$/, function (m, a) { return 'Warunek: ' + t(a) + '. Spróbuj lekko zmienić jego odległość.'; }],
+    [/^Computing… (\d+) s · tap to cancel$/, 'Liczę… $1 s · dotknij, żeby przerwać'],
+    [/^(\d+) tile requests failed$/, function (m, n) { return n + ' ' + pl(n, 'kafelek się nie wczytał', 'kafelki się nie wczytały', 'kafelków się nie wczytało'); }],
+    [/^no tiles within (\d+) s$/, 'brak kafelków przez $1 s'],
+    [/^(\S+): (.+)\. Switched automatically\.$/, '$1: $2. Przełączono automatycznie.'],
+    [/^(\d+) zł\/m²$/, '$1 zł/m²'],
+    [/^Flat price: median of (\d+) real flat sales within (\d+) m, (\d{4})–(\d{4})\. Source: Rejestr Cen Nieruchomości \(GUGiK\)\.$/, 'Cena mieszkania: mediana z $1 prawdziwych transakcji w promieniu $2 m, $3–$4. Źródło: Rejestr Cen Nieruchomości (GUGiK).'],
+    [/^Median of real flat sales within (\d+) m, (\d{4})–(\d{4}) \((\d+) sales near A, (\d+) near B\)\. Source: Rejestr Cen Nieruchomości \(GUGiK\)\.$/, 'Mediana prawdziwych transakcji w promieniu $1 m, $2–$3 ($4 transakcji przy A, $5 przy B). Źródło: Rejestr Cen Nieruchomości (GUGiK).'],
+    [/^Score 0–100: 50 means exactly at every limit, 100 means everything on the doorstep\. The tinted value is closer\. (.*) Screening only: check both places on site\.$/, function (m, a) { return 'Wynik 0–100: 50 to dokładnie na granicy każdego limitu, 100 to wszystko pod drzwiami. Podświetlona wartość jest bliżej. ' + t(a) + ' To tylko wstępna ocena: sprawdź oba miejsca na miejscu.'; }],
+    [/^Distances “on foot” are estimates \(straight-line × ([\d.]+)\)\.$/, function (m, a) { return 'Odległości „pieszo” to szacunek (linia prosta × ' + dec(a) + ').'; }],
+    [/^“On foot” is an estimate \(straight-line × ([\d.]+)\), not a routed walk\.$/, function (m, a) { return '„Pieszo” to szacunek (linia prosta × ' + dec(a) + '), nie wyznaczona trasa.'; }],
+    [/^(.*) Screening only: check the place on site\.$/, function (m, a) { return t(a) + ' To tylko wstępna ocena: sprawdź miejsce na miejscu.'; }],
+    [/^(.+): no address found for this text\. Try the street and the house number, for example “Puławska 15”\.$/, '$1: nie znaleziono adresu dla tego tekstu. Wpisz ulicę i numer domu, np. „Puławska 15”.'],
+    [/^(.+): found$/, '$1: znaleziono'],
+    [/^, but it lies outside the area this app has data for \((.+)\)\.$/, function (m, a) { return ', ale leży poza obszarem, dla którego aplikacja ma dane (' + t(a) + ').'; }],
+    [/^, but it lies outside (.+)\.$/, function (m, a) { return ', ale leży poza obszarem: ' + t(a) + '.'; }],
+    [/^, but there are fewer than 10 flat sales within 500 m, so there is no fair median\. Try a nearby street\.$/, ', ale w promieniu 500 m jest mniej niż 10 transakcji, więc nie ma rzetelnej mediany. Spróbuj pobliskiej ulicy.'],
+    [/^One address at a time: try again in (\d+) s\.$/, 'Jeden adres naraz: spróbuj ponownie za $1 s.'],
+    [/^The address search said no \((.+)\)\. Try again in a moment\.$/, 'Wyszukiwarka adresów odmówiła ($1). Spróbuj za chwilę.'],
+    [/^(\d+) m² here ≈ (.+)$/, function (m, a, b) { return a + ' m² tutaj ≈ ' + dec(b); }],
+    [/^(\d+) m² × (.+) zł\/m² · (.+) · median of (\d+) real flat sales within (\d+) m\.$/, '$1 m² × $2 zł/m² · $3 · mediana z $4 prawdziwych transakcji w promieniu $5 m.'],
+    [/^Not a valuation: medians of real flat sales within 500 m \(Rejestr Cen Nieruchomości, GUGiK, (\d{4})–(\d{4})\)\. Floor, condition and the market change the real price\. The address is looked up on OpenStreetMap and not saved\.$/, 'To nie wycena: mediany prawdziwych transakcji w promieniu 500 m (Rejestr Cen Nieruchomości, GUGiK, $1–$2). Piętro, stan i rynek zmieniają prawdziwą cenę. Adres jest wyszukiwany w OpenStreetMap i nie jest zapisywany.'],
+    [/^A (\d+) m² flat inside the highlighted area$/, 'Mieszkanie $1 m² w podświetlonym obszarze'],
+    [/^Everywhere in the highlighted area a (\d+) m² flat costs more than yours is worth\. Closest:$/, 'Wszędzie w podświetlonym obszarze mieszkanie $1 m² kosztuje więcej, niż jest warte Twoje. Najbliżej:'],
+    [/^, (.+) zł\/m², you keep about$/, ', $1 zł/m², zostaje około'],
+    [/^, about$/, ', około'],
+    [/^(\d+)% of the highlighted area with known prices you keep money\. Best:$/, 'W $1% podświetlonego obszaru ze znanymi cenami zostają Ci pieniądze. Najlepiej:'],
+    [/^of the highlighted area with known prices you keep money\. Best:$/, 'podświetlonego obszaru ze znanymi cenami zostają Ci pieniądze. Najlepiej:'],
+    [/^(.+): how many minutes on foot$/, function (m, a) { return t(a) + ': ile minut pieszo'; }],
+    [/^(.+): exact minutes on foot$/, function (m, a) { return t(a) + ': dokładna liczba minut pieszo'; }],
+    [/^How to measure (.+)$/, function (m, a) { return 'Jak mierzyć: ' + t(a); }],
+    [/^Transport to (.+)$/, function (m, a) { return 'Dojazd do: ' + t(a); }],
+    [/^(.+) from this place$/, function (m, a) { return t(a) + ' od tego miejsca'; }],
+    [/^(.+) zone$/, function (m, a) { return 'Obszar: ' + t(a); }],
+    [/^Wheelchair: (.+)$/, function (m, a) { return 'Wózek: ' + a; }],
+    [/^\+(\d+) more on the map$/, '+$1 więcej na mapie'],
+    [/^fails: (.+)$/, function (m, a) { return 'brakuje: ' + a.split(', ').map(t).join(', '); }],
+    [/^· (\d+) conditions?$/, function (m, n) { return '· ' + n + ' ' + pl(n, 'warunek', 'warunki', 'warunków'); }],
+    [/^Find your ideal place to live · (.+) 15-minute city$/, function (m, a) { return 'Znajdź idealne miejsce do życia · ' + t(a) + ', miasto 15 minut'; }],
+    [/^On: a 500 m slider reaches places about (\d+) m away in a straight line \(walking distance ÷ ([\d.]+)\)\. Off: sliders are straight-line metres\.$/, function (m, a, b) { return 'Włączone: suwak 500 m sięga miejsc oddalonych o około ' + a + ' m w linii prostej (odległość pieszo ÷ ' + dec(b) + '). Wyłączone: suwaki to metry w linii prostej.'; }],
+    [/^The app switches basemap by itself when tiles fail, are refused with HTTP 401\/403\/429, or do not appear within (\d+) s, and it re-requests a failing tile from the next provider\. CARTO raster tiles are used only with a key, because without one they carry an “API key required” watermark that cannot be detected automatically\.$/, 'Aplikacja sama zmienia mapę w tle, gdy kafelki się nie wczytują, serwer odmawia (HTTP 401/403/429) albo nie pojawią się w $1 s, i pobiera brakujący kafelek od następnego dostawcy. Kafelki CARTO są używane tylko z kluczem, bo bez niego mają znak wodny „API key required”, którego nie da się wykryć automatycznie.']
+  ];
+
+  var cache = new Map(), made = new Set(), missing = window.__i18nMissing = new Set(), hit = false;
+  function t(s) {
+    var k = s.replace(/\s+/g, ' ').trim();
+    if (!k) return s;
+    if (Object.prototype.hasOwnProperty.call(EX, k)) { hit = true; return EX[k]; }
+    for (var i = 0; i < PAT.length; i++) if (PAT[i][0].test(k)) { var r = k.replace(PAT[i][0], PAT[i][1]); if (r !== k) { hit = true; return r; } }
+    return parts(k, / · /, ' · ', false) || parts(k, /(?<=[.!?”]) (?=[A-Z“])/, ' ', true) || ends(k) || s;
+  }
+  // a text made of pieces: translate each; "all" = every piece must be known (sentences), else at least one (labels with names)
+  function parts(k, re, glue, all) {
+    var p = k.split(re); if (p.length < 2) return null;
+    var any = false, every = true, out = p.map(function (x) { hit = false; var r = t(x); if (hit) any = true; else every = false; return r; });
+    hit = all ? every : any; return hit ? out.join(glue) : null;
+  }
+  function ends(k) {
+    var m = /^(· )?(.+?)( ·)?$/.exec(k); if (!m[1] && !m[3]) return null;
+    hit = false; var r = t(m[2]); return hit ? (m[1] || '') + r + (m[3] || '') : null;
+  }
+  function tr(s) {
+    if (s == null) return s;
+    s = String(s);
+    if (made.has(s)) return s;
+    var c = cache.get(s); if (c !== undefined) return c;
+    var m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s), core = m[2], out = s;
+    if (core && /[A-Za-z]/.test(core)) {
+      hit = false; var r = t(core);
+      if (hit) { out = (/^[,.]/.test(r) ? '' : m[1]) + r + m[3]; }
+      else if (/[A-Za-z]{2}/.test(core) && !/^[\d\s.,≈−-]*(min|m|km²|m²|zł|zł\/m²|mln zł|km\/h|ha|s|OSM|ORS|API)?$/.test(core)) missing.add(core.replace(/\s+/g, ' '));
+    }
+    cache.set(s, out); made.add(out); return out;
+  }
+  window.__tr = tr;
+
+  var ATTRS = ['placeholder', 'aria-label', 'title', 'alt'];
+  var SKIP = { SCRIPT: 1, STYLE: 1, TEXTAREA: 1, NOSCRIPT: 1, CODE: 1 };
+  function skip(el) { return !el || SKIP[el.nodeName] || (el.closest && el.closest('[translate="no"],.leaflet-control-attribution')); }
+  function text(n) { if (skip(n.parentNode)) return; var v = n.nodeValue, r = tr(v); if (r !== v) n.nodeValue = r; }
+  function attrs(el) { for (var i = 0; i < ATTRS.length; i++) { var v = el.getAttribute(ATTRS[i]); if (v) { var r = tr(v); if (r !== v) el.setAttribute(ATTRS[i], r); } } }
+  function walk(root) {
+    if (root.nodeType === 3) { text(root); return; }
+    if (root.nodeType !== 1 || skip(root)) return;
+    attrs(root);
+    var w = document.createTreeWalker(root, 5, null), n;   // elements and text
+    while ((n = w.nextNode())) { if (n.nodeType === 3) text(n); else if (!skip(n)) attrs(n); }
+  }
+  var mo = new MutationObserver(function (list) {
+    for (var i = 0; i < list.length; i++) {
+      var r = list[i];
+      if (r.type === 'childList') for (var j = 0; j < r.addedNodes.length; j++) walk(r.addedNodes[j]);
+      else if (r.type === 'characterData') text(r.target);
+      else if (r.type === 'attributes' && !skip(r.target)) { var v = r.target.getAttribute(r.attributeName); if (v) { var x = tr(v); if (x !== v) r.target.setAttribute(r.attributeName, x); } }
+    }
+  });
+  mo.observe(document.documentElement, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRS });
+  document.addEventListener('DOMContentLoaded', function () { walk(document.documentElement); });
+})();
+</script><!-- v32 (Emil): large text and the cobalt migration before the first paint (no shift, no green flash on a return visit) -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" onerror="this.onerror=null;this.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css'">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.L||document.write('<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"><\/script>')</script>
@@ -1376,6 +1935,11 @@
   .cmp-l+.pp-note{margin:12px 4px 0}
   .ab-names{margin:4px 0 8px}
   @media (max-width:420px){.cmp-h{grid-template-columns:minmax(0,1fr) 72px 72px}.wr.cmp-r{grid-template-columns:32px minmax(0,1fr) 72px 72px;gap:6px}.cv{font-size:15px;padding:0 4px}.cmp-s{font-size:26px}}
+  /* ---------- v48 (Stasiek): the language button in More, next to the theme button ---------- */
+  .lang-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:44px;margin-left:auto;padding:0 16px;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--fill);border:0;border-radius:999px;cursor:pointer}
+  .viewhead .lang-btn+.iconbtn{margin-left:8px}
+  @media (hover:hover) and (pointer:fine){.lang-btn:hover{background:var(--fill-2)}}
+  .lang-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1572,7 +2136,7 @@
     </section>
 
 
-    <div class="viewhead" data-tab="more"><button id="backBtn" class="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><h2>More</h2><button id="themeBtn" class="iconbtn" type="button"></button></div>
+    <div class="viewhead" data-tab="more"><button id="backBtn" class="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><h2>More</h2><button id="langBtn" class="lang-btn" type="button" translate="no" lang="pl">Polski</button><button id="themeBtn" class="iconbtn" type="button"></button></div>
 
     <section class="blk" id="swapBlk" aria-labelledby="hSwap" data-tab="more">
       <h2 id="hSwap">Selling your flat? See what you can buy</h2>
@@ -4766,7 +5330,7 @@ function initTabs() {
   // the map settings, and opens the welcome screen again (a reload: the simplest state there is).
   const so = $('#startOver');
   if (so) so.onclick = () => {
-    if (!window.confirm('Start over?\n\nYour wishes and addresses will be cleared.')) return;
+    if (!window.confirm((window.__tr || String)('Start over?\n\nYour wishes and addresses will be cleared.'))) return;   // v48: Polish via i18n.js
     try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (p) { delete p.who; localStorage.setItem(PREF_KEY, JSON.stringify(p)); } } catch (e) { /* ignore */ }
     location.replace(location.pathname + '?start');
   };
