@@ -1105,6 +1105,35 @@
   .fold{border-bottom:1px solid var(--rule)} .folds>.fold:last-child{border-bottom:0}
   .fold>summary{padding:0 16px} .fold-in{padding:4px 16px 20px}
   @media (max-width:767px){.folds{margin-left:20px;margin-right:20px}}
+  /* ---------- v42 (Stasiek) redesign A, stage 2: the flat check on top (a search field), the verdict as a card ---------- */
+  :root{--green:#1f9d55} [data-theme=dark]{--green:#30d158}
+  #addrBlk{padding-top:0;padding-bottom:20px}
+  #addrBlk h2{margin:0 4px 8px;font-size:16px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--ink-2)}
+  #addr,#addrB{padding-left:48px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a8f98' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:14px 50%;background-size:22px 22px}
+  #addrPrivacy{font-size:16px;margin:10px 4px 0}
+  #addCompare{margin-left:4px}
+  .addr-verdict,[data-theme=dark] .addr-verdict{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;padding:18px 20px;
+    color:var(--ink);background:var(--sheet);border:0;border-radius:16px;box-shadow:none}
+  .addr-verdict.ok,[data-theme=dark] .addr-verdict.ok{background:var(--ok-bg)}
+  .addr-verdict .av-t b{font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.015em}
+  .addr-verdict.ok .av-t b,.addr-verdict.ok .addr-score{color:var(--ok-ink)}
+  .addr-verdict .av-t small{margin-top:4px;font-size:17px}
+  .addr-verdict .addr-score{font-size:40px;font-weight:600;letter-spacing:-.03em}
+  .addr-verdict.no .addr-score{color:var(--ink)}
+  .addr-line{margin:20px 4px 8px}
+  .addr-pin{color:#fff;background:var(--ink);box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--tint)}
+  .wrs{padding:0 16px;background:var(--sheet);border-radius:16px}
+  .wr{grid-template-columns:28px minmax(0,1fr) auto;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+  .wrs>.wr:first-child{border-top:0}
+  .wr-ic{display:grid;place-items:center;width:28px;height:28px;padding:0;border-radius:50%;background:var(--fill-2)}
+  .wr.ok .wr-ic{background:var(--green)}
+  .wr-ic svg{width:17px;height:17px;stroke-width:3}
+  .wr.ok .wr-ic svg{stroke:#fff}
+  .wr.no .wr-ic svg{stroke:var(--ink-2)}
+  .wr-m{font-weight:700}
+  .door{margin-top:16px;padding:12px 16px;background:var(--sheet);border:0;border-radius:16px}
+  .door-row{border-top-color:var(--rule)}
 </style>
 </head>
 <body>
@@ -1251,6 +1280,23 @@
 
     </div>
 
+    <!-- v42 (Stasiek): the flat check sits on top of the panel, above the tabs, like the search field in Apple Maps -->
+    <section class="blk" id="addrBlk" aria-labelledby="hAddr">
+      <h2 id="hAddr">Check a flat from a listing</h2>
+      <form id="addrForm" autocomplete="off" novalidate>
+        <div class="addrrow"><span class="ab-badge hidden" id="badgeA" aria-hidden="true">A</span>
+          <input id="addr" type="text" enterkeyhint="search" maxlength="120" placeholder="Address, e.g. ul. Puławska 15" aria-label="Address of the flat" aria-describedby="addrPrivacy">
+          <button id="addrBtn" class="btn primary" type="submit">Check</button>
+        </div>
+        <div class="addrrow mt-2 hidden" id="rowB"><span class="ab-badge b" aria-hidden="true">B</span>
+          <input id="addrB" type="text" enterkeyhint="search" maxlength="120" placeholder="Second flat to compare" aria-label="Address of a second flat to compare" aria-describedby="addrPrivacy">
+        </div>
+        <button class="link mt-2" id="addCompare" type="button">Compare with another flat</button>
+      </form>
+      <div id="addrResult" class="mt-2" role="status" aria-live="polite"></div>
+      <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
+    </section>
+
     <!-- v26 tabs (Stasiek): right under the title; the result is the first tab. Undo: git tag przed-zakladkami (v24). -->
     <div class="tabs" id="tabs" role="tablist" aria-label="Panel sections">
       <button class="tab" type="button" role="tab" data-tab="result" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Result</span></button>
@@ -1295,21 +1341,6 @@
       <button class="btn start-over" id="startOver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Start over</button>
     </section>
 
-    <section class="blk" id="addrBlk" aria-labelledby="hAddr" data-tab="more">
-      <h2 id="hAddr">Is this flat OK?</h2>
-      <form id="addrForm" autocomplete="off" novalidate>
-        <div class="addrrow"><span class="ab-badge hidden" id="badgeA" aria-hidden="true">A</span>
-          <input id="addr" type="text" enterkeyhint="search" maxlength="120" placeholder="Address, e.g. ul. Puławska 15" aria-label="Address of the flat" aria-describedby="addrPrivacy">
-          <button id="addrBtn" class="btn primary" type="submit">Check</button>
-        </div>
-        <div class="addrrow mt-2 hidden" id="rowB"><span class="ab-badge b" aria-hidden="true">B</span>
-          <input id="addrB" type="text" enterkeyhint="search" maxlength="120" placeholder="Second flat to compare" aria-label="Address of a second flat to compare" aria-describedby="addrPrivacy">
-        </div>
-        <button class="link mt-2" id="addCompare" type="button">Compare with another flat</button>
-      </form>
-      <div id="addrResult" class="mt-2" role="status" aria-live="polite"></div>
-      <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
-    </section>
 
     <section class="blk" id="swapBlk" aria-labelledby="hSwap" data-tab="more">
       <h2 id="hSwap">Selling your flat? See what you can buy</h2>
@@ -3761,7 +3792,7 @@ function showAddress() {
   }
   const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? (r.f.cat === 'price' ? ' (no price known here)' : ' (none in the data)') : r.f.cat === 'price' ? ` (${zlFmt(r.shortM)} zł/m² over)` : r.f.cat === 'quiet' ? ` (${fmtM(r.shortM)} too close to a ${esc(r.name)})` : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
   const nOk = rows.length - failed.length;           // v31 (Emil): a calm verdict (no alarm red for a 79/100 flat), short address, wishes in minutes, details folded
-  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span class="av-t"><b>${inside ? 'Good: inside the highlighted area' : 'Outside the highlighted area'}</b><small>${nOk} of ${rows.length} wishes are close</small></span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
+  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span class="av-t"><b>${inside ? ({ senior: 'Good for a senior', wheelchair: 'Good for a wheelchair user' }[state.who] || 'Good: everything is close') : 'Not everything is close'}</b><small>${nOk} of ${rows.length} wishes are close</small></span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
     <div class="addr-line" title="${esc(one.name)}"><span class="addr-pin" aria-hidden="true">${letter}</span>${esc(addrLine(one.name))}</div><ul class="wrs">${rows.map(wishRow).join('')}</ul>${door.html}
     <details class="sp-more"><summary>Exact distances</summary>${miss}${rows.map(line).join('')}${drawn}
     <div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'} ${state.builtin ? 'Distances are exact, but taken from the built-in <b>starter set</b> (generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.' : 'Distances are exact, taken from the OpenStreetMap places loaded in this page.'} Screening only: check the place on site.</div></details>${state.builtin ? '<div class="note warn mt-1">Demonstration data: the verdict uses the built-in starter set until live data loads.</div>' : ''}`;
@@ -4545,7 +4576,8 @@ function initSheet() {
   const syncMini = () => {
     const r = $('#results'), num = r.querySelector('.verdict'), note = r.querySelector('.note b, .note');
     const n = state.filters.length, cond = n ? ` · ${n} condition${n > 1 ? 's' : ''}` : '';
-    $('#miniText').textContent = num ? num.textContent : note ? note.textContent.trim().replace(/\s+/g, ' ').slice(0, 90) : (r.textContent.trim().slice(0, 90) || 'Loading…');
+    const best = num && num.querySelector('.v-best'), head = num ? [...num.childNodes].filter(x => x !== best).map(x => x.textContent).join('').trim() : '';   // v42: 'fit · Largest', not 'fitLargest'
+    $('#miniText').textContent = num ? (best ? head + ' · ' + best.textContent : head) : note ? note.textContent.trim().replace(/\s+/g, ' ').slice(0, 90) : (r.textContent.trim().slice(0, 90) || 'Loading…');
     $('#miniBar').classList.toggle('ok', !!num);
   };
   try { new MutationObserver(syncMini).observe($('#results'), { childList: true, subtree: true, characterData: true }); } catch (e) { /* no observer */ }
@@ -4871,7 +4903,7 @@ boot();
         const rt = e.rootBounds; if (!rt) continue;
         play(e.target, e.boundingClientRect.top > rt.top + rt.height / 2 ? 1 : -1);    /* entering at the bottom edge: from below; at the top edge: from above */
       } }, { root: panel, threshold: 0 });
-      panel.querySelectorAll(':scope>.blk:not(#resBlk):not(#welcome), :scope>.folds').forEach(el => io.observe(el)); };
+      panel.querySelectorAll(':scope>.blk:not(#resBlk):not(#welcome)').forEach(el => io.observe(el)); };   /* v42: not .folds (thousands of px tall with every fold open: it slid on every scroll and a click never found it still) */
 
     /* 6. each new result (not while a slider moves): the figure counts to its value, the zone brightens in, the areas slide in one by one */
     let shown = 0, count = null, shownKm = NaN, km = null;
