@@ -1175,6 +1175,131 @@
   .ws-problem,.ws-how,.ws-proof,.ws-close,.ws-hero .ws-more{display:none!important}
   .ws-hero{padding-bottom:24px}
   @media (min-width:1024px){.ws-hero{min-height:100vh}}
+  /* ---------- v45 (Stasiek) the panel as mockup A (design/redesign/A-mapy.html, base.css): brand + person pill, one search field,
+     the city share as the big figure, the three largest areas, the wishes as rows (a tap opens the editor), the address verdict with
+     a score pill and two actions, the map buttons together on the right, the key as a pill at the bottom. ---------- */
+  /* header */
+  .top h1,html.large .top h1{font-size:19px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
+  .top h1 .b15{font-style:normal;color:var(--tint)}
+  .who-pill{display:inline-flex;align-items:center;gap:6px;height:40px;margin-left:auto;padding:0 14px 0 12px;font:inherit;font-size:17px;font-weight:600;color:var(--ink);background:var(--fill);border:0;border-radius:999px;cursor:pointer;flex:none}
+  .who-pill svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .who-pill[aria-expanded=true]{color:var(--tint);background:var(--tint-soft)}
+  .who-pill:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+  @media (hover:hover) and (pointer:fine){.who-pill:hover{background:var(--fill-2)}}
+  .panel.welcoming .who-pill{display:none}
+  .panel:not(.who-open) #whoBlk{display:none}
+  #whoBlk h2{margin-top:0}
+
+  /* search field: grey, a glass on the left, x on the right; Check shows only while typing (Enter checks too) */
+  .addr-field{position:relative;display:flex;flex:1;min-width:0}
+  .addr-field #addr{flex:1;min-width:0;height:52px;padding-right:48px;font-size:19px}
+  .addr-x{position:absolute;top:50%;right:6px;display:grid;place-items:center;width:40px;height:40px;padding:0;color:var(--ink-2);background:none;border:0;border-radius:50%;transform:translateY(-50%);cursor:pointer}
+  .addr-x svg{width:22px;height:22px}
+  .addr-x circle{fill:currentColor;opacity:.45;stroke:none}
+  .addr-x path{fill:none;stroke:var(--sheet);stroke-width:2.2;stroke-linecap:round}
+  .addr-x:focus-visible{outline:3px solid var(--tint)}
+  #addr:placeholder-shown+.addr-x{display:none}
+  #addrForm:not(.typing):not(.cmp) #addrBtn{display:none}
+  #addrResult{margin-top:0}
+
+  /* result: 14% big in the tint, the sentence beside it, areas and km² under it */
+  .r-top,[data-theme=dark] .r-top{display:block;margin:0;padding:0;background:none;border:0;border-radius:0;box-shadow:none}
+  .r-top .verdict{display:flex;align-items:baseline;gap:12px;margin:20px 4px 0;font-size:19px;line-height:1.25;font-weight:600;letter-spacing:0;color:var(--ink);text-wrap:balance}
+  .r-top .verdict .v-num{display:block;flex:none;margin:0;font-size:64px;line-height:.9;font-weight:700;letter-spacing:-.04em;color:var(--tint)}
+  .r-top .verdict-sub{margin:8px 4px 0;padding:0;border:0;font-size:17px;line-height:1.4;color:var(--ink-2)}
+  .r-top .verdict-sub .r-num{font-weight:400;color:var(--ink-2)}
+  .r-index .r-row,html:not(.plangrid) .r-index .r-row{grid-template-columns:auto minmax(0,1fr) auto auto;gap:14px;min-height:60px;padding:10px 16px}
+  .r-dot{width:12px;height:12px;border-radius:50%;background:var(--zone)}
+  .r-index .r-row .nm{font-weight:400;white-space:normal;overflow:visible;text-overflow:clip}
+  .r-index .r-row .ar{font-weight:400;color:var(--ink-2)}
+  .chev{flex:none;width:9px;height:15px;fill:none;stroke:var(--ink-2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+  .r-index+.map-hint{margin-top:16px}
+
+  /* coloured squares with a white icon (categories) */
+  .sq{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:9px;color:#fff;font-size:16px;font-weight:700;line-height:1}
+  .sq svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  /* wishes: white grouped rows; a tap on a row opens its minutes and the Remove link */
+  #hCond .cnt{display:none}
+  .legend-card,[data-theme=dark] .legend-card{background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+  #filters{margin:0;padding:0;background:var(--sheet);border-radius:16px;overflow:hidden}
+  #filters>.leg{margin:0;padding:0;border:0;box-shadow:inset 0 -1px 0 var(--rule)}
+  #filters>.leg:last-child{box-shadow:none}
+  .leg-head{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:10px 16px;font:inherit;color:var(--ink);text-align:left;background:none;border:0;border-radius:0;cursor:pointer}
+  .leg-head .leg-name{flex:1;font-size:19px;font-weight:400}
+  .leg-head .leg-val{flex-direction:row;font-size:19px;font-weight:400;color:var(--ink-2)}
+  .leg-head .leg-val small{display:none}
+  .leg-head .chev{transition:transform .2s var(--ease-out,ease)}
+  .leg.open>.leg-head .chev{transform:rotate(90deg)}
+  .leg-head:focus-visible{outline:3px solid var(--tint);outline-offset:-3px}
+  @media (hover:hover) and (pointer:fine){.leg-head:hover{background:var(--fill)}}
+  .leg:not(.open)>.leg-ed{display:none}
+  .leg-ed{padding:2px 16px 14px 66px}
+  .leg-ed .leg-rm{display:inline-block;width:auto;height:auto;min-height:44px;margin-top:6px;padding:0;font-size:17px;font-weight:600;color:var(--no,#d0342c);background:none;border:0}
+  .legend-foot{padding:12px 4px 0;border:0}
+  .place-fold{margin:4px 4px 0}
+  .place-fold>summary{min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--tint);cursor:pointer;list-style:none}
+  .place-fold>summary::-webkit-details-marker{display:none}
+  .place-fold>summary::before{content:"+";margin-right:8px;font-size:22px;line-height:1}
+  .place-fold .legend-foot{padding-top:4px}
+  .more-end{padding:8px 20px 24px}
+
+  /* address verdict: title, address, a pill with the count and the score; rows; Compare and Send to family */
+  .addr-verdict,.addr-verdict.ok,.addr-verdict.no,[data-theme=dark] .addr-verdict,[data-theme=dark] .addr-verdict.ok,[data-theme=dark] .addr-verdict.no{display:block;margin:20px 4px 0;padding:0;color:var(--ink);background:none;border:0;border-radius:0;box-shadow:none}
+  .addr-verdict .av-t{margin:0;font-size:30px;line-height:1.1;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+  .addr-verdict .addr-line{display:block;margin:6px 0 0;padding:0;font-size:17px;font-weight:400;line-height:1.35;color:var(--ink-2);background:none;border:0}
+  .av-pill{display:inline-flex;align-items:center;gap:8px;margin-top:12px;min-height:36px;padding:4px 14px;font-size:16px;font-weight:700;color:var(--ink);background:var(--fill);border-radius:999px}
+  .addr-verdict.ok .av-pill{color:var(--ok-ink);background:var(--ok-bg)}
+  .av-pill svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+  .av-pill .addr-score,.addr-verdict.ok .av-pill .addr-score,.addr-verdict.no .av-pill .addr-score{font-size:inherit;font-weight:inherit;letter-spacing:0;color:inherit}
+  .av-pill .addr-score small{font-size:inherit;font-weight:inherit}
+  #addrResult .wrs{margin-top:0}
+  .wr{grid-template-columns:36px minmax(0,1fr) auto 26px;align-items:center;gap:14px;min-height:60px;padding:10px 0}
+  .wr-n{font-weight:400}
+  .wr-ic{width:26px;height:26px}
+  .wr-ic svg{width:16px;height:16px}
+  .addr-acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .btn.tinted{display:flex;align-items:center;justify-content:center;gap:8px;height:auto;min-height:54px;padding:6px 14px;font-size:19px;font-weight:700;line-height:1.2;color:var(--tint);background:var(--tint-soft);border:0;border-radius:14px}
+  .btn.tinted svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  @media (hover:hover) and (pointer:fine){.btn.tinted:hover{background:color-mix(in srgb,var(--tint) 18%,var(--sheet))}}
+  .addr-acts+.door{margin-top:16px}
+
+  /* map buttons: places / + / − in one glass column, … under it */
+  .maptools{top:16px;right:16px;flex-direction:column;align-items:flex-end;gap:12px}
+  .mt-group{display:flex;flex-direction:column;border-radius:14px;overflow:hidden}
+  .mt-group,.mt-more{background:var(--glass);-webkit-backdrop-filter:blur(20px) saturate(1.7);backdrop-filter:blur(20px) saturate(1.7);border:1px solid var(--glass-line);box-shadow:var(--glass-shadow)}
+  .mt-btn{display:grid;place-items:center;width:52px;height:52px;padding:0;font:inherit;color:var(--ink);background:none;border:0;border-radius:0;cursor:pointer}
+  .mt-group .mt-btn+.mt-btn{border-top:1px solid var(--rule)}
+  .mt-more{border-radius:14px}
+  .mt-btn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .mt-more svg{fill:currentColor;stroke:none}
+  #poiBtn[aria-pressed=true]{color:var(--ink-2)}
+  .mt-btn:focus-visible{outline:3px solid var(--tint);outline-offset:-3px}
+  @media (hover:hover) and (pointer:fine){.mt-btn:hover{background:var(--fill)}}
+  @media (max-width:767px){.maptools{top:12px;right:12px}}
+
+  /* the key: a pill at the bottom centre of the map, with the zone swatch; a tap opens the full key */
+  .dock{align-items:center}
+  .dockrow{justify-content:center}
+  .legend{max-width:min(460px,calc(100vw - 32px));border-radius:22px}
+  #legendBtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 16px 0 14px;font-size:16px;font-weight:600}
+  .lg-sw{flex:none;width:22px;height:14px;border-radius:4px;border:2px solid var(--zone);background:color-mix(in srgb,var(--zone) 16%,transparent)}
+  .lg-zone{display:none!important}
+
+  /* computer and tablet: the panel is only as tall as its content */
+  @media (min-width:768px){
+    .panel{bottom:auto;max-height:calc(100% - 32px)}
+    .panel.welcoming{bottom:16px;max-height:none}
+  }
+  .wr-n,html.large .wr-n{font-size:19px;line-height:1.3}
+  .wr-n small,html.large .wr-n small{font-size:16px}
+  .leg-ed{padding:4px 16px 14px}
+  .leg-ed .leg-min{margin-top:2px;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(96px,1.1fr)}
+  .leg-ed .leg-min .chip{min-height:48px;font-size:17px}
+  .r-top .verdict{text-wrap:wrap}
+  .r-top .verdict .v-txt{max-width:240px}
+  #addr:placeholder-shown{padding-right:16px}
+  @media (max-width:767px){.dock .legend{display:none}}   /* mockup A: no key on a phone, the sheet says what the area is */
 </style>
 </head>
 <body>
@@ -1184,13 +1309,14 @@
   <main class="stage">
     <div id="map" role="region" aria-label="Map of Warsaw"></div>
     <div id="banner" class="overlay hidden"></div>
-    <div class="maptools">
-      <button id="poiBtn" class="mapbtn" type="button" aria-pressed="false" title="Hide all place markers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 3.2l13.6 13.6M8.3 4.8a7.7 7.7 0 0 1 1.7-.2c5 0 8 5.4 8 5.4a13.5 13.5 0 0 1-2.3 3M5.5 6.4A13 13 0 0 0 2 10s3 5.4 8 5.4a7.4 7.4 0 0 0 3.5-.85"/><path d="M8.4 8.4a2.3 2.3 0 0 0 3.2 3.2"/></svg><span>Hide places</span></button><!-- v32 (Emil): the label is in the page from the start, so the button does not grow when the app starts -->
+    <div class="maptools">   <!-- v45 (Stasiek, mockup A): the map buttons sit together on the right -->
+      <div class="mt-group"><button id="poiBtn" class="mt-btn" type="button" aria-pressed="false" title="Hide all place markers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 3.2l13.6 13.6M8.3 4.8a7.7 7.7 0 0 1 1.7-.2c5 0 8 5.4 8 5.4a13.5 13.5 0 0 1-2.3 3M5.5 6.4A13 13 0 0 0 2 10s3 5.4 8 5.4a7.4 7.4 0 0 0 3.5-.85"/><path d="M8.4 8.4a2.3 2.3 0 0 0 3.2 3.2"/></svg><span>Hide places</span></button><button id="zoomIn" class="mt-btn" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zoomOut" class="mt-btn" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+      <button id="moreBtn" class="mt-btn mt-more" type="button" aria-label="More: swap your flat, places, map look, share" title="More" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
     </div>
     <div class="dock">
       <div id="tileHelp" class="overlay warn hidden"></div>
       <div class="dockrow">
-        <div id="legend" class="legend hidden"><button id="legendBtn" type="button" aria-expanded="false" aria-controls="legendList">What the map shows</button><div class="lg-key"><p class="lg-zone"><i aria-hidden="true"></i>Everything on your list is a short walk</p><div class="lg-swap"><p class="lg-h">Swap your flat</p><p><i class="lot" aria-hidden="true"></i>You keep a quarter of the money or more</p><p><i class="keep" aria-hidden="true"></i>You keep some money</p><p><i class="short" aria-hidden="true"></i>Up to 10% short</p></div><p class="lg-h">Places</p></div><ul id="legendList" class="hidden"></ul></div>
+        <div id="legend" class="legend hidden"><button id="legendBtn" type="button" aria-expanded="false" aria-controls="legendList"><i class="lg-sw" aria-hidden="true"></i>Everything on your list is a short walk</button><div class="lg-key"><p class="lg-zone"><i aria-hidden="true"></i>Everything on your list is a short walk</p><div class="lg-swap"><p class="lg-h">Swap your flat</p><p><i class="lot" aria-hidden="true"></i>You keep a quarter of the money or more</p><p><i class="keep" aria-hidden="true"></i>You keep some money</p><p><i class="short" aria-hidden="true"></i>Up to 10% short</p></div><p class="lg-h">Places</p></div><ul id="legendList" class="hidden"></ul></div>
         <button id="busy" class="hidden" title="Cancel the calculation">Computing… · tap to cancel</button>
       </div>
     </div>
@@ -1202,9 +1328,9 @@
       <button class="minibar" id="miniBar" type="button" aria-label="Collapse or open the panel"><i class="mb-sw" aria-hidden="true"></i><span id="miniText">Loading…</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 12.5 10 8l4.5 4.5"/></svg></button>
       <header class="top">
         <div class="ttl">
-          <h1>Where to live in <span id="areaName">Warsaw</span></h1>
+          <h1><i class="b15">15</i> minutes · <span id="areaName">Warsaw</span></h1>
         </div>
-        <button id="moreBtn" class="iconbtn" type="button" aria-label="More: swap your flat, places, map look, share" title="More" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
+        <button id="whoPill" class="who-pill" type="button" aria-expanded="false" aria-controls="whoBlk" title="Who will live here?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span id="whoName">Who?</span></button>
       </header>
 
       <section id="welcome" class="blk welcome hidden" aria-labelledby="hWelcome">
@@ -1321,21 +1447,26 @@
 
     </div>
 
+    <!-- v45 (Stasiek): the person choice opens under the header from the pill -->
+    <section class="blk" aria-labelledby="hWho" id="whoBlk" data-tab="main">
+      <h2 id="hWho">Who will live here?</h2>
+      <div class="personas" id="personas"></div>
+    </section>
+
     <!-- v42 (Stasiek): the flat check sits on top of the panel, above the tabs, like the search field in Apple Maps -->
     <section class="blk" id="addrBlk" aria-labelledby="hAddr" data-tab="main">
-      <h2 id="hAddr">Check a flat from a listing</h2>
+      <h2 id="hAddr" class="sr-only">Check a flat from a listing</h2>
       <form id="addrForm" autocomplete="off" novalidate>
         <div class="addrrow"><span class="ab-badge hidden" id="badgeA" aria-hidden="true">A</span>
-          <input id="addr" type="text" enterkeyhint="search" maxlength="120" placeholder="Address, e.g. ul. Puławska 15" aria-label="Address of the flat" aria-describedby="addrPrivacy">
+          <span class="addr-field"><input id="addr" type="text" enterkeyhint="search" maxlength="120" placeholder="Check an address from a listing" aria-label="Address of the flat from a listing" aria-describedby="addrPrivacy"><button id="addrClear" class="addr-x" type="button" aria-label="Clear the address" title="Clear"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></svg></button></span>
           <button id="addrBtn" class="btn primary" type="submit">Check</button>
         </div>
         <div class="addrrow mt-2 hidden" id="rowB"><span class="ab-badge b" aria-hidden="true">B</span>
           <input id="addrB" type="text" enterkeyhint="search" maxlength="120" placeholder="Second flat to compare" aria-label="Address of a second flat to compare" aria-describedby="addrPrivacy">
         </div>
-        <button class="link mt-2" id="addCompare" type="button">Compare with another flat</button>
+        <button class="link mt-2 hidden" id="addCompare" type="button" tabindex="-1">Compare with another flat</button>
       </form>
       <div id="addrResult" class="mt-2" role="status" aria-live="polite"></div>
-      <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
     </section>
 
 
@@ -1346,19 +1477,17 @@
 
 
 
-    <section class="blk" aria-labelledby="hWho" id="whoBlk" data-tab="main">
-      <h2 id="hWho">Who will live here?</h2>
-      <div class="personas" id="personas"></div>
-    </section>
+
 
     <section class="blk" aria-labelledby="hCond" data-tab="main">
-      <h2 id="hCond">What must be nearby <span id="fcount" class="cnt"></span></h2>
+      <h2 id="hCond">A short walk to <span id="fcount" class="cnt"></span></h2>
       <div id="customHint" class="note hidden"></div>
       <div class="legend-card">
         <ol id="filters" class="legend-list"></ol>
         <div class="legend-foot">
           <select id="addCat" aria-label="Add something that must be nearby"></select>
         </div>
+        <details class="place-fold"><summary>Add work or another place</summary>
         <form id="placeForm" class="legend-foot" autocomplete="off" novalidate>
           <label class="lbl" for="placeAddr">Work or another place to reach</label>
           <div class="place-row">
@@ -1370,10 +1499,9 @@
             <button class="btn sq" id="pinBtn" type="button" aria-label="Pick the place on the map" title="Pick on map"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17.5s-5.25-4.9-5.25-8.75a5.25 5.25 0 0 1 10.5 0C15.25 12.6 10 17.5 10 17.5z"/><circle cx="10" cy="8.6" r="1.9"/></svg></button>
           </div>
           <p id="placeMsg" class="msg" aria-live="polite"></p>
-        </form>
+        </form></details>
       </div>
       <label class="check stepfree hidden" id="stepFreeRow"><input type="checkbox" id="stepFree" checked><span>Only places with a step-free entrance<span class="hint">Untick to also include places nobody has checked yet. Map data on access is incomplete.</span></span></label>
-      <button class="btn start-over" id="startOver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Start over</button>
     </section>
 
 
@@ -1453,6 +1581,7 @@
       <details class="fold" data-tab="more">
         <summary>About the data</summary>
         <div class="fold-in fine">
+          <p id="addrPrivacy" class="fine-note">The address is looked up on OpenStreetMap only when you press Check. It is not saved.</p>
           <p>The places come from OpenStreetMap, a free map of the world made by volunteers, for all of Warsaw. Walking times assume an easy pace of 4.5 km/h. Some places may be missing or out of date, so look at a flat on site before you decide.</p>
           <p>This is a guide for choosing where to look, not medical, legal or housing advice.</p>
           <details class="adv">
@@ -1471,6 +1600,9 @@
           <p>Data © OpenStreetMap contributors (ODbL) · geometry: Turf.js · map: Leaflet · optional isochrones: OpenRouteService.</p>
         </div>
       </details>
+    </div>
+    <div class="more-end" data-tab="more">   <!-- v45: Start over lives in More -->
+      <button class="btn start-over" id="startOver" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/></svg>Start over</button>
     </div>
   </aside>
 </div>
@@ -3309,21 +3441,26 @@ function render(res) {
   const pct = cityArea() ? total / cityArea() * 100 : 0;
   // v33 (tester): one sentence about flats, not a bare percentage: how many areas fit, the largest one and its price
   const top = index[0];
-  const verdict = `<b class="v-num">${nParts}</b> area${nParts > 1 ? 's fit' : ' fits'}` + (top && top.named ? `<span class="v-best">Largest: ${esc(top.nm)}${top.pm2 ? `, about ${zlFmt(top.pm2)} zł/m²` : ''}</span>` : '');
-  const pctTxt = pct >= 1 ? `about ${Math.round(pct)}% of ${esc(AREA_NAME)}` : pct > 0 ? `a small part of ${esc(AREA_NAME)}` : '';
+  // v45 (mockup A): the share of the city as the big figure, the areas and km² under it; the phone mini bar keeps the old sentence (data-mini)
+  const areasTxt = `${nParts} area${nParts > 1 ? 's' : ''}`;
+  const mini = `${areasTxt} fit${nParts > 1 ? '' : 's'}` + (top && top.named ? ` · Largest: ${top.nm}${top.pm2 ? `, about ${zlFmt(top.pm2)} zł/m²` : ''}` : '');
+  const wishTxt = nc > 1 ? `all ${nc} wishes` : 'your wish';
+  const verdict = pct >= 1
+    ? `<b class="v-num">${Math.round(pct)}%</b><span class="v-txt">of ${esc(AREA_NAME)} has ${wishTxt} a short walk away</span>`
+    : `<b class="v-num">${nParts}</b><span class="v-txt">${nParts > 1 ? 'small areas have' : 'small area has'} ${wishTxt} a short walk away</span>`;
+  const rows3 = index.slice(0, 3);
   box.innerHTML = `<div class="result">
       <div class="r-top">
-        <span class="r-sw" style="--z:${state.zoneColor}" aria-hidden="true"></span>
-        <div><div class="verdict">${verdict}</div>
-        <div class="verdict-sub"><span class="r-num">${apx}${fmtArea(total)}</span>${pctTxt ? ' · ' + pctTxt : ''} · all ${nc} wish${nc > 1 ? 'es' : ''} met</div></div>
-        <button id="fitZone" class="iconbtn" title="Zoom to the zone" aria-label="Zoom to the zone">${ICON.focus}</button>
+        <div class="verdict" data-mini="${esc(mini)}">${verdict}</div>
+        <div class="verdict-sub">${areasTxt} · <span class="r-num">${apx}${fmtArea(total)}</span></div>
       </div>
-      ${MAP_HINT}${index.length ? `<p class="r-lbl">${nParts > index.length ? `The ${index.length} largest of ${nParts} areas, with flat prices` : 'Areas that fit, with flat prices'}</p><ol class="r-index${state.resAll ? ' all' : ''}">${index.map((r, i) => `<li${i >= 3 ? ' class="more"' : ''}><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="ref">${r.ref}</span><span class="nm">${esc(r.nm)}<small>${apx}${fmtAreaR(r.a)}</small></span><span class="ar">${r.pm2 ? `${zlFmt(r.pm2)} zł/m²` : '<small>no price data</small>'}</span></button></li>`).join('')}</ol>${index.length > 3 ? `<button class="link r-more" id="resMore" type="button" aria-expanded="${!!state.resAll}">${state.resAll ? 'Show fewer areas' : `Show ${index.length - 3} more area${index.length - 3 > 1 ? 's' : ''}`}</button>` : ''}` : ''}
+      ${rows3.length ? `<p class="r-lbl">${nParts > 1 ? 'Largest areas' : 'The area'}</p><ol class="r-index">${rows3.map(r => `<li><button class="r-row" data-fly="${r.lat},${r.lon}"><span class="r-dot" aria-hidden="true"></span><span class="nm">${esc(r.nm)}<small>${apx}${fmtAreaR(r.a)}</small></span><span class="ar">${r.pm2 ? `${zlFmt(r.pm2)} zł/m²` : '<small>no price data</small>'}</span>${CHEV}</button></li>`).join('')}</ol>` : ''}
+      ${MAP_HINT}
       ${approx.length ? `<p class="r-note warn">${approx.map(f => esc(f.name)).join(', ')}: straight-line estimate, not a routed trip.</p>` : ''}
     </div>
     ${wcNote()}`;
   if (!light && !state.quiet) announce(`${pct >= 1 ? `About ${Math.round(pct)}% of ${AREA_NAME} fits` : `${apx}${fmtArea(total)} fits`}: ${nParts} area${nParts > 1 ? 's' : ''} where all ${nc} wish${nc > 1 ? 'es are' : ' is'} a short walk away.`);   // v31 (Emil): plain words
-  $('#fitZone').onclick = () => { try { glideTo(L.geoJSON(zone).getBounds()); } catch (e) {} };
+  const fz = $('#fitZone'); if (fz) fz.onclick = () => { try { glideTo(L.geoJSON(zone).getBounds()); } catch (e) {} };   // v45: no zoom button in the result any more
   if (state.glideNext) {                              // just picked a person on the welcome: glide from all of Warsaw into the zone
     state.glideNext = false;
     try { const bb = L.geoJSON(zone).getBounds(); setTimeout(() => glideTo(bb, 1.4), Math.max(0, state.glideAt - performance.now())); } catch (e) {}
@@ -3502,8 +3639,33 @@ function openSpot(ll, html, w) {
 // the exact distances and limits fold under "Exact distances". The pass/fail verdict itself is unchanged (evalConditions / scoreAddress).
 const SVG_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const SVG_CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>';
+// v45 (mockup A): a white outline icon on the category colour, for the wish list and the address rows; a letter where no icon is drawn
+const CICON = {
+  pharmacy: '<path d="M12 5v14M5 12h14" stroke-width="3"/>',
+  clinic: '<path d="M6 3v5a5 5 0 0 0 10 0V3"/><path d="M11 13v2a4 4 0 0 0 8 0v-2"/><circle cx="19" cy="11" r="2"/>',
+  park: '<path d="M12 3c4.5 4 6.5 7.5 6.5 10.5a6.5 6.5 0 0 1-13 0C5.5 10.5 7.5 7 12 3z"/><path d="M12 11v10"/>',
+  bus: '<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8.5 21v-3M15.5 21v-3"/>',
+  tram: '<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 2.5h6M12 2.5V6M6 12h12M9 21l1.5-3M15 21l-1.5-3"/>',
+  metro: '<path d="M5 19V6l7 9 7-9v13"/>',
+  train: '<rect x="6" y="3" width="12" height="14" rx="3"/><path d="M6 11h12M9 21l1.5-4M15 21l-1.5-4"/>',
+  shop: '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/>',
+  bike: '<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-8h5l3 8M10 8l2 8h-6M13.5 5H16"/>',
+  gym: '<path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10"/>',
+  library: '<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>',
+  school_primary: '<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v5c1.5 1.5 3.5 2.2 5.5 2.2s4-.7 5.5-2.2v-5"/>',
+  quiet: '<path d="M18.5 14.5A7.5 7.5 0 0 1 9.5 5.5a7.5 7.5 0 1 0 9 9z"/>'
+};
+CICON.bikeshare = CICON.bike; CICON.school_secondary = CICON.university = CICON.school_primary;
+const SHORT = { clinic: 'Doctor', park: 'Park', metro: 'Metro', tram: 'Tram stop', train: 'Train', shop: 'Groceries', bike: 'Bike path', bikeshare: 'Bike-share (Veturilo)', school_secondary: 'Secondary school', university: 'University', gym: 'Gym', quiet: 'Quiet street' };
+const shortName = (f) => f.cat === 'pin' ? f.name : SHORT[f.cat] || catLabel(f.cat);
+function sqIcon(f, no) {
+  const c = f.color || (CATS[f.cat] && CATS[f.cat].color) || '#12201c', p = CICON[f.cat];
+  const inner = no ? String(no) : p ? `<svg viewBox="0 0 24 24">${p}</svg>` : esc((CATS[f.cat] && CATS[f.cat].glyph) || shortName(f).slice(0, 1));
+  return `<span class="sq" style="background:${c}" aria-hidden="true">${inner}</span>`;
+}
+const CHEV = '<svg class="chev" viewBox="0 0 9 15" aria-hidden="true"><path d="m1.5 1.5 6 6-6 6"/></svg>';
 function wishRow(r) {
-  const f = r.f, label = f.cat === 'pin' ? f.name : catLabel(f.cat);
+  const f = r.f, label = shortName(f);   // v45: short names (Doctor, Park), as in mockup A
   let val, sub = '';
   if (f.cat === 'quiet') { val = r.d == null ? '—' : fmtM(Math.round(r.d)); sub = r.name ? 'nearest ' + esc(r.name) : ''; }
   else if (f.cat === 'price') { val = r.d == null ? 'no data' : zlFmt(r.d) + ' zł/m²'; sub = r.d == null ? 'too few sales nearby' : r.pass ? esc(r.name) : 'wanted up to ' + zlFmt(f.radius); }
@@ -3511,7 +3673,7 @@ function wishRow(r) {
   else if (r.d == null) val = 'none';
   else { val = walkMin(Math.round(r.d * DETOUR)) + ' min'; sub = r.name && f.cat !== 'pin' ? esc(r.name) : ''; }
   if (!r.pass && f.cat !== 'quiet' && f.cat !== 'price' && !(f.cat === 'pin' && f.mode === 'time') && f.radius) sub = (sub ? sub + ' · ' : '') + 'wanted within ' + walkMin(state.walk ? f.radius : f.radius * DETOUR) + ' min';
-  return `<li class="wr ${r.pass ? 'ok' : 'no'}"><span class="wr-ic">${r.pass ? SVG_TICK : SVG_CROSS}</span><span class="wr-n">${esc(label)}${sub ? `<small>${sub}</small>` : ''}</span><span class="wr-m">${val}<span class="sr-only">${r.pass ? ', close enough' : ', too far'}</span></span></li>`;
+  return `<li class="wr ${r.pass ? 'ok' : 'no'}">${sqIcon(f)}<span class="wr-n">${esc(label)}${sub ? `<small>${sub}</small>` : ''}</span><span class="wr-m">${val}<span class="sr-only">${r.pass ? ', close enough' : ', too far'}</span></span><span class="wr-ic">${r.pass ? SVG_TICK : SVG_CROSS}</span></li>`;
 }
 function addrLine(name) {                            // "Centrum Finansowe Puławska, 15, Puławska, Stary Mokotów, Mokotów, Warszawa, …" -> "Puławska 15, Stary Mokotów"
   const p = String(name || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -3829,8 +3991,12 @@ function showAddress() {
   }
   const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? (r.f.cat === 'price' ? ' (no price known here)' : ' (none in the data)') : r.f.cat === 'price' ? ` (${zlFmt(r.shortM)} zł/m² over)` : r.f.cat === 'quiet' ? ` (${fmtM(r.shortM)} too close to a ${esc(r.name)})` : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
   const nOk = rows.length - failed.length;           // v31 (Emil): a calm verdict (no alarm red for a 79/100 flat), short address, wishes in minutes, details folded
-  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><span class="av-t"><b>${inside ? ({ senior: 'Good for a senior', wheelchair: 'Good for a wheelchair user' }[state.who] || 'Good: everything is close') : 'Not everything is close'}</b><small>${nOk} of ${rows.length} wishes are close</small></span><span class="addr-score" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${score}<small>/100</small></span></div>
-    <div class="addr-line" title="${esc(one.name)}"><span class="addr-pin" aria-hidden="true">${letter}</span>${esc(addrLine(one.name))}</div><ul class="wrs">${rows.map(wishRow).join('')}</ul>${door.html}
+  // v45 (mockup A): a plain title, the address under it, one pill with the count and the score; the rows; Compare and Send to family
+  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><h3 class="av-t">${inside ? ({ senior: 'Good for a senior', wheelchair: 'Good for a wheelchair user' }[state.who] || 'Good: everything is close') : 'Not everything is close'}</h3>
+    <p class="addr-line" title="${esc(one.name)}">${esc(addrLine(one.name))}</p>
+    <span class="av-pill" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${inside ? SVG_TICK : ''}${nOk} of ${rows.length} close · <span class="addr-score">${score}<small>/100</small></span></span></div>
+    <p class="r-lbl">Walk from the door</p><ul class="wrs">${rows.map(wishRow).join('')}</ul>
+    <div class="addr-acts"><button class="btn tinted" type="button" data-aact="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/></svg>Compare</button><button class="btn tinted" type="button" data-aact="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Send to family</button></div>${door.html}
     <details class="sp-more"><summary>Exact distances</summary>${miss}${rows.map(line).join('')}${drawn}
     <div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'} ${state.builtin ? 'Distances are exact, but taken from the built-in <b>starter set</b> (generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.' : 'Distances are exact, taken from the OpenStreetMap places loaded in this page.'} Screening only: check the place on site.</div></details>${state.builtin ? '<div class="note warn mt-1">Demonstration data: the verdict uses the built-in starter set until live data loads.</div>' : ''}`;
   gAddr.clearLayers();
@@ -4127,6 +4293,7 @@ function renderPersonas() {
   }).join('');
   const ix = Object.keys(PERSONAS).indexOf(state.persona), box = $('#personas');   // v30: one ink plate slides under the chosen person (shell.html .personas::before)
   if (ix >= 0) { box.style.setProperty('--ix', ix); requestAnimationFrame(() => box.dataset.on = '1'); } else delete box.dataset.on;
+  const wn = $('#whoName'); if (wn) wn.textContent = { senior: 'Senior', wheelchair: 'Wheelchair', other: 'Own list' }[state.who || state.persona] || 'Who?';   // v45: the pill in the header
 }
 
 function renderHint() {
@@ -4153,7 +4320,7 @@ function renderLegend() {
 // v29 (Emil): an area name on the map never hides under the key or the map buttons: a label that overlaps them steps out (fades),
 // and comes back when the map moves or the key closes. Pure layout check, no effect on the result.
 function dodgeLabels() {
-  const blocks = [...document.querySelectorAll('.dock .legend, .dock button, .dock .tile-help, #poiBtn, #spotCard')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.width);
+  const blocks = [...document.querySelectorAll('.dock .legend, .dock button, .dock .tile-help, .maptools, #spotCard')].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.width);
   const hit = (r, b) => r.left < b.right + 6 && r.right > b.left - 6 && r.top < b.bottom + 6 && r.bottom > b.top - 6;
   // v33: measure every label first, then write the classes (zl-off only changes opacity), so the browser lays out once, not once per label
   const labels = [...document.querySelectorAll('.leaflet-tooltip.zone-label')].map(t => [t, t.getBoundingClientRect()]);
@@ -4186,12 +4353,13 @@ function valText(f) {
   if (isPin && f.mode === 'time') return `${f.minutes} min`;
   if (f.cat === 'quiet') return `<span>at least ${fmtM(f.radius)}</span><small>from busy roads</small>`;
   if (f.cat === 'price') return `<span>up to ${zlFmt(f.radius)}</span><small>zł per m²</small>`;
-  if (!isPin && state.walk) return `<span>${walkMin(f.radius)} min walk</span><small>${fmtM(f.radius)}</small>`;
+  if (!isPin && state.walk) return `<span>${walkMin(f.radius)} min</span><small>walk, ${fmtM(f.radius)}</small>`;   // v45: the row says 7 min
   return fmtM(f.radius);
 }
 // v33 (tester): walking wishes are set in minutes: three big buttons (5 / 10 / 15 min) and a box for an exact number; the metre slider
 // moves under "Exactly". Minutes are walking minutes at 4.5 km/h (75 m per minute), the same rule as walkMin.
 const MIN_CHOICES = [5, 10, 15];
+const openWish = new Set();                          // v45: ids of wishes whose editor is open (a tap on the row)
 const exactOpen = new Set();                         // ids of wishes whose "Exactly" slider is open (kept across re-renders)
 const byMin = (f) => f.cat !== 'pin' && f.cat !== 'quiet' && f.cat !== 'price';
 const minMax = () => Math.floor((state.walk ? SLIDER_MAX : SLIDER_MAX * DETOUR) / 75);
@@ -4235,13 +4403,14 @@ function renderFiltersNow() {
   $('#filters').innerHTML = state.filters.map(f => {
     const c = CATS[f.cat], isPin = f.cat === 'pin', time = isPin && f.mode === 'time', r = rangeOf(f);
     const pct = Math.round((r.val - r.min) / (r.max - r.min) * 100), name = isPin ? f.name : c.label;
-    return `<li class="leg" data-id="${f.id}">
-      <div class="leg-head">
-        ${dot(f.cat, f.color, isPin ? pins.indexOf(f) + 1 : 0)}
-        <span class="leg-name">${esc(name)}</span>
-        <output class="leg-val">${valText(f)}</output>
-        <button class="leg-rm" data-act="del" aria-label="Remove: ${esc(name)}" title="Remove">${ICON.x}</button>
-      </div>
+    const open = openWish.has(f.id);
+    return `<li class="leg${open ? ' open' : ''}" data-id="${f.id}">
+      <button type="button" class="leg-head" data-act="tog" aria-expanded="${open}" aria-controls="leg-ed-${f.id}">
+        ${sqIcon(f, isPin ? pins.indexOf(f) + 1 : 0)}
+        <span class="leg-name">${esc(shortName(f))}</span>
+        <span class="leg-val">${valText(f)}</span>${CHEV}
+      </button>
+      <div class="leg-ed" id="leg-ed-${f.id}">
       ${isPin ? `<div class="leg-pin">
         <select data-act="mode" aria-label="How to measure ${esc(name)}"><option value="dist"${!time ? ' selected' : ''}>Distance</option><option value="time"${time ? ' selected' : ''}>Travel time</option></select>
         ${time ? `<select data-act="profile" aria-label="Transport to ${esc(name)}">${Object.entries(PROFILE_LABEL).map(([k, l]) => `<option value="${k}"${f.profile === k ? ' selected' : ''}>${l}</option>`).join('')}</select>` : ''}
@@ -4249,6 +4418,8 @@ function renderFiltersNow() {
       ${byMin(f) ? `${minPicker(f, name)}<details class="leg-exact"${exactOpen.has(f.id) ? ' open' : ''}><summary>Exactly</summary>` : ''}
       <input type="range" min="${r.min}" max="${r.max}" step="${r.step}" value="${r.val}" style="--p:${pct}%" data-act="range" aria-label="${esc(name)} ${f.cat === 'price' ? 'zł per m²' : time ? 'minutes' : 'metres'}">
       <div class="leg-cap">${capText(f)}</div>${byMin(f) ? '</details>' : ''}
+      <button class="link leg-rm" type="button" data-act="del">Remove ${esc(name)}</button>
+      </div>
     </li>`;
   }).join('') || '<li class="leg-empty">Nothing chosen yet. Pick who will live here, or add something below.</li>';
   const n = state.filters.length;
@@ -4360,7 +4531,7 @@ function setShowPois(v) {
   state.showPois = !!v;
   syncPoisOut();
   const b = $('#poiBtn');
-  if (b) { b.setAttribute('aria-pressed', String(!state.showPois)); b.innerHTML = (state.showPois ? ICON.eyeOff : ICON.eye) + `<span>${state.showPois ? 'Hide places' : 'Show places'}</span>`; b.title = state.showPois ? 'Hide all place markers' : 'Show place markers'; }
+  if (b) { b.setAttribute('aria-pressed', String(!state.showPois)); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>' + (state.showPois ? '' : '<path d="M3 3l18 18"/>') + `</svg><span class="sr-only">${state.showPois ? 'Hide places' : 'Show places'}</span>`; b.title = state.showPois ? 'Hide all place markers' : 'Show place markers'; }   // v45: layers icon, as in mockup A
   const c = $('#showPois'); if (c) c.checked = state.showPois;
   savePrefs();
 }
@@ -4503,7 +4674,7 @@ const MAP_HINT = '<p class="map-hint" id="mapHint"><svg viewBox="0 0 24 24" aria
 function initTabs() {
   showTab('main');
   const more = $('#moreBtn'), back = $('#backBtn');
-  if (more) more.onclick = () => { showTab('more', true); if (isSheet() && sheetState !== 'full') sheetTo('full'); requestAnimationFrame(() => back && back.focus()); };
+  if (more) more.onclick = () => { if (state.tab === 'more') { back && back.click(); return; } showTab('more', true); if (isSheet() && sheetState !== 'full') sheetTo('full'); requestAnimationFrame(() => back && back.focus()); };
   if (back) back.onclick = () => { showTab('main', true); requestAnimationFrame(() => more && more.focus()); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.tab === 'more' && !document.querySelector('.spot-card:not(.hidden)')) back && back.click(); });
   // v33 (tester): one clear way back to the beginning. Forgets the chosen person and the wishes in the link, keeps the theme and
@@ -4614,7 +4785,7 @@ function initSheet() {
     const r = $('#results'), num = r.querySelector('.verdict'), note = r.querySelector('.note b, .note');
     const n = state.filters.length, cond = n ? ` · ${n} condition${n > 1 ? 's' : ''}` : '';
     const best = num && num.querySelector('.v-best'), head = num ? [...num.childNodes].filter(x => x !== best).map(x => x.textContent).join('').trim() : '';   // v42: 'fit · Largest', not 'fitLargest'
-    $('#miniText').textContent = num ? (best ? head + ' · ' + best.textContent : head) : note ? note.textContent.trim().replace(/\s+/g, ' ').slice(0, 90) : (r.textContent.trim().slice(0, 90) || 'Loading…');
+    $('#miniText').textContent = num && num.dataset.mini ? num.dataset.mini : num ? (best ? head + ' · ' + best.textContent : head) : note ? note.textContent.trim().replace(/\s+/g, ' ').slice(0, 90) : (r.textContent.trim().slice(0, 90) || 'Loading…');
     $('#miniBar').classList.toggle('ok', !!num);
   };
   try { new MutationObserver(syncMini).observe($('#results'), { childList: true, subtree: true, characterData: true }); } catch (e) { /* no observer */ }
@@ -4645,7 +4816,27 @@ function initUI() {
   setPlanGrid(state.planGrid);
   renderPersonas(); renderFilters();
 
-  $('#personas').addEventListener('click', e => { const b = e.target.closest('[data-persona]'); if (b) choosePersona(b.dataset.persona); });
+  $('#personas').addEventListener('click', e => { const b = e.target.closest('[data-persona]'); if (b) { choosePersona(b.dataset.persona); whoMenu(false); } });
+  // v45 (mockup A): the person pill in the header opens the three choices under it; Escape or a second tap closes them
+  const whoMenu = (on) => { $('#panel').classList.toggle('who-open', on); $('#whoPill').setAttribute('aria-expanded', String(on)); };
+  $('#whoPill').onclick = () => whoMenu(!$('#panel').classList.contains('who-open'));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').classList.contains('who-open')) { whoMenu(false); $('#whoPill').focus(); } });
+  // v45: map buttons on the right (mockup A): places on/off, zoom, More; Leaflet's own zoom box goes
+  if (map.zoomControl) map.zoomControl.remove();
+  $('#zoomIn').onclick = () => map.zoomIn(); $('#zoomOut').onclick = () => map.zoomOut();
+  // v45: the address field. The Check button shows while typing (Enter also checks); the x clears the address and the verdict
+  const af = $('#addrForm');
+  $('#addr').addEventListener('input', () => af.classList.add('typing'));
+  af.addEventListener('submit', () => af.classList.remove('typing'));   // after Check the field shows only the address and the x
+  $('#addrClear').onclick = () => {
+    $('#addr').value = ''; $('#addrB').value = ''; clearAddress(); af.classList.remove('typing', 'cmp');
+    $('#rowB').classList.add('hidden'); $('#badgeA').classList.add('hidden'); syncAddrBtn(); $('#addr').focus();
+  };
+  $('#addrResult').addEventListener('click', e => {
+    const b = e.target.closest('[data-aact]'); if (!b) return;
+    if (b.dataset.aact === 'share') shareLink();
+    if (b.dataset.aact === 'compare') { af.classList.add('cmp'); $('#addCompare').click(); }
+  });
   $('#welcomeList').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (b) choosePersona(b.dataset.who); });
   $('#stepFree').onchange = (e) => { state.wheel = e.target.checked ? 'strict' : 'optimistic'; syncOptions(); schedule(); };
   $('#addCompare').onclick = () => { $('#rowB').classList.remove('hidden'); $('#badgeA').classList.remove('hidden'); $('#addCompare').classList.add('hidden'); $('#addrB').focus(); };
@@ -4709,6 +4900,7 @@ function initUI() {
   fl.addEventListener('click', e => {
     const btn = e.target.closest('button[data-act]'); if (!btn) return;
     const row = btn.closest('.leg'); const f = state.filters.find(x => x.id == row.dataset.id);
+    if (btn.dataset.act === 'tog') { const on = !row.classList.contains('open'); row.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); if (on) openWish.add(+row.dataset.id); else openWish.delete(+row.dataset.id); return; }
     if (btn.dataset.act === 'del' && f) removeFilter(f);
     if (btn.dataset.act === 'min' && f) { setMinutes(f, +btn.dataset.m); touched(); renderFilters(); schedule(); }
   });
