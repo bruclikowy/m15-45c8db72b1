@@ -23,14 +23,17 @@
    version as it appears (a MutationObserver from the first parsed tag on), so app.js and shell.html stay in English.
    - EX: exact texts (whitespace collapsed). PAT: [regex, replacement] for texts with numbers or names in them.
    - A replacement that starts with "," or "." sticks to the text before it (no space).
-   - Language: ?lang=pl|en, else the saved choice (More > Polski / English), else the browser language.
+   - Language: ?lang=pl|en, else the saved choice (More > Polski / English), else the browser language (from 14 Dec 2026; English before).
    - window.__tr(text) translates one string (confirm boxes); window.__lang is 'pl' or 'en'; window.__setLang(l) saves and reloads.
    - In Polish mode, texts without a translation are collected in window.__i18nMissing (for the tests). */
 (function () {
   var KEY = 'm15-lang', lang = null;
   try { lang = localStorage.getItem(KEY); } catch (e) {}
   try { var q = new URLSearchParams(location.search).get('lang'); if (q === 'pl' || q === 'en') lang = q; } catch (e) {}
-  if (lang !== 'pl' && lang !== 'en') lang = /^pl\b/i.test(navigator.language || '') ? 'pl' : 'en';
+  // v49: English for everyone until Monday 14 Dec 2026, 00:00 Warsaw time (the hackathon jury); from then the browser language decides.
+  // A saved choice or ?lang= still wins before and after that date.
+  var POLISH_FROM = Date.UTC(2026, 11, 13, 23, 0, 0);   // = 2026-12-14 00:00 CET
+  if (lang !== 'pl' && lang !== 'en') lang = Date.now() >= POLISH_FROM && /^pl\b/i.test(navigator.language || '') ? 'pl' : 'en';
   window.__lang = lang;
   window.__setLang = function (l) {
     try { localStorage.setItem(KEY, l); } catch (e) {}
