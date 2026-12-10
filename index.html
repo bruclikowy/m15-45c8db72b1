@@ -176,6 +176,8 @@
     'Walk from the door, flat A and flat B': 'Spacer od drzwi, mieszkanie A i mieszkanie B',
     'Send to family': 'Wyślij rodzinie',
     'Check one flat': 'Sprawdź jedno mieszkanie',
+    'Back to the map': 'Wróć do mapy',
+    'Close the flat check': 'Zamknij sprawdzanie mieszkania',
     'Details': 'Szczegóły',
     'Exact distances': 'Dokładne odległości',
     'Near the door': 'Przy drzwiach',
@@ -1943,6 +1945,18 @@
   .viewhead .lang-btn+.iconbtn{margin-left:8px}
   @media (hover:hover) and (pointer:fine){.lang-btn:hover{background:var(--fill-2)}}
   .lang-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+  /* v50 (Stasiek): compare: a wish that is not met is red; under a flat check the city result and the wish list hide; a close X and "Back to the map" */
+  .cv.no,.cv.no.best{color:var(--danger);background:var(--danger-bg)}
+  .cv.no i{background:var(--danger);box-shadow:none}
+  .panel.addr-on #resBlk,.panel.addr-on section[aria-labelledby="hCond"]{display:none}
+  .addr-verdict .av-x{position:absolute;top:-4px;right:0;display:grid;place-items:center;width:44px;height:44px;padding:0;color:var(--ink-2);background:var(--fill);border:0;border-radius:50%;cursor:pointer}
+  .av-x svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+  .addr-verdict .av-t{padding-right:56px}
+  .addr-done{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;margin-top:10px;padding:6px 14px;font:inherit;font-size:19px;font-weight:700;color:var(--ink);background:var(--fill);border:0;border-radius:14px;cursor:pointer}
+  .addr-done svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+  @media (hover:hover) and (pointer:fine){.av-x:hover,.addr-done:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 12%,var(--sheet))}}
+  .addr-done+.door{margin-top:16px}
 </style>
 </head>
 <body>
@@ -4512,8 +4526,10 @@ function revealAddr() {
   if (sheetState === 'mini' || sheetState === 'peek') sheetTo('half');
   setTimeout(() => { try { p.scrollTo({ top: Math.max(0, p.scrollTop + box.getBoundingClientRect().top - p.getBoundingClientRect().top - 16), behavior: 'smooth' }); } catch (e) {} }, 460);
 }
-function addrMessage(html, cls) { $('#addrResult').innerHTML = `<div class="note ${cls || ''}">${html}</div>`; }
-function clearAddress() { state.addr = null; state.addrB = null; gAddr.clearLayers(); $('#addrResult').innerHTML = ''; }
+// v50: while a flat check or a compare is on screen, the city result and the wish list under it hide (.panel.addr-on); a message or a clear shows them again
+function addrOn(on) { const p = $('#panel'); if (p) p.classList.toggle('addr-on', !!on); }
+function addrMessage(html, cls) { addrOn(false); $('#addrResult').innerHTML = `<div class="note ${cls || ''}">${html}</div>`; }
+function clearAddress() { addrOn(false); state.addr = null; state.addrB = null; gAddr.clearLayers(); $('#addrResult').innerHTML = ''; }
 
 // 0-100 closeness score per condition: at the limit = 50, on the spot = 100, twice the limit or more = 0.
 // Same rule for every address, so scores stay comparable (A/B now, a list of listings later).
@@ -4626,16 +4642,17 @@ function showAddress() {
   const miss = failed.length ? `<div class="addr-miss"><b>Missing:</b> ${failed.map(r => `${esc(r.f.cat === 'pin' ? r.f.name : catLabel(r.f.cat))}${r.shortM == null ? (r.f.cat === 'price' ? ' (no price known here)' : ' (none in the data)') : r.f.cat === 'price' ? ` (${zlFmt(r.shortM)} zł/m² over)` : r.f.cat === 'quiet' ? ` (${fmtM(r.shortM)} too close to a ${esc(r.name)})` : r.shortM ? ` by ${fmtM(r.shortM)}` : ''}`).join('; ')}.</div>` : '';
   const nOk = rows.length - failed.length;           // v31 (Emil): a calm verdict (no alarm red for a 79/100 flat), short address, wishes in minutes, details folded
   // v45 (mockup A): a plain title, the address under it, one pill with the count and the score; the rows; Compare and Send to family
-  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><h3 class="av-t">${inside ? ({ senior: 'Good for a senior', wheelchair: 'Good for a wheelchair user' }[state.who] || 'Good: everything is close') : 'Not everything is close'}</h3>
+  box.innerHTML = `<div class="addr-verdict ${inside ? 'ok' : 'no'}"><button class="av-x" type="button" data-aact="close" aria-label="Close the flat check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3 class="av-t">${inside ? ({ senior: 'Good for a senior', wheelchair: 'Good for a wheelchair user' }[state.who] || 'Good: everything is close') : 'Not everything is close'}</h3>
     <p class="addr-line" title="${esc(one.name)}">${esc(addrLine(one.name))}</p>
     <span class="av-pill" title="Closeness score: 50 = exactly at every limit, 100 = everything on the doorstep">${inside ? SVG_TICK : ''}${nOk} of ${rows.length} close · <span class="addr-score">${score}<small>/100</small></span></span></div>
     <p class="r-lbl">Walk from the door</p><ul class="wrs">${rows.map(wishRow).join('')}</ul>
-    <div class="addr-acts"><button class="btn tinted" type="button" data-aact="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/></svg>Compare</button><button class="btn tinted" type="button" data-aact="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Send to family</button></div>${door.html}
+    <div class="addr-acts"><button class="btn tinted" type="button" data-aact="compare"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/></svg>Compare</button><button class="btn tinted" type="button" data-aact="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Send to family</button></div><button class="addr-done" type="button" data-aact="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back to the map</button>${door.html}
     <details class="sp-more"><summary>Exact distances</summary>${miss}${rows.map(line).join('')}${drawn}
     <div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'} ${state.builtin ? 'Distances are exact, but taken from the built-in <b>starter set</b> (generated places, not OpenStreetMap), so the verdict is only a demonstration until live data loads.' : 'Distances are exact, taken from the OpenStreetMap places loaded in this page.'} Screening only: check the place on site.</div></details>${state.builtin ? '<div class="note warn mt-1">Demonstration data: the verdict uses the built-in starter set until live data loads.</div>' : ''}`;
   gAddr.clearLayers();
   drawMetroLine(one, door.metro);
   addrMarker(one, letter, inside);
+  addrOn(true);
 }
 
 // A/B: one row per condition, the better cell marked, a winner line on top
@@ -4680,16 +4697,17 @@ function showCompare(a, b) {
   const pBest = pa && pb && Math.abs(pa.pm2 - pb.pm2) / Math.max(pa.pm2, pb.pm2) >= 0.03 ? (pa.pm2 < pb.pm2 ? 'A' : 'B') : '';
   const pcell = (L, p) => `<span class="cv${pBest === L ? ' best' : ''}"><span class="sr-only">${L}: </span>${zl(p)}${pBest === L ? '<span class="sr-only">, cheaper</span>' : ''}</span>`;
   const priceLi = (pa || pb) && !hasPrice ? `<li class="wr cmp-r">${sqIcon({ cat: 'price' })}<span class="wr-n">Flat price<small>zł per m²</small></span>${pcell('A', pa)}${pcell('B', pb)}</li>` : '';
-  box.innerHTML = `<div class="addr-verdict cmp-v ${win ? 'ok' : ''}"><h3 class="av-t">${head}</h3>
+  box.innerHTML = `<div class="addr-verdict cmp-v ${win ? 'ok' : ''}"><button class="av-x" type="button" data-aact="close" aria-label="Close the flat check"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h3 class="av-t">${head}</h3>
     <div class="cmp-ab">${who('A', a, A)}${who('B', b, B)}</div></div>
     <div class="cmp-h" aria-hidden="true"><span>Walk from the door</span><span class="ab-badge">A</span><span class="ab-badge b">B</span></div>
     <ul class="wrs cmp-l" aria-label="Walk from the door, flat A and flat B">${body}${priceLi}</ul>${priceNote}
-    <div class="addr-acts"><button class="btn tinted" type="button" data-aact="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Send to family</button><button class="btn tinted" type="button" data-aact="one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="14" rx="2"/></svg>Check one flat</button></div>
+    <div class="addr-acts"><button class="btn tinted" type="button" data-aact="share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>Send to family</button><button class="btn tinted" type="button" data-aact="one"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="5" width="10" height="14" rx="2"/></svg>Check one flat</button></div><button class="addr-done" type="button" data-aact="close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back to the map</button>
     <details class="sp-more"><summary>Details</summary>
     <div class="ab-names small muted"><div><b>A</b> ${esc(a.name)}</div><div><b>B</b> ${esc(b.name)}</div></div>
     <div class="pp-note">Score 0–100: 50 means exactly at every limit, 100 means everything on the doorstep. The tinted value is closer. ${state.walk ? `Distances “on foot” are estimates (straight-line × ${DETOUR}).` : 'Straight-line distances.'} Screening only: check both places on site.</div></details>`;
   gAddr.clearLayers();
   addrMarker(a, 'A', A.inside); addrMarker(b, 'B', B.inside);
+  addrOn(true);
 }
 
 function geoFail(e) {
@@ -5480,6 +5498,13 @@ function initUI() {
   const af = $('#addrForm');
   $('#addr').addEventListener('input', () => af.classList.add('typing'));
   af.addEventListener('submit', () => af.classList.remove('typing'));   // after Check the field shows only the address and the x
+  const closeAddr = () => {                              // v50: the X on the verdict, "Back to the map" and Escape leave the flat check / compare
+    $('#addr').value = ''; $('#addrB').value = ''; clearAddress(); af.classList.remove('typing', 'cmp');
+    $('#rowB').classList.add('hidden'); $('#badgeA').classList.add('hidden'); syncAddrBtn();
+    const blk = $('#addrBlk'); if (blk) try { blk.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
+    if (!isSheet()) $('#addr').focus({ preventScroll: true });
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').classList.contains('addr-on') && !document.getElementById('spotCard') && state.tab !== 'more' && !$('#panel').classList.contains('who-open')) closeAddr(); });
   $('#addrClear').onclick = () => {
     $('#addr').value = ''; $('#addrB').value = ''; clearAddress(); af.classList.remove('typing', 'cmp');
     $('#rowB').classList.add('hidden'); $('#badgeA').classList.add('hidden'); syncAddrBtn(); $('#addr').focus();
@@ -5487,6 +5512,7 @@ function initUI() {
   $('#addrResult').addEventListener('click', e => {
     const b = e.target.closest('[data-aact]'); if (!b) return;
     if (b.dataset.aact === 'share') shareLink();
+    if (b.dataset.aact === 'close') closeAddr();
     if (b.dataset.aact === 'compare') { af.classList.add('cmp'); $('#addCompare').click(); }
     if (b.dataset.aact === 'one') { $('#addrB').value = ''; state.addrB = null; af.classList.remove('cmp'); $('#rowB').classList.add('hidden'); $('#badgeA').classList.add('hidden'); syncAddrBtn(); showAddress(); }   // v47: back to one flat
   });
