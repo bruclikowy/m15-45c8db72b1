@@ -292,6 +292,7 @@
     'Current flat, e.g. ul. Puławska 300': 'Obecne mieszkanie, np. ul. Puławska 300',
     'Address of the flat you have now': 'Adres mieszkania, które masz teraz',
     'Count': 'Policz', 'Now, m²': 'Teraz, m²', 'New, m²': 'Nowe, m²',
+    'Hide this tip': 'Ukryj tę wskazówkę',
     'Turn off price comparison': 'Wyłącz porównanie cen', 'Price comparison turned off': 'Porównanie cen wyłączone',
     'Swap your flat': 'Zamień mieszkanie', 'Swap': 'Zamiana', 'Current flat': 'Obecne mieszkanie', 'Value': 'Wartość', 'Your flat now': 'Twoje mieszkanie teraz',
     'You keep a quarter of the money or more': 'Zostaje Ci ćwierć pieniędzy albo więcej',
@@ -1600,6 +1601,13 @@
   .map-hint svg{flex:none;width:24px;height:24px;margin-top:1px;fill:none;stroke:var(--zone);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
   .panel.welcoming .map-hint{display:none}
   .map-hint+.r-lbl{margin-top:20px}
+  /* v56: the tip gets an X after 3 taps on the map and goes away after 5 (app.js hintTap) */
+  .map-hint{position:relative}
+  .mh-x{display:none;flex:none;place-items:center;width:44px;height:44px;margin:-10px -12px -10px auto;padding:0;color:var(--ink);background:none;border:0;border-radius:50%;cursor:pointer}
+  .mh-x svg{width:20px;height:20px;margin:0;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  @media (hover:hover) and (pointer:fine){.mh-x:hover{background:var(--fill)}}
+  html.hint-x .mh-x{display:grid}
+  html.hint-off .map-hint{display:none}
   .tab[data-tab=flat] span{white-space:nowrap}   /* v37 (Emil): "Check flat" fits one line like the other tabs (v34 "Current flat" took two) */
   .start-over{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:16px;font-size:var(--fs);font-weight:700}
   .leg-min{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(92px,1.1fr);gap:8px;margin-top:12px}
@@ -4398,6 +4406,7 @@ function addrLine(name) {                            // "Centrum Finansowe Puła
 }
 function probe(ll) {
   if (!state.data || !state.filters.length) return;
+  hintTap();                                          // v56: the tip under the result counts taps on the map
   if (isSheet() && sheetState !== 'mini') sheetTo('mini');          // phone: the tapped spot gets the screen, the sheet steps aside
   try {
     const pt = turf.point([ll.lng, ll.lat]);
@@ -5465,7 +5474,20 @@ function showTab(t, scroll) {
 }
 window.__showView = showTab;   // for the browser tests
 // v33 (tester): nobody guessed that the map answers taps; the hint sits right under the result card, above "Largest areas"
-const MAP_HINT = '<p class="map-hint" id="mapHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span><b>Tap any spot on the map</b> to see flat prices and what is close by.</span></p>';
+const MAP_HINT = '<p class="map-hint" id="mapHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span><b>Tap any spot on the map</b> to see flat prices and what is close by.</span><button class="mh-x" type="button" data-hintx aria-label="Hide this tip" title="Hide this tip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></p>';
+// v56 (Stasiek): the tip learns. After 3 taps on the map it gets an X (html.hint-x), after 5 it goes away for good (html.hint-off).
+// The count is remembered in localStorage; the X jumps it to 5. The tip is redrawn with every result, so only classes on <html> carry the state.
+const HINT_KEY = 'm15-spot-taps';
+let spotTaps = 0; try { spotTaps = +localStorage.getItem(HINT_KEY) || 0; } catch (e) { /* storage blocked: count for this visit only */ }
+function hintState() { const h = document.documentElement; h.classList.toggle('hint-x', spotTaps >= 3); h.classList.toggle('hint-off', spotTaps >= 5); }
+function hintTap(n) {
+  if (spotTaps >= 5) return;
+  spotTaps = n == null ? spotTaps + 1 : Math.max(spotTaps, n);
+  try { localStorage.setItem(HINT_KEY, String(spotTaps)); } catch (e) { /* ignore */ }
+  hintState();
+}
+hintState();
+document.addEventListener('click', e => { if (e.target.closest('[data-hintx]')) hintTap(5); });
 function initTabs() {
   showTab('main');
   const more = $('#moreBtn'), back = $('#backBtn');
