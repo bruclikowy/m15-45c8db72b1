@@ -4539,7 +4539,16 @@ function evalConditions(lat, lon, usePolygons) {
 // not a Leaflet popup: near the edge of the allowed map area the map cannot pan, so a popup would open off-screen.
 let spotMk = null;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('spotCard')) closeSpot(); });
-function closeSpot() { const c = document.getElementById('spotCard'); if (c) c.remove(); if (spotMk) { map.removeLayer(spotMk); spotMk = null; } }
+function closeSpot() { const c = document.getElementById('spotCard'); if (c) c.remove(); if (spotMk) { map.removeLayer(spotMk); spotMk = null; } if (spotHid) { spotHid = false; panelOff(false); } }
+// v59 (Emil): on a computer a click on the map slides the panel out and puts the spot in the middle of the map left of the card;
+// closing the card brings the panel back (only when the click hid it).
+let spotHid = false;
+function spotFocus(ll, card) {
+  if (!document.documentElement.classList.contains('panel-off')) { panelOff(true); spotHid = true; }
+  const m = map.getContainer().getBoundingClientRect(), right = card.getBoundingClientRect().left - 16;
+  const q = map.latLngToContainerPoint(ll), tx = Math.max(80, right - m.left) / 2, ty = m.height / 2;
+  map.panBy([q.x - tx, q.y - ty], { animate: !calmMQ.matches, duration: 0.6 });
+}
 function openSpot(ll, html, w, tone) {
   // Phone: a card pinned to the top. Desktop: a card on the right; the map stays where it is and can still be moved,
   // the clicked spot gets a light pin that jumps to the next click.
@@ -4555,7 +4564,7 @@ function openSpot(ll, html, w, tone) {
   c.innerHTML = '<button type="button" class="spot-x" aria-label="Close">×</button><div class="spot-in">' + html + '</div>';
   c.querySelector('.spot-x').onclick = closeSpot;
   document.body.appendChild(c);
-  if (desk) { c.querySelector('.spot-x').focus({ preventScroll: true }); return; }
+  if (desk) { spotFocus(ll, c); c.querySelector('.spot-x').focus({ preventScroll: true }); return; }
   const pt = map.latLngToContainerPoint(ll), top = c.getBoundingClientRect().bottom + 16;   // the dot must not hide under the card
   if (pt.y < top) map.panBy([0, pt.y - top - 30], { animate: true });
 }
@@ -5849,7 +5858,7 @@ function initUI() {
   $('#whoPill').onclick = () => whoMenu(!$('#panel').classList.contains('who-open'));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').classList.contains('who-open')) { whoMenu(false); $('#whoPill').focus(); } });
   if ($('#panelTog')) {
-    $('#panelTog').onclick = () => panelOff(!document.documentElement.classList.contains('panel-off'));
+    $('#panelTog').onclick = () => { spotHid = false; panelOff(!document.documentElement.classList.contains('panel-off')); };   // v59: a hand on the handle wins over the spot card
     if (window.ResizeObserver) new ResizeObserver(panelMid).observe($('#panel'));
     window.addEventListener('resize', panelMid); panelMid();
   }
