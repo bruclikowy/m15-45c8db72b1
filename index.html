@@ -82,6 +82,8 @@
     // v62 (Emil): the pill on the welcome and the guide over the page
     'How it works': 'Jak to działa?',
     'Close the guide': 'Zamknij przewodnik',
+    // v65 (Emil): skip buttons
+    'Skip to the address search': 'Przejdź do wyszukiwania adresu', 'Skip to your list of needs': 'Przejdź do listy potrzeb',
     'Now choose who will live here': 'Teraz wybierz, kto tu zamieszka',
     'You go back to the start screen. Pick who the flat is for and the map adjusts to them.': 'Wracasz na ekran startowy. Wybierz, dla kogo jest mieszkanie, a mapa się dopasuje.',
     'Choose': 'Wybierz',
@@ -2245,15 +2247,40 @@
     .tour-card,.tour-tap{animation:none}
   }
   /* ---------- end v62 (Emil) ---------- */
-  /* v63 (Stasiek): the guide has no × any more, so the text uses the full width; the last step frames nothing */
-  .tour-step{margin-right:0}
-  .tour-card h2{margin-right:0}
+  /* v63 (Stasiek): the last step frames nothing. (v64, Emil: the × is back, so the step and title keep their room for it again) */
   .tour-hole.none{outline:none}
+  /* ---------- v65 (Emil): easier to move around ---------- */
+  /* skip buttons: the first two Tab stops jump past the map and its five buttons straight to the address field or the list of needs.
+     Hidden until focused; gone while the welcome is up (its own cards come first there) */
+  .skips{position:fixed;top:12px;left:12px;z-index:6000;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+  .skip{position:relative;left:-200vw;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:var(--tint);color:#fff;font:inherit;font-size:19px;font-weight:600;
+        box-shadow:0 2px 6px rgba(0,0,0,.12),0 12px 28px rgba(0,0,0,.2);cursor:pointer;pointer-events:auto;text-align:left}
+  .skip:focus-visible{left:0;outline:3px solid var(--ink);outline-offset:3px}
+  html:has(#welcome:not(.hidden)) .skips{display:none}
+  /* ---------- end v65 (Emil) ---------- */
+  /* ---------- v66 (Stasiek) hover fun: the city picture on the start screen breaks into pixels under the mouse (script "v64 pixels"),
+     and the options in the panel hop when the mouse passes over them. Mouse only, never with reduced motion. ---------- */
+  .ws-city{position:relative}
+  .ws-px{position:absolute;pointer-events:none;opacity:0;transition:opacity .2s ease}
+  .ws-city.px-on .ws-px{opacity:1}
+  .ws-city svg{transition:opacity .2s ease}
+  .ws-city.px-on svg{opacity:0}
+  @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+    .panel :is(.btn,.chip,.wtile,.persona,.link,.wcard):hover{animation:hop .52s cubic-bezier(.3,.7,.4,1)}
+    .panel :is(button,li):hover > :is(.sq,.r-dot),
+    .panel :is(button,li):hover > * > .sq{animation:hop-ico .6s cubic-bezier(.3,.7,.4,1)}
+    .panel :is(.r-row,.leg-head,.poi-row):hover :is(.nm,.leg-name,.leg-val){animation:hop-txt .5s .05s cubic-bezier(.3,.7,.4,1) both}
+    @keyframes hop{0%{transform:none}30%{transform:translateY(-4px)}55%{transform:translateY(1px)}75%{transform:translateY(-1px)}100%{transform:none}}
+    @keyframes hop-ico{0%{transform:none}28%{transform:translateY(-7px) scale(1.12) rotate(-7deg)}52%{transform:translateY(1px) scale(.95) rotate(2deg)}74%{transform:translateY(-2px) scale(1.02)}100%{transform:none}}
+    @keyframes hop-txt{0%{transform:none}35%{transform:translateY(-3px)}60%{transform:translateY(.5px)}100%{transform:none}}
+  }
 </style>
 </head>
 <body>
 <div id="srStatus" class="sr-only" aria-live="polite"></div>
 <div class="app">
+  <!-- v65 (Emil): skip buttons, the first Tab stops; they jump past the map (the script at the end) -->
+  <div class="skips"><button class="skip" type="button" data-skip="addr">Skip to the address search</button><button class="skip" type="button" data-skip="needs">Skip to your list of needs</button></div>
 
   <main class="stage">
     <div id="map" role="region" aria-label="Map of Warsaw"></div>
@@ -6494,7 +6521,7 @@ boot();
 /* v62 (Emil) "How it works": a five-step guide over the real page. The pill beside the name on the welcome (.tour-go) or ?tutorial in
    the link starts it; it never opens by itself. From the welcome it picks Senior (through the real card) and stays on the map with
    that choice afterwards. Each step dims the page, frames one real part of it (.tour-hole) and explains it in a card (a dialog:
-   the page behind is inert, Tab stays in the card, the arrow keys go back and forward; since v63 it cannot be closed before the end).
+   the page behind is inert, Tab stays in the card, the arrow keys go back and forward; the × and Esc skip it (v64), a click beside it does not, so a stray tap keeps the guide).
    On a phone the card is a sheet at the bottom (or at the top while the framed part sits low) and app.js's sheet (window.__sheetTo)
    is lowered or raised for each step. Texts are English here; i18n.js gives the Polish. */
 (() => {
@@ -6519,7 +6546,8 @@ boot();
       p: () => 'You go back to the start screen. Pick who the flat is for and the map adjusts to them.' },
   ];
   const N = STEPS.length;
-  let ui = null, idx = 0, seq = 0, opener = null, inerted = [], rt = 0, busy = false;
+  const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  let ui = null, idx = 0, seq = 0, opener = null, inerted = [], rt = 0, busy = false, fromWelcome = false;
 
   const ready = () => !!$('#results .v-num') && !$('#results[data-pending="1"]') && !!$('#welcome') && $('#welcome').classList.contains('hidden');
   async function waitReady(max) { const t0 = Date.now(); while (!ready() && Date.now() - t0 < max) await sleep(100); return ready(); }
@@ -6528,7 +6556,8 @@ boot();
     if (ui || busy) return; busy = true; opener = from || null;
     { const t0 = Date.now(); while (!window.__dataIn && Date.now() - t0 < 20000) await sleep(100); await sleep(60); }   // v63: a click before the data is in waits for it
     const w = $('#welcome');
-    if (w && !w.classList.contains('hidden')) {
+    fromWelcome = !!(w && !w.classList.contains('hidden'));   // v64: skipping from the welcome goes back to it, like the last step
+    if (fromWelcome) {
       const c = document.querySelector('#welcomeList [data-who="senior"]'); if (c) c.click();
       const ok = await waitReady(20000); if (ok) await sleep(phone() ? 1300 : 1000);   // the map glides from all of Warsaw into the zone
     } else await waitReady(20000);
@@ -6542,13 +6571,15 @@ boot();
     const tap = document.createElement('div'); tap.className = 'tour-tap'; tap.setAttribute('aria-hidden', 'true'); tap.hidden = true;
     const card = document.createElement('div'); card.className = 'tour-card';
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'tourS tourH'); card.setAttribute('aria-describedby', 'tourP'); card.tabIndex = -1;
-    card.innerHTML = `<span class="tour-step" id="tourS"></span><h2 id="tourH"></h2><p id="tourP"></p>
+    card.innerHTML = `<button class="tour-x" type="button" aria-label="Close the guide" title="Close the guide">${X}</button><span class="tour-step" id="tourS"></span><h2 id="tourH"></h2><p id="tourP"></p>
       <div class="tour-row"><div class="tour-dots" aria-hidden="true">${'<i></i>'.repeat(N)}</div><div class="tour-btns"><button class="tour-back" type="button">Previous</button><button class="tour-next" type="button">Next</button></div></div>
       <div class="tour-live" aria-live="polite"><span></span> <span></span> <span></span></div>`;
     [...document.body.children].forEach(el => { if (!el.inert && el.tagName !== 'SCRIPT') { el.inert = true; inerted.push(el); } });
     document.body.append(catcher, hole, tap, card);
     ui = { catcher, hole, tap, card };
-    // v63 (Stasiek, user): the guide is done to the end: a click beside the card, Esc and a × no longer close it (the catcher only blocks clicks)
+    // v63 (Stasiek, user): a click beside the card does not close it (the catcher only blocks clicks).
+    // v64 (Emil, user): the × and Esc are back, so a guide opened by mistake or already known can be left at any step
+    card.querySelector('.tour-x').addEventListener('click', skip);
     card.querySelector('.tour-back').addEventListener('click', () => { if (idx > 0) go(idx - 1); });
     card.querySelector('.tour-next').addEventListener('click', () => { if (idx < N - 1) go(idx + 1); else finish(); });
     document.addEventListener('keydown', onKey, true);
@@ -6557,7 +6588,7 @@ boot();
 
   function onKey(e) {
     if (!ui) return;
-    if (e.key === 'Escape') { e.preventDefault(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); skip(); return; }
     if (e.key === 'ArrowRight') { e.preventDefault(); if (idx < N - 1) go(idx + 1); else finish(); return; }
     if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) go(idx - 1); return; }
     if (e.key === 'Tab') {                               // Tab stays inside the card
@@ -6658,11 +6689,131 @@ boot();
     if (window.__showWelcome) { window.__showWelcome(true); setTimeout(() => { const c = $('#welcomeList .wcard'); if (c) c.focus({ preventScroll: true }); }, 60); }
   }
 
+  function skip() { if (fromWelcome) finish(); else close(); }   // v64: leaving early ends where finishing would (the choice of who)
+
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.tour-go'); if (b) { e.preventDefault(); start(b); } });
   let q = null; try { q = new URLSearchParams(location.search); } catch (e) { /* old browser */ }
   if (window.__tourWant) start($('.tour-go'));   // v63: the pill was clicked before this script was read
   if (q && q.has('tutorial')) { const go1 = () => setTimeout(() => start(null), 700); if (document.readyState === 'complete') go1(); else window.addEventListener('load', go1); }
-  window.__tour = { start: () => start(null), close, finish, step: () => (ui ? idx + 1 : 0) };   // for the browser tests
+  window.__tour = { start: () => start(null), close, finish, skip, step: () => (ui ? idx + 1 : 0) };   // for the browser tests
+})();
+</script>
+<script>
+/* v65 (Emil): the skip buttons. A hidden panel (computer) is slid back in and a low sheet (phone) raised first, then the field or the
+   list gets focus and comes into view. Buttons, not #links, because the page keeps its state in the link's #. */
+(() => {
+  const $ = s => document.querySelector(s);
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('.skip'); if (!b) return;
+    const to = b.dataset.skip;
+    if (document.documentElement.classList.contains('panel-off') && $('#panelTog')) $('#panelTog').click();
+    if (window.matchMedia('(max-width:767px)').matches && window.__sheetTo) window.__sheetTo(to === 'needs' ? 'full' : 'peek');
+    setTimeout(() => {
+      const t = to === 'addr' ? $('#addr') : ($('#filters button, #filters input, #hCond ~ .legend-card button') || $('#hCond'));
+      if (!t) return;
+      if (t.id === 'hCond') t.tabIndex = -1;
+      t.focus({ preventScroll: true }); t.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 380);
+  });
+})();
+</script>
+<script>
+/* v66 (Stasiek) pixels: pointing at the city picture on the start screen turns it into small squares. The squares near the mouse
+   fly away, and they spring back home when the mouse moves on or leaves. The squares are made from the picture itself
+   (isPointInFill for the shapes, points along the outlines), so they follow the person card's area and the theme. */
+(() => {
+  if (!matchMedia('(hover:hover) and (pointer:fine)').matches) return;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const STEP = 3.2, PAD = 110, R = 105;                          // svg units per square, canvas margin (px), mouse reach (px)
+  const live = new WeakMap();
+  function make(fig) {
+    const svg = fig.querySelector('svg'), vb = svg.viewBox.baseVal;
+    const cv = document.createElement('canvas'); cv.className = 'ws-px'; cv.setAttribute('aria-hidden', 'true'); fig.appendChild(cv);
+    const ctx = cv.getContext('2d');
+    let P = null, key = '', raf = 0, mx = -1e4, my = -1e4, inside = false, s = 1, ox = 0, oy = 0, size = 1;
+    const opac = (el) => { let o = 1; for (let n = el; n && n !== svg.parentNode; n = n.parentNode) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+    function build() {
+      const cols = Math.ceil(vb.width / STEP), rows = Math.ceil(vb.height / STEP), cell = new Array(cols * rows);
+      const put = (x, y, c) => { const i = Math.floor((x - vb.x) / STEP), j = Math.floor((y - vb.y) / STEP); if (i >= 0 && j >= 0 && i < cols && j < rows) cell[j * cols + i] = c; };
+      const pt = svg.createSVGPoint(), rgb = (c) => (c.match(/[\d.]+/g) || []).slice(0, 3).map(Number);
+      const bg = rgb(getComputedStyle(document.body).backgroundColor), ink = getComputedStyle(svg).color || '#000';
+      const near = (c) => { const v = rgb(c); return v.length === 3 && bg.length === 3 && Math.abs(v[0] - bg[0]) + Math.abs(v[1] - bg[1]) + Math.abs(v[2] - bg[2]) < 40; };
+      svg.querySelectorAll('path').forEach(el => {
+        const o = opac(el); if (o < 0.15) return;
+        const cs = getComputedStyle(el);
+        if (cs.fill && cs.fill !== 'none' && +cs.fillOpacity > 0.02) {
+          const b = el.getBBox(), faint = near(cs.fill), c = faint ? { col: ink, a: 0.1 } : { col: cs.fill, a: o * +cs.fillOpacity };   // a fill close to the page colour becomes a light grey grid, so the squares show
+          for (let y = Math.floor((b.y - vb.y) / STEP) * STEP + vb.y + STEP / 2; y < b.y + b.height; y += STEP)
+            for (let x = Math.floor((b.x - vb.x) / STEP) * STEP + vb.x + STEP / 2; x < b.x + b.width; x += STEP) { pt.x = x; pt.y = y; if (el.isPointInFill(pt)) put(x, y, c); }
+        }
+        if (cs.stroke && cs.stroke !== 'none' && +cs.strokeOpacity > 0.02) {
+          const c = { col: cs.stroke, a: Math.min(1, o * +cs.strokeOpacity * 1.15) }, L = el.getTotalLength();
+          for (let l = 0; l <= L; l += STEP * 0.5) { const p = el.getPointAtLength(l); put(p.x, p.y, c); }
+        }
+      });
+      const out = [];
+      for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const c = cell[j * cols + i]; if (c) out.push({ hx: vb.x + (i + 0.5) * STEP, hy: vb.y + (j + 0.5) * STEP, x: 0, y: 0, vx: 0, vy: 0, col: c.col, a: c.a }); }
+      out.sort((p, q) => (p.col + p.a < q.col + q.a ? -1 : 1));   // fewer colour switches when drawing
+      return out;
+    }
+    function fit() {
+      const fr = fig.getBoundingClientRect(), r = svg.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+      s = Math.min(r.width / vb.width, r.height / vb.height);
+      const w = r.width + PAD * 2, h = r.height + PAD * 2;
+      cv.style.left = (r.left - fr.left - PAD) + 'px'; cv.style.top = (r.top - fr.top - PAD) + 'px';
+      cv.style.width = w + 'px'; cv.style.height = h + 'px';
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ox = PAD + (r.width - vb.width * s) / 2 - vb.x * s; oy = PAD + (r.height - vb.height * s) / 2 - vb.y * s;
+      size = Math.max(1.5, STEP * s * 0.8);
+    }
+    function ready() {
+      const k = (document.getElementById('welcome') || {}).dataset?.hov + '|' + document.documentElement.className + '|' + svg.getBoundingClientRect().height;
+      if (k !== key || !P) { key = k; fit(); P = build(); for (const p of P) { p.x = ox + p.hx * s; p.y = oy + p.hy * s; p.vx = p.vy = 0; } }
+    }
+    function frame() {
+      let moving = false;
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      let last = '';
+      for (const p of P) {
+        const tx = ox + p.hx * s, ty = oy + p.hy * s;
+        if (inside) {
+          const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy);
+          if (d < R) { const f = (1 - d / R) ** 2 * 4.2 / (d || 1); p.vx += dx * f + (Math.random() - 0.5) * 0.6; p.vy += dy * f + (Math.random() - 0.5) * 0.6; }
+        }
+        p.vx += (tx - p.x) * (inside ? 0.045 : 0.075); p.vy += (ty - p.y) * (inside ? 0.045 : 0.075);
+        p.vx *= 0.84; p.vy *= 0.84; p.x += p.vx; p.y += p.vy;
+        if (!moving && (Math.abs(p.x - tx) > 0.25 || Math.abs(p.y - ty) > 0.25 || Math.abs(p.vx) > 0.05)) moving = true;
+        if (p.col !== last) { ctx.fillStyle = last = p.col; }
+        ctx.globalAlpha = p.a;
+        ctx.fillRect(p.x - size / 2, p.y - size / 2, size, size);
+      }
+      ctx.globalAlpha = 1;
+      if (inside || moving) raf = requestAnimationFrame(frame);
+      else { raf = 0; fig.classList.remove('px-on'); }
+    }
+    function burst() {                                           // the first touch: the picture crumbles a little all over
+      for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / 260) * 5; p.vx += dx / d * f + (Math.random() - 0.5) * 2.2; p.vy += dy / d * f + (Math.random() - 0.5) * 2.2; }
+    }
+    const at = (e) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
+    svg.addEventListener('pointerenter', e => {
+      if (calm.matches || e.pointerType !== 'mouse') return;
+      const was = fig.classList.contains('px-on');
+      ready(); at(e); inside = true;
+      if (!was) burst();
+      fig.classList.add('px-on');
+      if (!raf) raf = requestAnimationFrame(frame);
+    });
+    svg.addEventListener('pointermove', e => { if (inside) at(e); });
+    svg.addEventListener('pointerleave', () => { inside = false; mx = my = -1e4; });
+    fig.__px = () => ({ inside, raf, n: P && P.length, mx: Math.round(mx), my: Math.round(my), s });   // for tests
+    return true;
+  }
+  document.addEventListener('pointerover', e => {
+    const fig = e.target.closest && e.target.closest('.ws-city');
+    if (!fig || live.has(fig) || !fig.querySelector('svg')) return;
+    live.set(fig, make(fig));
+    fig.querySelector('svg').dispatchEvent(new PointerEvent('pointerenter', { clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType }));
+  }, { passive: true });
 })();
 </script>
 </body>
