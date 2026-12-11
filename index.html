@@ -520,7 +520,16 @@
     [/^median (.+) zł\/m² \((.+)\)$/, 'mediana $1 zł/m² ($2)'],
     [/^(.+) zł\/m² over$/, '$1 zł/m² za drogo'],
     [/^\((.+) zł\/m² over\)$/, '($1 zł/m² za drogo)'],
-    [/^Within 500 m: (.+)$/, function (m, a) { return 'W promieniu 500 m: ' + a.split(', ').map(t).join(', '); }],
+    // v69 (Emil): app.js joins the counts with " · " (it was ", "), so "3 shops · 6 pharmacies" stayed English; now each count gets its Polish plural
+    [/^Within 500 m: (.+)$/, function (m, a) {
+      var PL = { shop: ['sklep', 'sklepy', 'sklepów'], pharmacy: ['apteka', 'apteki', 'aptek'], stop: ['przystanek', 'przystanki', 'przystanków'], 'green space': ['teren zielony', 'tereny zielone', 'terenów zielonych'] };
+      var ONE = { shops: 'shop', pharmacies: 'pharmacy', stops: 'stop', 'green spaces': 'green space' };
+      return 'W promieniu 500 m: ' + a.split(/ · |, /).map(function (x) {
+        var q = /^(\d+) (.+)$/.exec(x), w = q && PL[ONE[q[2]] || q[2]]; if (!w) return t(x);
+        var n = +q[1], k = n === 1 ? 0 : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? 1 : 2;
+        return n + ' ' + w[k];
+      }).join(' · ');
+    }],
     [/^Outside (.+)$/, function (m, a) { return 'Poza: ' + t(a); }],
     [/^This map only checks places inside (.+)\.$/, function (m, a) { return 'Ta mapa sprawdza tylko miejsca w granicach: ' + t(a) + '.'; }],
     [/^This address is outside (.+), which is the only area this app evaluates\.$/, function (m, a) { return 'Ten adres leży poza obszarem: ' + t(a) + '. Aplikacja ocenia tylko ten obszar.'; }],
@@ -2336,6 +2345,21 @@
     .ws-hero .ws-city svg{max-height:min(78vh,720px)}
   }
   /* ---------- end v68 ---------- */
+  /* ---------- v69 (Emil): the computer menu, cleaned up ---------- */
+  @media (min-width:768px){
+    /* 1. the round collapse handle sat half over the panel and covered the right edge of rows (menu, chevrons, ✓, the add select).
+          It now sits just outside the panel, 8 px from its edge, over the map; hidden panel: 12 px from the screen edge as before */
+    .panel-tog{left:calc(16px + var(--pw) + 8px)}
+    html.panel-off .panel-tog{transform:translateX(calc(-1 * var(--pw) - 12px))}
+    html.panel-off .panel-tog:active{transform:translateX(calc(-1 * var(--pw) - 12px)) scale(.92)}
+    .dm-row .dm-v,html.large .dm-row .dm-v{margin-right:0}
+    /* 2. "Done" is a solid footer with a hairline, not a fade: the fade looked like the buttons above it (Compare, Send to family) were cut */
+    .dvdone{background:var(--paper);border-top:1px solid var(--rule);box-shadow:0 -8px 16px -12px rgba(11,26,51,.18)}
+    [data-theme=dark] .dvdone{box-shadow:0 -8px 16px -12px rgba(0,0,0,.6)}
+    /* 3. the line between the menu groups spans the same width as the rows and the line above the menu */
+    .dm-sep{margin:8px 0}
+  }
+  /* ---------- end v69 (Emil) ---------- */
 </style>
 </head>
 <body>
