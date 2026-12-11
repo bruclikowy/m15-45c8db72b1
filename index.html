@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Map of Warsaw with the areas where everything is a short walk away lit in blue">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111214'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%232456ff' stroke-width='7'/%3E%3Ccircle cx='32' cy='32' r='5.5' fill='%23fafafa'/%3E%3C/svg%3E">
-<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0e0f11';if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||'')&&p.zc.toLowerCase()!=='#12b27a')document.documentElement.style.setProperty('--zone',p.zc);if(p&&p.who==='senior')document.documentElement.classList.add('large');}catch(e){}</script>
+<script>try{var p=JSON.parse(localStorage.getItem('b4a_care_map_prefs')||'null');var t=p&&p.theme==='dark'?'dark':'light';document.documentElement.dataset.theme=t;var m=document.querySelector('meta[name=theme-color]');if(m&&t==='dark')m.content='#0e0f11';if(p&&/^#[0-9a-f]{6}$/i.test(p.zc||'')&&!/^#(12b27a|2456ff)$/i.test(p.zc))document.documentElement.style.setProperty('--zone',p.zc);if(p&&p.who==='senior')document.documentElement.classList.add('large');}catch(e){}</script>
 <script>/* v48 (Stasiek): Polish. The page is written in English; in Polish mode every text the page shows is swapped for its Polish
    version as it appears (a MutationObserver from the first parsed tag on), so app.js and shell.html stay in English.
    - EX: exact texts (whitespace collapsed). PAT: [regex, replacement] for texts with numbers or names in them.
@@ -79,6 +79,22 @@
     'own wishes': 'własna lista',
     'Pick yourself what must be close: shops, school, work…': 'Wybierz, co ma być blisko: sklepy, szkoła, praca…',
     'Learn more': 'Dowiedz się więcej',
+    // v62 (Emil): the pill on the welcome and the guide over the page
+    'How it works': 'Jak to działa?',
+    'Close the guide': 'Zamknij przewodnik',
+    'Previous': 'Wstecz',
+    'Next': 'Dalej',
+    'Let\'s go': 'Zaczynam',
+    'These are the places where everything is close': 'To są miejsca, gdzie wszystko jest blisko',
+    'In the highlighted areas a pharmacy, a doctor, green space and a bus stop are all a short walk away.': 'W zaznaczonych obszarach apteka, lekarz, zieleń i przystanek są w zasięgu krótkiego spaceru.',
+    'In the highlighted areas everything on your list is a short walk away.': 'W zaznaczonych obszarach wszystko z Twojej listy jest w zasięgu krótkiego spaceru.',
+    'This much of the city meets your list': 'Tyle miasta spełnia Twoją listę',
+    'Below: the largest areas and flat prices. Click an area and the map shows it.': 'Poniżej największe obszary i ceny mieszkań. Kliknij obszar, a mapa go pokaże.',
+    'Type the street and number. You will see whether the flat is inside an area and how many minutes each place is.': 'Wpisz ulicę i numer. Zobaczysz, czy mieszkanie jest w obszarze i ile minut jest do każdego miejsca.',
+    'Your list of needs': 'Twoja lista potrzeb',
+    'Change the minutes or add your own places, like a school or work. The map updates right away.': 'Zmień minuty albo dodaj własne miejsca, na przykład szkołę czy pracę. Mapa przelicza się od razu.',
+    'Tap the map': 'Dotknij mapy',
+    'Anywhere on the map you will see flat prices and what is closest.': 'W dowolnym miejscu zobaczysz cenę mieszkań i co jest najbliżej.',
     'Learn more: back to the first screen of the story': 'Dowiedz się więcej: wróć do pierwszego slajdu',
     'A flat can look perfect and still be a bus ride from the pharmacy': 'Mieszkanie może wyglądać idealnie, a do apteki i tak trzeba jechać autobusem',
     'Listings promise “good transport links” and stop there. For someone who walks slowly, the real question is simpler: what can I reach in a few minutes on foot?': 'Ogłoszenia obiecują „świetną komunikację” i na tym koniec. Dla kogoś, kto chodzi powoli, liczy się prostsze pytanie: dokąd dojdę pieszo w kilka minut?',
@@ -426,6 +442,7 @@
     [/^(\d+) m \(default\)$/, '$1 m (domyślnie)'],
     [/^up to (.+)$/, function (m, a) { return 'do ' + a; }],
     [/^(\d+) of (\d+)$/, '$1 z $2'],
+    [/^Step (\d+) of (\d+)$/, 'Krok $1 z $2'],   // v62 (Emil): the guide
     [/^entrance (\w+)$/, 'wejście $1'],
     [/^· (\d+)% untagged$/, '· $1% bez oznaczenia'],
     [/^Metro: (\d+) subway entrances are used \((\d+) station points in the data are not\)\.$/, 'Metro: liczymy $1 wejść do stacji (a nie $2 punktów stacji z danych).'],
@@ -639,7 +656,7 @@
     --ok:#13703f; --ok-bg:#eaf6ef; --ok-line:#a9d8bd; --ok-ink:#0b5530;
     --warn:#f0c04a; --warn-bg:#fdf3d6; --warn-line:#e2c46e; --warn-ink:#4d3500;
     --danger:#a3190f; --danger-bg:#fcebe8; --danger-line:#e8b0a8;
-    --zone:#2456ff;
+    --zone:#4a68b0;
     --rim:none;
     --plate-shadow:0 1px 2px rgba(17,18,20,.06),0 8px 24px -16px rgba(17,18,20,.28);
     --float-shadow:0 1px 2px rgba(17,18,20,.08),0 8px 24px -12px rgba(17,18,20,.22);
@@ -2166,6 +2183,65 @@
   html,body{overscroll-behavior:none}
   html.lite{--glass:rgba(255,255,255,.95)} html.lite[data-theme=dark]{--glass:rgba(30,30,32,.95)}
   .lite :is(.mapbtn,.legend,.leaflet-bar,.dock .iconbtn,.panel,.panel-tog,.maptools,.spot-card){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  /* ---------- v62 (Emil) a calm zone colour, "How it works" and a guide over the real page ----------
+     The zone is no longer neon (app.js ZONE_NEON = false): a calm cobalt #4a68b0, a plain outline and a soft fill. The welcome drawing
+     and the zone key follow it without any glow. The pill next to the name on the welcome starts a five-step guide (script at the end):
+     the page is dimmed, one real part of it is framed, a card explains it. */
+  :root{--tube:#4a68b0;--tube-core:#e4e9f5;--tube-glow:transparent;--tube-fill:rgba(74,104,176,.14)}
+  [data-theme=dark]{--tube:#9bacd4;--tube-core:#eef1f8;--tube-glow:transparent;--tube-fill:rgba(155,172,212,.18)}
+  .ws-city [filter]{filter:none}
+  .lg-zone i{box-shadow:none}
+
+  /* the pill: beside the name on the welcome, quiet grey with a tint play mark */
+  .ws-brand{flex-wrap:wrap;row-gap:10px}
+  .tour-go{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-left:auto;padding:0 18px 0 12px;border:0;border-radius:999px;background:var(--fill);color:var(--ink);font:inherit;font-size:17px;font-weight:600;letter-spacing:0;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .tour-go svg{width:22px;height:22px;flex:none;color:var(--tint)}
+  @media (hover:hover) and (pointer:fine){.tour-go:hover{background:color-mix(in srgb,var(--fill) 70%,var(--ink) 8%)}}
+  .tour-go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .ws-loop .tour-go{display:none}   /* the copy of the start screen at the end of the story: one pill is enough */
+
+  /* the guide */
+  .tour-catch{position:fixed;inset:0;z-index:5000;background:transparent;cursor:default}
+  .tour-hole{position:fixed;z-index:5001;border-radius:22px;box-shadow:0 0 0 200vmax rgba(10,14,22,.58);outline:3px solid #fff;pointer-events:none;
+             transition:left .32s var(--ease-out),top .32s var(--ease-out),width .32s var(--ease-out),height .32s var(--ease-out),border-radius .32s var(--ease-out)}
+  [data-theme=dark] .tour-hole{box-shadow:0 0 0 200vmax rgba(0,0,0,.66);outline-color:#d9dce3}
+  .tour-tap{position:fixed;z-index:5002;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.22);pointer-events:none;animation:tour-tap 1.6s var(--ease-out) infinite}
+  @keyframes tour-tap{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%,100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
+  .tour-card{position:fixed;z-index:5003;width:380px;box-sizing:border-box;padding:22px 24px 20px;border-radius:24px;background:var(--sheet);color:var(--ink);
+             box-shadow:0 2px 6px rgba(0,0,0,.08),0 18px 48px rgba(0,0,0,.24);font-size:19px;line-height:1.4;animation:tour-in .26s var(--ease-out)}
+  @keyframes tour-in{from{opacity:0;transform:translateY(6px)}}
+  .tour-card:focus{outline:none}
+  .tour-step{display:block;margin:0 48px 6px 0;color:var(--ink-2);font-size:17px}
+  .tour-card h2{margin:0 40px 8px 0;font-size:23px;line-height:1.2;font-weight:650;letter-spacing:-.01em;text-wrap:balance}
+  .tour-card p{margin:0;color:var(--ink-2);text-wrap:pretty}
+  .tour-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer}
+  .tour-x svg{width:20px;height:20px}
+  .tour-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+  .tour-dots{display:flex;gap:7px}
+  .tour-dots i{width:8px;height:8px;border-radius:4px;background:var(--rule-2);transition:width .25s var(--ease-out),background-color .25s}
+  .tour-dots i.on{width:22px;background:var(--tint)}
+  .tour-btns{display:flex;gap:4px}
+  .tour-back,.tour-next{min-height:48px;border:0;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+  .tour-back{padding:0 14px;background:none;color:var(--tint)}
+  .tour-next{padding:0 24px;background:var(--tint);color:#fff}
+  [data-theme=dark] .tour-next{color:#0e0f11}
+  @media (hover:hover) and (pointer:fine){.tour-back:hover{background:var(--fill)}.tour-next:hover{filter:brightness(1.08)}}
+  .tour-card :is(button):focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  .tour-arrow{position:absolute;width:18px;height:18px;background:inherit;transform:rotate(45deg)}
+  .tour-live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* phone: the card is a sheet at the bottom (or at the top while the framed part sits low) */
+  @media (max-width:767px){
+    .tour-card{left:12px!important;right:12px;width:auto;padding:20px 20px 16px;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom))}
+    .tour-card.up{top:calc(12px + env(safe-area-inset-top))!important;bottom:auto}
+    .tour-arrow{display:none}
+    .tour-go{margin-left:0}   /* the name fills the row: the pill sits under it, at the start */
+    .tour-card h2{font-size:22px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .tour-hole,.tour-dots i{transition:none}
+    .tour-card,.tour-tap{animation:none}
+  }
+  /* ---------- end v62 (Emil) ---------- */
 </style>
 </head>
 <body>
@@ -2205,7 +2281,7 @@
              pinned on desktop), the numbers, the choice again. Everything here is readable without any script; the GSAP layer only adds motion. -->
         <div class="ws-scr ws-hero">
           <div class="ws-copy">
-            <p class="ws-brand"><svg class="ws-mark" viewBox="-4 -4 46 40" aria-hidden="true"><g class="t"><path pathLength="1" d="M2 6l7-5v31"/><path pathLength="1" d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g><g class="c"><path d="M2 6l7-5v31"/><path d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g></svg><span><span class="sr-only">15 </span>minutes · Warsaw</span></p>
+            <p class="ws-brand"><svg class="ws-mark" viewBox="-4 -4 46 40" aria-hidden="true"><g class="t"><path pathLength="1" d="M2 6l7-5v31"/><path pathLength="1" d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g><g class="c"><path d="M2 6l7-5v31"/><path d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g></svg><span><span class="sr-only">15 </span>minutes · Warsaw</span><button class="tour-go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg><span>How it works</span></button></p>
             <h2 id="hWelcome" class="ws-title">Everything you need, a short walk from home</h2>
             <p class="ws-lead">A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only <b>about 14% of the city</b> has a pharmacy, a doctor, green space and a bus stop all within a short walk.</p>
             <h3 class="ws-q">Who will live here?</h3>
@@ -2613,7 +2689,7 @@ const LEGACY_MULTI = { school: ['school_primary', 'school_secondary'] };
 const PIN_COLORS = ['#12201c', '#be185d', '#0369a1', '#a16207'];
 const SPEED_M_PER_MIN = { 'foot-walking': 75, 'wheelchair': 60, 'cycling-regular': 233, 'driving-car': 400 };  // approximation only (car ≈ 24 km/h door to door in city traffic)
 const PROFILE_LABEL = { 'foot-walking': 'On foot', 'wheelchair': 'Wheelchair', 'cycling-regular': 'Bicycle', 'driving-car': 'Car' };
-const ZONE_COLORS = [['#2456ff', 'Cobalt'], ['#12b27a', 'Green'], ['#e0368f', 'Magenta'], ['#f08c00', 'Amber'], ['#e03131', 'Red']];   // v29 (Emil): cobalt tube first (DESIGN.md), green is the park colour
+const ZONE_COLORS = [['#4a68b0', 'Cobalt'], ['#12b27a', 'Green'], ['#e0368f', 'Magenta'], ['#f08c00', 'Amber'], ['#e03131', 'Red']];   // v29 (Emil): cobalt first (DESIGN.md), green is the park colour; v62 (Emil): a calm cobalt instead of the neon #2456ff
 const DETOUR = 1.3;                                   // walking distance ≈ straight-line × DETOUR
 // v58 (Emil, user's OK for a code change): the Vistula is a barrier. A place on the other bank counts only via a bridge
 // a person can walk over: straight line to the bridge + straight line from it (both x DETOUR like every walk).
@@ -4151,6 +4227,8 @@ const gridRenderer = L.canvas({ pane: 'zone', padding: 0.3 });
 /* v29 (Emil, zone only): the zone is drawn as a neon tube (DESIGN.md "Neon over the door"): one smoothed outline instead of hexagon tiles,
    a fill that gets fainter as you zoom in (streets stay readable up close, small areas stay visible over all of Warsaw), a soft glow,
    the tube line and a pale core. The figures still come from the tiles; only the drawing is smoothed. */
+// v62 (Emil): no neon any more: the zone is a calm outline and a soft fill, without the glow and the pale core (true brings them back)
+const ZONE_NEON = false;
 function zoneFillAt(zm) { return zm <= 11 ? 0.32 : zm <= 12 ? 0.26 : zm <= 13 ? 0.2 : zm <= 14 ? 0.15 : zm <= 15 ? 0.11 : 0.09; }
 function zoneWeightAt(zm) { return zm <= 11 ? 1.6 : zm <= 12 ? 2 : zm <= 14 ? 2.6 : 3; }
 function zoneStyle() {
@@ -4196,7 +4274,7 @@ function drawZoneShape(geom, n) {
   const z = zoneStyle(), polys = zonePolys(geom, n), lite = document.documentElement.classList.contains('lite');
   const base = { pane: 'zone', renderer: gridRenderer, interactive: false, lineJoin: 'round', lineCap: 'round' };
   const fill = L.polygon(polys, Object.assign({}, base, { stroke: false, fillColor: z.fill, fillOpacity: z.fillOpacity })).addTo(gZone);
-  const rich = !lite && !state.dragging;             // while a slider moves: only the fill and the tube (cheaper redraws)
+  const rich = ZONE_NEON && !lite && !state.dragging;             // while a slider moves: only the fill and the tube (cheaper redraws)
   const glow = rich ? L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: z.weight * 3.6, opacity: 0.16 })).addTo(gZone) : null;
   const tube = L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: z.weight, opacity: 1 })).addTo(gZone);
   const core = rich ? L.polygon(polys, Object.assign({}, base, { fill: false, color: z.core, weight: Math.max(0.8, z.weight * 0.3), opacity: 0.9 })).addTo(gZone) : null;
@@ -4256,9 +4334,9 @@ function lightArea(p, keep) {
   const z = zoneStyle(), polys = zonePolys(p, state.shape === 'grid' ? 3 : 0), lite = document.documentElement.classList.contains('lite');
   const base = { pane: 'lit', renderer: litRenderer, interactive: false, lineJoin: 'round', lineCap: 'round' };
   L.polygon(polys, Object.assign({}, base, { stroke: false, fillColor: z.fill, fillOpacity: Math.min(0.3, z.fillOpacity * 1.1) })).addTo(gLit);   // on top of the zone's own fill
-  if (!lite) L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: (z.weight + 1.5) * 3.6, opacity: 0.22 })).addTo(gLit);
+  if (ZONE_NEON && !lite) L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: (z.weight + 1.5) * 3.6, opacity: 0.22 })).addTo(gLit);
   L.polygon(polys, Object.assign({}, base, { fill: false, color: z.line, weight: z.weight + 1.5, opacity: 1 })).addTo(gLit);
-  L.polygon(polys, Object.assign({}, base, { fill: false, color: z.core, weight: Math.max(1, (z.weight + 1.5) * 0.3), opacity: 0.95 })).addTo(gLit);
+  if (ZONE_NEON) L.polygon(polys, Object.assign({}, base, { fill: false, color: z.core, weight: Math.max(1, (z.weight + 1.5) * 0.3), opacity: 0.95 })).addTo(gLit);
 }
 function shade(hex, k) {                              // k < 0 darker, k > 0 lighter (mix with black / white)
   const v = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
@@ -5632,7 +5710,7 @@ function loadPrefs() {
   let dark = false; try { dark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) { /* ignore */ }
   state.themeChosen = !!(p && (p.theme === 'dark' || p.theme === 'light'));     // an explicit choice wins; otherwise follow the system
   state.theme = state.themeChosen ? p.theme : 'light';                            // light unless the user picked dark
-  if (p && /^#[0-9a-f]{6}$/i.test(p.zc || '') && p.zc.toLowerCase() !== '#12b27a') state.zoneColor = p.zc;   // v29 (Emil): the old default green gives way to the cobalt default; any other saved colour stays
+  if (p && /^#[0-9a-f]{6}$/i.test(p.zc || '') && !['#12b27a', '#2456ff'].includes(p.zc.toLowerCase())) state.zoneColor = p.zc;   // v29/v62 (Emil): an old default (green, neon cobalt) gives way to the calm cobalt; any other saved colour stays
   if (p && p.pois === false) state.showPois = false;
   if (p && CELL_SIZES.includes(p.cell)) state.cell = p.cell;
   state.planGrid = !!(p && p.grid2 === true);
@@ -5822,6 +5900,7 @@ function showTab(t, scroll) {
   if (scroll) p.scrollTop = 0;
 }
 window.__showView = showTab;   // for the browser tests
+window.__sheetTo = sheetTo;  // v62 (Emil): the guide in shell.html ("How it works") lowers and raises the phone sheet for each step
 // v33 (tester): nobody guessed that the map answers taps; the hint sits right under the result card, above "Largest areas"
 const MAP_HINT = '<p class="map-hint" id="mapHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span><b><span class="hint-tap">Tap any spot on the map</span><span class="hint-click">Click the map</span></b> to see flat prices and what is close by.</span><button class="mh-x" type="button" data-hintx aria-label="Hide this tip" title="Hide this tip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></p>';
 // v56 (Stasiek): the tip learns. After 3 taps on the map it gets an X (html.hint-x), after 5 it goes away for good (html.hint-off).
@@ -6399,6 +6478,170 @@ boot();
     window.addEventListener('load', () => ST.refresh()); if (document.fonts) document.fonts.ready.then(() => ST.refresh());
     return () => { mo.disconnect(); ro.disconnect(); ro2.disconnect(); desk.removeEventListener('change', makeStory); document.removeEventListener('visibilitychange', onHide); if (intro) intro.kill(); if (split) split.revert(); if (story) story.revert(); root.classList.remove('gsap'); };
   });
+})();
+</script>
+<script>
+/* v62 (Emil) "How it works": a five-step guide over the real page. The pill beside the name on the welcome (.tour-go) or ?tutorial in
+   the link starts it; it never opens by itself. From the welcome it picks Senior (through the real card) and stays on the map with
+   that choice afterwards. Each step dims the page, frames one real part of it (.tour-hole) and explains it in a card (a dialog:
+   the page behind is inert, Tab stays in the card, Esc / × / a click beside it close it, the arrow keys go back and forward).
+   On a phone the card is a sheet at the bottom (or at the top while the framed part sits low) and app.js's sheet (window.__sheetTo)
+   is lowered or raised for each step. Texts are English here; i18n.js gives the Polish. */
+(() => {
+  const $ = s => document.querySelector(s);
+  const mq = q => window.matchMedia && window.matchMedia(q).matches;
+  const phone = () => mq('(max-width:767px)'), touch = () => mq('(hover:none)');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const N = 5;
+  const STEPS = [
+    { box: 'map', sheet: 'mini', h: 'These are the places where everything is close',
+      p: () => document.documentElement.classList.contains('large') ? 'In the highlighted areas a pharmacy, a doctor, green space and a bus stop are all a short walk away.' : 'In the highlighted areas everything on your list is a short walk away.' },
+    { el: () => [$('#results .v-num'), $('#results .v-txt')], sheet: 'peek', h: 'This much of the city meets your list',
+      p: () => 'Below: the largest areas and flat prices. Click an area and the map shows it.' },
+    { el: () => [$('#addrForm')], sheet: 'peek', h: 'Check an address from a listing',
+      p: () => 'Type the street and number. You will see whether the flat is inside an area and how many minutes each place is.' },
+    { el: () => [$('#hCond'), $('#hCond ~ .legend-card')], sheet: 'full', h: 'Your list of needs',
+      p: () => 'Change the minutes or add your own places, like a school or work. The map updates right away.' },
+    { box: 'tap', sheet: 'mini', h: () => touch() ? 'Tap the map' : 'Click the map',
+      p: () => 'Anywhere on the map you will see flat prices and what is closest.' },
+  ];
+  const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  let ui = null, idx = 0, seq = 0, opener = null, inerted = [], rt = 0, busy = false;
+
+  const ready = () => !!$('#results .v-num') && !$('#results[data-pending="1"]') && !!$('#welcome') && $('#welcome').classList.contains('hidden');
+  async function waitReady(max) { const t0 = Date.now(); while (!ready() && Date.now() - t0 < max) await sleep(100); return ready(); }
+
+  async function start(from) {
+    if (ui || busy) return; busy = true; opener = from || null;
+    const w = $('#welcome');
+    if (w && !w.classList.contains('hidden')) {
+      const c = document.querySelector('#welcomeList [data-who="senior"]'); if (c) c.click();
+      const ok = await waitReady(20000); if (ok) await sleep(phone() ? 1300 : 1000);   // the map glides from all of Warsaw into the zone
+    } else await waitReady(20000);
+    busy = false; if (!ready()) return;
+    build(); go(0, true);
+  }
+
+  function build() {
+    const catcher = document.createElement('div'); catcher.className = 'tour-catch';
+    const hole = document.createElement('div'); hole.className = 'tour-hole'; hole.setAttribute('aria-hidden', 'true');
+    const tap = document.createElement('div'); tap.className = 'tour-tap'; tap.setAttribute('aria-hidden', 'true'); tap.hidden = true;
+    const card = document.createElement('div'); card.className = 'tour-card';
+    card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'tourS tourH'); card.setAttribute('aria-describedby', 'tourP'); card.tabIndex = -1;
+    card.innerHTML = `<button class="tour-x" type="button" aria-label="Close the guide" title="Close the guide">${X}</button><span class="tour-step" id="tourS"></span><h2 id="tourH"></h2><p id="tourP"></p>
+      <div class="tour-row"><div class="tour-dots" aria-hidden="true">${'<i></i>'.repeat(N)}</div><div class="tour-btns"><button class="tour-back" type="button">Previous</button><button class="tour-next" type="button">Next</button></div></div>
+      <div class="tour-live" aria-live="polite"><span></span> <span></span> <span></span></div>`;
+    [...document.body.children].forEach(el => { if (!el.inert && el.tagName !== 'SCRIPT') { el.inert = true; inerted.push(el); } });
+    document.body.append(catcher, hole, tap, card);
+    ui = { catcher, hole, tap, card };
+    catcher.addEventListener('click', close);
+    card.querySelector('.tour-x').addEventListener('click', close);
+    card.querySelector('.tour-back').addEventListener('click', () => { if (idx > 0) go(idx - 1); });
+    card.querySelector('.tour-next').addEventListener('click', () => { if (idx < N - 1) go(idx + 1); else close(); });
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('resize', onResize);
+  }
+
+  function onKey(e) {
+    if (!ui) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); if (idx < N - 1) go(idx + 1); else close(); return; }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) go(idx - 1); return; }
+    if (e.key === 'Tab') {                               // Tab stays inside the card
+      const f = [...ui.card.querySelectorAll('button')].filter(b => !b.hidden);
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && (i === -1 || i === f.length - 1)) { e.preventDefault(); f[0].focus(); }
+    }
+  }
+  function onResize() { clearTimeout(rt); rt = setTimeout(() => { if (ui) place(STEPS[idx]); }, 120); }
+
+  async function go(i, first) {
+    if (!ui) return;
+    idx = i; const s = STEPS[i], my = ++seq, c = ui.card;
+    const txt = v => typeof v === 'function' ? v() : v;
+    if (phone() && window.__sheetTo) window.__sheetTo(s.sheet);
+    if (!phone() && s.el && document.documentElement.classList.contains('panel-off')) { const t = $('#panelTog'); if (t) t.click(); }
+    c.querySelector('#tourS').textContent = `Step ${i + 1} of ${N}`;
+    c.querySelector('#tourH').textContent = txt(s.h);
+    c.querySelector('#tourP').textContent = txt(s.p);
+    c.querySelectorAll('.tour-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+    c.querySelector('.tour-back').hidden = i === 0;
+    c.querySelector('.tour-next').textContent = i === N - 1 ? "Let's go" : 'Next';
+    const live = c.querySelectorAll('.tour-live span');
+    live[0].textContent = `Step ${i + 1} of ${N}`; live[1].textContent = txt(s.h); live[2].textContent = txt(s.p);
+    if (s.el) { const es = s.el().filter(Boolean); if (es.length > 1) es[es.length - 1].scrollIntoView({ block: 'nearest' }); if (es[0]) es[0].scrollIntoView({ block: 'nearest' }); }   // the whole part in view, its top first
+    c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
+    await sleep(phone() ? 480 : 40); if (my !== seq || !ui) return;   // the phone sheet slides first
+    await frame(); if (my !== seq || !ui) return;
+    place(s);
+    if (first || !c.contains(document.activeElement) || c.querySelector('.tour-back').hidden && document.activeElement === c.querySelector('.tour-back')) c.querySelector('.tour-next').focus();
+  }
+
+  function mapBox() {
+    const W = innerWidth, H = innerHeight;
+    if (phone()) { const top = 12, bottom = ui.card.getBoundingClientRect().top - 16; return { x: 12, y: top, w: W - 24, h: Math.max(80, bottom - top) }; }
+    const p = $('#panel'), off = document.documentElement.classList.contains('panel-off');
+    const left = p && !off ? p.getBoundingClientRect().right + 24 : 24;
+    return { x: left, y: 24, w: Math.max(200, W - 88 - left), h: H - 48 };
+  }
+
+  function place(s) {
+    if (!ui) return;
+    const { hole, tap, card } = ui, W = innerWidth, H = innerHeight, ph = phone();
+    let r, rad = 22, inside = false;
+    card.classList.remove('up');
+    if (s.box) {
+      const b = mapBox();
+      if (s.box === 'map') { r = b; inside = true; }
+      else { const cx = b.x + b.w / 2, cy = b.y + b.h / 2; r = { x: cx - 46, y: cy - 46, w: 92, h: 92 }; rad = 46; }
+    } else {
+      const rs = s.el().filter(Boolean).map(e => e.getBoundingClientRect()).filter(q => q.width || q.height);
+      if (!rs.length) { r = { x: W / 2, y: H / 2, w: 0, h: 0 }; }
+      else { const x = Math.min(...rs.map(q => q.left)), y = Math.min(...rs.map(q => q.top)); r = { x: x - 8, y: y - 8, w: Math.max(...rs.map(q => q.right)) - x + 16, h: Math.max(...rs.map(q => q.bottom)) - y + 16 }; }
+      const y0 = Math.max(4, r.y), y1 = Math.min(H - 4, r.y + r.h); r = { x: Math.max(4, r.x), y: y0, w: Math.min(W - 8, r.w), h: Math.max(0, y1 - y0) };
+      if (ph && r.y + r.h / 2 > H * 0.5) card.classList.add('up');
+    }
+    Object.assign(hole.style, { left: r.x + 'px', top: r.y + 'px', width: r.w + 'px', height: r.h + 'px', borderRadius: rad + 'px' });
+    tap.hidden = s.box !== 'tap';
+    if (!tap.hidden) { tap.style.left = r.x + r.w / 2 + 'px'; tap.style.top = r.y + r.h / 2 + 'px'; }
+    const old = card.querySelector('.tour-arrow'); if (old) old.remove();
+    if (ph) { card.style.left = ''; card.style.top = ''; return; }
+    const cw = card.offsetWidth, ch = card.offsetHeight, gap = 22, clampY = y => Math.max(16, Math.min(H - ch - 16, y));
+    let x, y, side;
+    if (inside) { x = r.x + r.w - cw - 24; y = r.y + 24; }
+    else if (r.x + r.w + gap + cw <= W - 16) { side = 'right'; x = r.x + r.w + gap; y = clampY(r.y + r.h / 2 - ch / 2); }
+    else if (r.x - gap - cw >= 16) { side = 'left'; x = r.x - gap - cw; y = clampY(r.y + r.h / 2 - ch / 2); }
+    else if (r.y + r.h + gap + ch <= H - 16) { side = 'below'; x = Math.max(16, Math.min(W - cw - 16, r.x)); y = r.y + r.h + gap; }
+    else { side = 'above'; x = Math.max(16, Math.min(W - cw - 16, r.x)); y = Math.max(16, r.y - gap - ch); }
+    card.style.left = x + 'px'; card.style.top = y + 'px';
+    if (side) {
+      const a = document.createElement('i'); a.className = 'tour-arrow'; a.setAttribute('aria-hidden', 'true');
+      const ay = Math.max(24, Math.min(ch - 42, r.y + r.h / 2 - y - 9)), ax = Math.max(24, Math.min(cw - 42, r.x + Math.min(r.w, 80) / 2 - x));
+      if (side === 'right') Object.assign(a.style, { left: '-8px', top: ay + 'px' });
+      if (side === 'left') Object.assign(a.style, { right: '-8px', top: ay + 'px' });
+      if (side === 'below') Object.assign(a.style, { top: '-8px', left: ax + 'px' });
+      if (side === 'above') Object.assign(a.style, { bottom: '-8px', left: ax + 'px' });
+      card.prepend(a);
+    }
+  }
+
+  function close() {
+    if (!ui) return;
+    seq++;
+    document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onResize);
+    Object.values(ui).forEach(el => el.remove()); ui = null;
+    inerted.forEach(el => { el.inert = false; }); inerted = [];
+    if (phone() && window.__sheetTo) window.__sheetTo('peek');
+    const back = [opener, $('#whoPill')].find(el => el && el.isConnected && el.offsetParent);
+    if (back) back.focus({ preventScroll: true });
+  }
+
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.tour-go'); if (b) { e.preventDefault(); start(b); } });
+  let q = null; try { q = new URLSearchParams(location.search); } catch (e) { /* old browser */ }
+  if (q && q.has('tutorial')) { const go1 = () => setTimeout(() => start(null), 700); if (document.readyState === 'complete') go1(); else window.addEventListener('load', go1); }
+  window.__tour = { start: () => start(null), close, step: () => (ui ? idx + 1 : 0) };   // for the browser tests
 })();
 </script>
 </body>
