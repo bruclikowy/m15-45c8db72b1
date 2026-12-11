@@ -62,6 +62,7 @@
     'Map of Warsaw': 'Mapa Warszawy',
     'Warsaw': 'Warszawa',
     'minutes ·': 'minut ·',
+    'minutes': 'minut',   // v60 (Emil): the header is '15 minutes' + ' · Warsaw' (the city hides on a narrow phone)
     'minutes · Warsaw': 'minut · Warszawa',
     '15 minutes · Warsaw': '15 minut · Warszawa',
     'Everything you need, a short walk from home': 'Wszystko, czego potrzebujesz, blisko domu',
@@ -287,7 +288,7 @@
     'not step-free': 'ze schodami', 'partly step-free': 'częściowo bez schodów', 'type uncertain': 'typ niepewny',
     'Only bike paths or pins are active; they have no listable places.': 'Aktywne są tylko drogi rowerowe albo pinezki; nie mają miejsc do wypisania.',
     'no busy road in the data': 'brak ruchliwej ulicy w danych',
-    'Places in the highlighted area': 'Miejsca w podświetlonym obszarze',
+    'Places in the area': 'Miejsca w obszarze',
     'Waiting for the result…': 'Czekam na wynik…',
 
     // ---------- More ----------
@@ -301,7 +302,7 @@
     'Switch to light mode': 'Przełącz na tryb jasny', 'Switch to dark mode': 'Przełącz na tryb ciemny',
     'Selling your flat? See what you can buy': 'Sprzedajesz mieszkanie? Zobacz, co możesz kupić',
     'Sell the flat you have and buy one where every wish is met: see how much money is left, or how much more you need.': 'Sprzedaj obecne mieszkanie i kup takie, gdzie każdy warunek jest spełniony: zobacz, ile pieniędzy zostanie albo ile brakuje.',
-    'Current flat, e.g. ul. Puławska 300': 'Obecne mieszkanie, np. ul. Puławska 300',
+    'Your flat now, e.g. Puławska 300': 'Obecny adres, np. Puławska 300',
     'Address of the flat you have now': 'Adres mieszkania, które masz teraz',
     'Count': 'Policz', 'Now, m²': 'Teraz, m²', 'New, m²': 'Nowe, m²',
     'Hide this tip': 'Ukryj tę wskazówkę',
@@ -527,7 +528,7 @@
     [/^(\d+) m² here ≈ (.+)$/, function (m, a, b) { return a + ' m² tutaj ≈ ' + dec(b); }],
     [/^(\d+) m² × (.+) zł\/m² · (.+) · median of (\d+) real flat sales within (\d+) m\.$/, '$1 m² × $2 zł/m² · $3 · mediana z $4 prawdziwych transakcji w promieniu $5 m.'],
     [/^Not a valuation: medians of real flat sales within 500 m \(Rejestr Cen Nieruchomości, GUGiK, (\d{4})–(\d{4})\)\. Floor, condition and the market change the real price\. The address is looked up on OpenStreetMap and not saved\.$/, 'To nie wycena: mediany prawdziwych transakcji w promieniu 500 m (Rejestr Cen Nieruchomości, GUGiK, $1–$2). Piętro, stan i rynek zmieniają prawdziwą cenę. Adres jest wyszukiwany w OpenStreetMap i nie jest zapisywany.'],
-    [/^A (\d+) m² flat inside the highlighted area$/, 'Mieszkanie $1 m² w podświetlonym obszarze'],
+    [/^A (\d+) m² flat inside the highlighted area$/, 'Mieszkanie $1 m² w obszarze'],
     [/^Everywhere in the highlighted area a (\d+) m² flat costs more than yours is worth\. Closest:$/, 'Wszędzie w podświetlonym obszarze mieszkanie $1 m² kosztuje więcej, niż jest warte Twoje. Najbliżej:'],
     [/^, (.+) zł\/m², you keep about$/, ', $1 zł/m², zostaje około'],
     [/^, about$/, ', około'],
@@ -2042,6 +2043,115 @@
   }
   @media (min-width:768px) and (max-width:1023px){.panel-tog{--pw:360px}}
   @media (prefers-reduced-motion:reduce){.panel,.panel-tog,.panel-tog svg,.leaflet-top.leaflet-left,.dock,#banner{transition-duration:.01s!important}}
+  /* ---------- v60 (Emil) a bigger, calmer map and a quieter panel ----------
+     The map gets more room: the floating panel is narrower (376 / 356 / 328 px by screen width, was 416 / 416 / 360), the map
+     buttons are 48 px and the credits line is small. The panel says the same things in less space: an area row is two lines
+     (name, then size and price), the click tip is a plain line instead of a tinted card, the "back to the map" action is a link,
+     and no line ends with one word alone. Place dots on the map get a white ring (app.js poiDot, noted for Stasiek). */
+  @media (min-width:768px){
+    .panel,.panel-tog{--pw:328px}
+    :root{--pw-off:360px}
+    .leaflet-top.leaflet-left,.dock,#banner{left:var(--pw-off)}
+    .spot-card{width:min(420px,calc(100vw - var(--pw-off) - 32px))}
+    html.panel-off .spot-card{width:min(420px,calc(100vw - 32px))}
+    .panel .top{padding:18px 16px 10px 20px}
+    .panel .blk{padding-left:16px;padding-right:16px}
+    .folds{margin-left:16px;margin-right:16px}
+  }
+  @media (min-width:1024px){.panel,.panel-tog{--pw:356px} :root{--pw-off:388px}}
+  @media (min-width:1280px){.panel,.panel-tog{--pw:376px} :root{--pw-off:408px}}
+
+  /* the result: the sentence beside 14% breaks in balanced lines ("Warszawy ma / wszystko blisko", not "… / blisko") */
+  .r-top .verdict .v-txt{text-wrap:balance}
+  .r-lbl{margin-top:24px}
+
+  /* an area row: name on the first line, "≈ 13 km² · 19 560 zł/m²" on the second */
+  .r-index .r-row .nm>small{display:inline;margin:0;font-size:17px;font-weight:400;color:var(--ink-2)}
+  .r-index .r-row .nm>small:first-of-type::before{content:"\A";white-space:pre}
+  .r-index .r-row .nm small.r-pr{display:inline;font-size:17px;font-weight:400;color:var(--ink-2)}
+  .r-index .r-row .nm small.r-pr::before{content:"  ·  ";white-space:pre}
+  .r-index .r-row,html:not(.plangrid) .r-index .r-row{min-height:64px;padding:10px 14px 10px 16px}
+
+  /* the click tip: a plain line with the hand, no tinted card */
+  .map-hint,[data-theme=dark] .map-hint{margin:14px 4px 6px;padding:0;font-size:17px;line-height:1.4;color:var(--ink-2);background:none;border-radius:0}
+  .map-hint b{color:var(--ink);font-weight:600}
+  .map-hint svg{width:22px;height:22px;margin-top:0}
+  .r-index+.map-hint{margin-top:14px}
+  .mh-x{margin:-12px -10px -12px auto}
+
+  /* the address verdict: two actions side by side without breaking their words, "Back to the map" as a link */
+  .addr-acts{gap:8px}
+  .addr-acts .btn.tinted{gap:6px;padding:6px 8px;font-size:18px;white-space:nowrap}
+  .addr-acts .btn.tinted svg{width:22px;height:22px}
+  .addr-done{min-height:48px;margin-top:4px;color:var(--tint);background:none;font-size:18px;font-weight:600}
+  @media (hover:hover) and (pointer:fine){.addr-done:hover{color:var(--tint);background:var(--fill)}}
+
+  /* the person pill: a 44 px target */
+  .who-pill{height:44px}
+
+  /* map buttons: 48 px, one glass column; the credits line small and quiet (it stays readable and every link works) */
+  .mt-btn{width:48px;height:48px}
+  .mt-btn svg{width:22px;height:22px}
+  .maptools{gap:10px}
+  .leaflet-control-attribution{padding:1px 8px!important;font-size:11px;line-height:1.6;border-radius:8px 0 0 0;background:color-mix(in srgb,var(--sheet) 72%,transparent)!important}
+  .leaflet-control-attribution svg{display:none!important}
+
+  /* the base map: streets a little crisper under the zone, still grey so the zone is the one colour */
+  #map .leaflet-tile-pane{filter:saturate(calc(var(--sat,1.25) * .12)) contrast(1) brightness(1.02)}
+
+  /* spot card: "Cena mieszkania" on one line, the source in small grey text */
+  .spot-card .door-row{column-gap:16px}
+  .spot-card .door-c,.door-c{font-size:16px;line-height:1.45}
+
+  /* phone: the summary bar fits one line, the map buttons are 48 px too */
+  @media (max-width:767px){
+    .minibar{font-size:18px}
+    .maptools{gap:8px}
+  }
+
+  /* place markers with a letter (metro and the like): a white ring like the dots, outside the zone paler */
+  .gmark i{border:1.5px solid #fff;border-radius:6px;box-shadow:0 1px 3px rgba(17,18,20,.3)}
+  .gmark:not(.in) i{opacity:.6}
+  .gmark.in i{border-width:2px;box-shadow:0 1px 4px rgba(17,18,20,.35)}
+
+  /* the one action colour a shade deeper in light mode: blue text on the grey panel and on the pale blue buttons passes 4.5:1
+     (#0a64ff was 4.40 on the panel and 4.24 on the pale buttons) */
+  html:not([data-theme=dark]){--tint:#0a5ce8}
+
+  /* adding a wish: the picker looks like one more row of the list, not a dashed box; the "add work" link at reading size */
+  #addCat,[data-theme=dark] #addCat{height:56px;padding-left:16px;font-size:19px;font-weight:600;color:var(--tint);background-color:var(--sheet);border:0;border-radius:16px}
+  #addCat:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+  .place-fold>summary{font-size:19px}
+
+  /* the person: "Własny wybór" fits one line in the narrower panel */
+  .personas .persona .p-name{font-size:17px;letter-spacing:-.005em;white-space:nowrap}
+
+  /* Swap: the address on its own line, the two sizes under it, Count last and full width (keyboard order = reading order) */
+  #swapForm .addrrow:first-child #swapAddr{flex:1;min-width:0}
+  #swapForm .addrrow label{white-space:nowrap}
+  .sw-go{width:100%}
+
+  /* the address field: Check / Compare shows only while an address is being typed (Enter works too), so after a comparison
+     field A shows the whole address instead of "Puławsl" next to a button */
+  #addrForm:not(.typing) #addrBtn{display:none}
+
+  /* words break only between words ("Przystanek autobusowy", never "Przystane / k"); a word longer than the line still breaks */
+  .wr-n{overflow-wrap:break-word;hyphens:manual}
+  /* compare: the narrower minute columns of the phone in the panel too, so the wish names have room */
+  @media (min-width:768px){
+    .cmp-h{grid-template-columns:minmax(0,1fr) 72px 72px}
+    .wr.cmp-r{grid-template-columns:32px minmax(0,1fr) 72px 72px;gap:6px}
+    .wr.cmp-r .wr-n{padding-left:2px}
+    .cv{font-size:15px;padding:0 4px}
+    .cmp-s{font-size:26px}
+  }
+
+  /* the step-free caveat: still said, but as a quiet note with an amber line, not a big yellow card over the result */
+  .wcnote,[data-theme=dark] .wcnote{margin:14px 4px 0;padding:2px 0 2px 14px;font-size:17px;line-height:1.45;color:var(--ink-2);background:none;border:0;border-left:3px solid #e0a21b;border-radius:0}
+
+  /* phone: "15 minut" + the person + the chevron in one row; the city name hides up to 430 px ("Na wózku" broke the brand in two) */
+  @media (max-width:430px){.panel .top .h1-city{display:none}}
+  .wcnote,.map-hint,.fine-note{text-wrap:pretty}
 </style>
 </head>
 <body>
@@ -2071,7 +2181,7 @@
       <button class="minibar" id="miniBar" type="button" aria-label="Collapse or open the panel"><i class="mb-sw" aria-hidden="true"></i><span id="miniText">Loading…</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 12.5 10 8l4.5 4.5"/></svg></button>
       <header class="top">
         <div class="ttl">
-          <h1><i class="b15">15</i> minutes · <span id="areaName">Warsaw</span></h1>
+          <h1><i class="b15">15</i> minutes<span class="h1-city"> · <span id="areaName">Warsaw</span></span></h1>
         </div>
         <button id="whoPill" class="who-pill" type="button" aria-expanded="false" aria-controls="whoBlk" title="Who will live here?"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="3.5"/><path d="M5 21a7 7 0 0 1 14 0"/></svg><span id="whoName">Who?</span></button>
       </header>
@@ -2246,19 +2356,19 @@
       <p class="fine-note">Sell the flat you have and buy one where every wish is met: see how much money is left, or how much more you need.</p>
       <form id="swapForm" autocomplete="off" novalidate>
         <div class="addrrow mt-2">
-          <input id="swapAddr" type="text" enterkeyhint="go" maxlength="120" placeholder="Current flat, e.g. ul. Puławska 300" aria-label="Address of the flat you have now">
-          <button id="swapBtn" class="btn primary" type="submit">Count</button>
+          <input id="swapAddr" type="text" enterkeyhint="go" maxlength="120" placeholder="Your flat now, e.g. Puławska 300" aria-label="Address of the flat you have now">
         </div>
         <div class="addrrow mt-2">
           <label class="small" for="swapNow">Now, m²</label><input id="swapNow" type="text" inputmode="numeric" maxlength="3" value="72">
           <label class="small" for="swapNew">New, m²</label><input id="swapNew" type="text" inputmode="numeric" maxlength="3" value="48">
         </div>
+        <button id="swapBtn" class="btn primary sw-go mt-2" type="submit">Count</button>
       </form>
       <div id="swapResult" class="mt-2" role="status" aria-live="polite"></div>
     </section>
     <div class="folds">
       <details class="fold" data-tab="more">
-        <summary>Places in the highlighted area <span class="cnt" id="poiCount"></span></summary>
+        <summary>Places in the area <span class="cnt" id="poiCount"></span></summary>
         <div class="fold-in"><div id="pois"><p class="pnone">Waiting for the result…</p></div></div>
       </details>
 
@@ -2595,6 +2705,7 @@ function syncPoisOut() {
   if (z >= POI_OUT_ZOOM) gPois.addLayer(gPoisOut); else gPois.removeLayer(gPoisOut);
   const r = z < 11.5 ? 2.2 : z < 12.5 ? 3 : z < 13.5 ? 4.5 : 6, w = z < 12.5 ? 0.75 : z < 13.5 ? 1.5 : 2;   // city view: dots stay small so the zone reads
   gPois.eachLayer(l => { if (l.setRadius) { l.setRadius(r); l.setStyle({ weight: w }); } });
+  gPoisOut.eachLayer(l => { if (l.setRadius) l.setRadius(r < 5 ? 2.5 : 3.25); });   // v60 (Emil): places outside the zone stay small dots
 }
 map.on('zoomend', syncPoisOut);
 const gPins = L.layerGroup().addTo(map);
@@ -4414,8 +4525,8 @@ function render(res) {
       const mk = CATS[c].glyph
         ? L.marker([o.lat, o.lon], { pane: 'pois', keyboard: false, bubblingMouseEvents: false, icon: L.divIcon({ className: 'gmark' + (ins ? ' in' : ''),
             html: `<i style="background:${CATS[c].color};color:${inkOn(CATS[c].color)}">${CATS[c].glyph}</i>`, iconSize: ins ? [26, 26] : [20, 20], iconAnchor: ins ? [13, 13] : [10, 10] }) })
-        : L.circleMarker([o.lat, o.lon], { pane: 'pois', renderer: poiRenderer, bubblingMouseEvents: false, radius: 4, weight: 1, color: ins ? '#16201d' : '#ffffff',
-            fillColor: CATS[c].color, fillOpacity: ins ? 1 : 0.7 });
+        : L.circleMarker([o.lat, o.lon], { pane: 'pois', renderer: poiRenderer, bubblingMouseEvents: false, radius: ins ? 4 : 2.5, weight: ins ? 1 : 0, color: '#ffffff',   // v60 (Emil): a white ring for places inside the zone; outside ones small and pale
+            fillColor: CATS[c].color, fillOpacity: ins ? 1 : 0.5 });
       mk.bindPopup(`<b>${esc(o.name || 'No name on the map')}</b><br>${esc(CATS[c].label)}${o.addr ? '<br>' + esc(o.addr) : ''}<br>Wheelchair: ${esc(o.wc)}${o.uncertain ? `<br><b>Classification uncertain:</b> ${esc(o.uncertain)}. Listed as: ${esc(CATS[c].label)}.` : ''}`).addTo(ins ? gPois : gPoisOut);
     }
     groups.push({ c, inside });
@@ -5310,7 +5421,8 @@ function dodgeLabels() {
   const blocks = [...document.querySelectorAll('.dock .legend, .dock button, .dock .tile-help, .maptools, #spotCard' + (isSheet() ? '' : ', #panel'))].filter(e => e.offsetParent).map(e => e.getBoundingClientRect()).filter(r => r.width);
   const hit = (r, b) => r.left < b.right + 6 && r.right > b.left - 6 && r.top < b.bottom + 6 && r.bottom > b.top - 6;
   // v33: measure every label first, then write the classes (zl-off only changes opacity), so the browser lays out once, not once per label
-  const labels = [...document.querySelectorAll('.leaflet-tooltip.zone-label')].map(t => [t, t.getBoundingClientRect()]);
+  // v60 (Emil): skip the old labels Leaflet is still fading out (inline opacity 0 for 200 ms): the new ones sat on them and stayed hidden
+  const labels = [...document.querySelectorAll('.leaflet-tooltip.zone-label')].filter(t => t.style.opacity !== '0').map(t => [t, t.getBoundingClientRect()]);
   labels.forEach(([t, r]) => {   // largest area first (render order): a smaller one that overlaps it steps out too
     const off = blocks.some(b => hit(r, b));
     t.classList.toggle('zl-off', off); if (!off) blocks.push(r);
@@ -5318,6 +5430,11 @@ function dodgeLabels() {
 }
 map.on('moveend zoomend', () => requestAnimationFrame(dodgeLabels));
 window.addEventListener('resize', () => setTimeout(dodgeLabels, 300));
+// v60 (Emil): the panel grows, shrinks (More, a theme switch, the address check) or slides out: area names it no longer covers
+// come back at once, not only after the map moves (they stayed hidden after a theme switch from More)
+{ const pn = document.getElementById('panel');
+  if (pn && window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(dodgeLabels)).observe(pn);
+  if (pn) pn.addEventListener('transitionend', e => { if (e.target === pn && e.propertyName === 'transform') dodgeLabels(); }); }
 
 function renderAddOptions() {
   const sel = $('#addCat'), cur = sel.value;
@@ -5885,6 +6002,7 @@ function initUI() {
   // v45: the address field. The Check button shows while typing (Enter also checks); the x clears the address and the verdict
   const af = $('#addrForm');
   $('#addr').addEventListener('input', () => af.classList.add('typing'));
+  $('#addrB').addEventListener('input', () => af.classList.add('typing'));   // v60 (Emil): Compare shows only while an address is being typed, so after it field A is not cut
   af.addEventListener('submit', () => af.classList.remove('typing'));   // after Check the field shows only the address and the x
   const closeAddr = () => {                              // v50: the X on the verdict, "Back to the map" and Escape leave the flat check / compare
     $('#addr').value = ''; $('#addrB').value = ''; clearAddress(); af.classList.remove('typing', 'cmp');
