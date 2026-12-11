@@ -75,7 +75,7 @@
     'Choose myself': 'Własny wybór',
     '75+, larger text': '75+, większy tekst',
     'Pharmacy, doctor, green space and a bus stop a short walk away. Larger text and buttons.': 'Apteka, lekarz, zieleń i przystanek autobusowy w pobliżu. Większy tekst i przyciski.',
-    'Step-free metro, doctor and shops nearby.': 'Metro bez schodów, lekarz i sklepy w pobliżu.',
+    'Step-free metro and a doctor nearby.': 'Metro bez schodów i lekarz w pobliżu.',
     'own wishes': 'własna lista',
     'Pick yourself what must be close: shops, school, work…': 'Wybierz, co ma być blisko: sklepy, szkoła, praca…',
     'Learn more': 'Dowiedz się więcej',
@@ -468,6 +468,7 @@
     [/^(\d+) areas? · ≈ ([\d.,]+) km²$/, function (m, n, a) { return n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów') + ' · ≈ ' + dec(a) + ' km²'; }],
     [/^(\d+) areas? fits? · Largest: (.+)$/, function (m, n, a) { return n + ' ' + pl(n, 'obszar pasuje', 'obszary pasują', 'obszarów pasuje') + ' · Największy: ' + a.replace(/, about ([\d\s ]+) zł\/m²$/, ', około $1 zł/m²'); }],
     [/^(\d+) areas? · (\d+)% of Warsaw$/, function (m, n, p) { return n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów') + ' · ' + p + '% Warszawy'; }],   // v51: the phone mini bar
+    [/^Around (.+)$/, 'Okolice: $1'],   // v61: large areas
     [/^(\d+) areas? fits?$/, function (m, n) { return n + ' ' + pl(n, 'obszar pasuje', 'obszary pasują', 'obszarów pasuje'); }],
     [/^Show (\d+) more areas?$/, function (m, n) { return 'Pokaż ' + n + ' ' + pl(n, 'kolejny obszar', 'kolejne obszary', 'kolejnych obszarów'); }],
     [/^of Warsaw has everything close$/, 'Warszawy ma wszystko blisko'],
@@ -2152,6 +2153,19 @@
   /* phone: "15 minut" + the person + the chevron in one row; the city name hides up to 430 px ("Na wózku" broke the brand in two) */
   @media (max-width:430px){.panel .top .h1-city{display:none}}
   .wcnote,.map-hint,.fine-note{text-wrap:pretty}
+
+  /* ---------- v61 (Stasiek) ---------- */
+  /* the tour title starts right of the panel (it sat under it); when the panel slides out it follows the map edge */
+  @media (min-width:768px){
+    .tour-name{left:calc(var(--pw-off,24px) + 12px);max-width:calc(100% - var(--pw-off,24px) - 120px);transition:left var(--pt-dur,500ms) var(--pt-ease,ease)}
+    /* the key sits at the bottom left of the map, next to the panel, and slides with it */
+    .dock{align-items:flex-start}
+    .dockrow{justify-content:flex-start}
+  }
+  /* Messenger & other in-app browsers (lite): no frosted glass (it re-blurs the moving map every frame), no page bounce */
+  html,body{overscroll-behavior:none}
+  html.lite{--glass:rgba(255,255,255,.95)} html.lite[data-theme=dark]{--glass:rgba(30,30,32,.95)}
+  .lite :is(.mapbtn,.legend,.leaflet-bar,.dock .iconbtn,.panel,.panel-tog,.maptools,.spot-card){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 </style>
 </head>
 <body>
@@ -2527,6 +2541,7 @@ const CACHE_KEY = 'b4a_care_map_waw_v1';                 // v3 = schema 3 (three
 const OLD_CACHE_KEYS = ['b4a_care_map_v1', 'b4a_care_map_v2', 'b4a_care_map_v3'];
 const SCHEMA = 3;
 const PARK_MIN_M2 = 5000;                            // closed park / forest outlines smaller than this are ignored (0.5 ha)
+const BIG_AREA_M2 = 2e6;                            // v61: areas from 2 km² up are named "Around <place>"
 const PLACE_MAX_M = 700;                             // a zone farther than this from every OSM place name is just "Ideal zone"
 const ENTRANCE_NAME_M = 150;                         // a subway entrance takes the name of a station this close
 const BIKE_STREETS = false;                          // true: also download streets tagged cycleway=lane|track (heavy; UNMEASURED, off by default)
@@ -2610,7 +2625,7 @@ const WHEEL_MODES = ['off', 'strict', 'optimistic'];
 
 const PERSONAS = {
   senior:     { label: 'Senior<br>75+, larger text', desc: 'Pharmacy, doctor, green space and a bus stop a short walk away. Larger text and buttons.', wheel: 'off', f: [['pharmacy',500],['clinic',600],['park',400],['bus',400]] },
-  wheelchair: { label: 'Wheelchair<br>step-free', desc: 'Step-free metro, doctor and shops nearby.', wheel: 'strict', f: [['metro',500],['clinic',500],['shop',700]] },
+  wheelchair: { label: 'Wheelchair<br>step-free', desc: 'Step-free metro and a doctor nearby.', wheel: 'strict', f: [['metro',500],['clinic',500]] },
   other:      { label: 'Choose myself<br>own wishes', desc: 'Pick yourself what must be close: shops, school, work…', wheel: 'off', f: [] }
 };
 const TEMPLATES = {
@@ -2775,7 +2790,7 @@ function useBase(i, manual) {
   tileState = manual ? 'manual' : 'trying';
   hideTileHelp();
   const b = list[i];
-  const layer = L.tileLayer(b.url(), Object.assign({ crossOrigin: false, referrerPolicy: 'strict-origin-when-cross-origin' }, b.opt));
+  const layer = L.tileLayer(b.url(), Object.assign({ crossOrigin: false, referrerPolicy: 'strict-origin-when-cross-origin', keepBuffer: document.documentElement.classList.contains('lite') ? 4 : 2 }, b.opt));   // v61: lite (Messenger) keeps more tiles around, fewer blank edges while panning
   baseLayer = layer;
   layer.on('tileload', () => {
     if (layer !== baseLayer) return;
@@ -2785,14 +2800,14 @@ function useBase(i, manual) {
   layer.on('tileerror', (e) => {
     if (layer !== baseLayer) return;
     tilesFailed++;
-    const k = e.tile && e.tile.dataset ? +(e.tile.dataset.fb || 0) : 99;      // how many other providers this tile has already tried
-    const alt = list.length > 1 && k < list.length - 1 ? list[(i + k + 1) % list.length] : null;
-    if (alt && e.coords) {                           // replace just this tile with the same tile from the next provider, then the one after
-      e.tile.dataset.fb = String(k + 1);
-      if (extraAttr.indexOf(alt.opt.attribution) < 0) { extraAttr = alt.opt.attribution; map.attributionControl.addAttribution(extraAttr); }
-      e.tile.src = tileUrlFor(alt, e.coords);
+    // v61: a failed tile is asked again from the SAME provider (once, after a short pause). Single tiles from another
+    // provider made the map look patched (lighter and darker squares); if many tiles fail, the whole map switches at once.
+    if (e.tile && e.coords && !e.tile.dataset.retry) {
+      e.tile.dataset.retry = '1';
+      const t = e.tile, u = tileUrlFor(b, e.coords);
+      setTimeout(() => { if (layer === baseLayer && t.isConnected) t.src = u + (u.indexOf('?') < 0 ? '?' : '&') + 'r=1'; }, 800);
     }
-    if (!tilesLoaded && tilesFailed >= 3 && !manual) nextBase(`${tilesFailed} tile requests failed`);
+    if (!manual && list.length > 1 && (tilesFailed >= 3 && !tilesLoaded || tilesFailed >= 12 && tilesFailed > tilesLoaded)) nextBase(`${tilesFailed} tile requests failed`);
   });
   layer.addTo(map);
   if (!manual) {
@@ -3912,6 +3927,7 @@ function placeName(lat, lon) {
   const ps = state.data.places || [];
   let best = null, bd = Infinity;
   for (const p of ps) {
+    if (/\p{L}\d/u.test(p.name)) continue;           // v61: a building name glued to a house number ("Towarowa22") is not a place
     const d = mDist(p, { lat, lon });
     if (d < bd) { bd = d; best = p; }
   }
@@ -4447,7 +4463,7 @@ function render(res) {
     let c = x.c; if (!c) { try { c = turf.pointOnFeature(x.p).geometry.coordinates; } catch (e) { return; } }
     const nm = placeName(c[1], c[0]), ref = gridRef(c[1], c[0]);
     const pr = priceAt(c[1], c[0]);                  // v33: the median flat price at the area's centre (null: fewer than 10 sales near)
-    index.push({ nm: nm || 'Unnamed area', named: !!nm, ref, a: x.a, lat: c[1], lon: c[0], pm2: pr ? pr.pm2 : null });
+    index.push({ nm: nm ? (x.a >= BIG_AREA_M2 ? `Around ${nm}` : nm) : 'Unnamed area', named: !!nm, ref, a: x.a, lat: c[1], lon: c[0], pm2: pr ? pr.pm2 : null });   // v61: a 13 km² area is not "Osiedle X", it is around it
     const crowded = labelled.some(p => mDist(p, { lat: c[1], lon: c[0] }) < 2800);   // labels closer than 2.8 km would overlap at city zoom
     if (labelled.length < 3 && !crowded) labelled.push({ lat: c[1], lon: c[0] });
     else return;
