@@ -314,6 +314,7 @@
 
     // ---------- More ----------
     'More': 'Więcej',
+    'The bigger the number, the easier it is to find a flat with everything close.': 'Im większa liczba, tym łatwiej o mieszkanie, które ma wszystko blisko.', 'Everything else is in this menu': 'Wszystko inne jest w tym menu', 'Each row opens one thing. Back or Done brings you back here.': 'Każdy wiersz otwiera jedną rzecz. „Wróć” albo „Gotowe” przenosi z powrotem tutaj.', 'Areas and flat prices': 'Okolice i ceny mieszkań', 'The largest areas with the price per m². Click one and the map shows it.': 'Największe okolice z ceną za m². Kliknij jedną, a mapa ją pokaże.',   // v68 guide on a computer
     'Check an address': 'Sprawdź adres', 'Who for': 'Dla kogo', 'What must be close': 'Co ma być blisko', 'Areas and prices': 'Okolice i ceny', 'Flat swap': 'Zamiana mieszkania', 'Done': 'Gotowe', 'Menu': 'Menu',   // v67 computer menu
     'More: swap your flat, places, map look, share': 'Więcej: zamiana mieszkania, miejsca, wygląd mapy, udostępnianie',
     'Back': 'Wróć',
@@ -1707,6 +1708,10 @@
 
   /* the person: an iOS segmented control (white thumb on a grey track) */
   .personas{background:var(--fill);border:0;border-radius:12px;padding:3px;gap:3px}
+  /* v68: three equal columns, so the white thumb (one third wide) sits exactly on each choice; it moved by 4 px with a 3 px gap */
+  .personas{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .personas .persona{padding-left:4px;padding-right:4px}
+  .personas::before{transform:translateX(calc(var(--ix,0) * (100% + 3px)))}
   .personas::before{top:3px;bottom:3px;left:3px;width:calc((100% - 12px) / 3);border-radius:10px;background:var(--sheet);box-shadow:0 3px 8px rgba(0,0,0,.12),0 0 0 .5px rgba(0,0,0,.04)}
   .persona,.persona[aria-pressed=true],[data-theme=dark] .persona[aria-pressed=true]{color:var(--ink);min-height:52px;border-radius:10px}
   .persona .p-name{font-weight:600}
@@ -2204,7 +2209,7 @@
   .tour-go svg{width:22px;height:22px;flex:none;color:var(--tint)}
   @media (hover:hover) and (pointer:fine){.tour-go:hover{background:color-mix(in srgb,var(--fill) 70%,var(--ink) 8%)}}
   .tour-go:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-  .ws-loop .tour-go{display:none}   /* the copy of the start screen at the end of the story: one pill is enough */
+  /* v68: the copy of the start screen at the end of the story keeps its "How it works" pill too (user: it was missing at the bottom) */
 
   /* the guide */
   .tour-catch{position:fixed;inset:0;z-index:5000;background:transparent;cursor:default}
@@ -2310,6 +2315,10 @@
     .panel:is([data-dv="addr"],[data-dv="cond"],[data-dv="areas"],[data-dv="swap"]):not(.welcoming){bottom:16px;display:flex;flex-direction:column}
     .panel:is([data-dv="addr"],[data-dv="cond"],[data-dv="areas"],[data-dv="swap"]) > *{flex-shrink:0}
     .dvdone{margin-top:auto}
+    /* v68: a checked address (.addr-on) hid the result and the needs everywhere, so "What must be close" and "Areas and prices" opened empty */
+    .panel[data-dv="menu"].addr-on #resBlk,.panel[data-dv="areas"].addr-on #resBlk{display:block}
+    .panel[data-dv="cond"].addr-on #condBlk{display:block}
+    .panel[data-dv="more"] #swapBlk{display:none!important}   /* v68: Flat swap has its own menu row; not again under More */
     .dm-row .dm-v{margin-right:20px}              /* the panel's collapse arrow sits over the right edge of the panel */
     html.large .dm-row .dm-v{margin-right:30px}
     /* plansza-1: what leaves the first view: the ⋯ map button (More is in the menu) and the area names on the map (under "Areas and prices") */
@@ -2504,7 +2513,6 @@
 
     <nav class="dmenu" id="dmenu" aria-label="Menu">
       <button class="dm-row dm-main" type="button" data-dv="addr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg><span>Check an address</span></button>
-      <button class="dm-row" type="button" data-dv="who"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Who for</span><span class="dm-v" id="dmWho"></span></button>
       <button class="dm-row" type="button" data-dv="cond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="M4 6.5l1.2 1.2 2-2.2M4 12l1.2 1.2 2-2.2M4 17.5l1.2 1.2 2-2.2"/></svg><span>What must be close</span><span class="dm-v" id="dmCond"></span></button>
       <button class="dm-row" type="button" data-dv="areas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5l5.5-3 6 3 5.5-3v14l-5.5 3-6-3-5.5 3z"/><path d="M9 3.5v14M15 6.5v14"/></svg><span>Areas and prices</span><span class="dm-v" id="dmAreas"></span></button>
       <button class="dm-row" type="button" data-dv="swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/></svg><span>Flat swap</span></button>
@@ -6006,7 +6014,7 @@ function showTab(t, scroll) {
   const folds = $('#panel .folds'); if (folds) folds.classList.toggle('tab-off', !folds.querySelector(`[data-tab="${v}"]`));
   const mb = $('#moreBtn'); if (mb) mb.setAttribute('aria-expanded', String(v === 'more'));
   if (scroll) p.scrollTop = 0;
-  if ((v === 'more') !== (p.dataset.dv === 'more')) p.dataset.dv = v === 'more' ? 'more' : (window.__dvAll ? 'all' : 'menu');   // v67: the computer menu follows the More view
+  if (window.__dvAll || (v === 'more') !== (p.dataset.dv === 'more')) p.dataset.dv = window.__dvAll ? 'all' : v === 'more' ? 'more' : 'menu';   // 'all': the old tests' whole panel, More included   // v67: the computer menu follows the More view
 }
 // v67 (Stasiek, user's pick: design/uproszczenie-v63/plansza-1.png): on a computer the panel is a short menu.
 // #panel[data-dv] is 'menu' (result + menu rows) or one part: 'addr', 'cond', 'areas', 'swap', with Back and Done; 'more' is the More view.
@@ -6642,14 +6650,21 @@ boot();
   const phone = () => mq('(max-width:767px)'), touch = () => mq('(hover:none)');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const STEPS = [
+  // v68 (Stasiek): `only: 'desk'` / `only: 'phone'` keep a step to one layout; the computer panel is a menu since v67 (dv: the part it opens)
+  const ALL = [
     { box: 'map', sheet: 'mini', h: 'These are the places where everything is close',
       p: () => document.documentElement.classList.contains('large') ? 'In the highlighted areas a pharmacy, a doctor, green space and a bus stop are all a short walk away.' : 'In the highlighted areas everything on your list is a short walk away.' },
-    { el: () => [$('#results .v-num'), $('#results .v-txt')], sheet: 'peek', h: 'This much of the city meets your list',
+    { el: () => [$('#results .v-num'), $('#results .v-txt')], sheet: 'peek', only: 'phone', h: 'This much of the city meets your list',
       p: () => 'Below: the largest areas and flat prices. Click an area and the map shows it.' },
+    { el: () => [$('#results .v-num'), $('#results .v-txt')], only: 'desk', dv: 'menu', h: 'This much of the city meets your list',
+      p: () => 'The bigger the number, the easier it is to find a flat with everything close.' },
+    { el: () => [$('#dmenu')], only: 'desk', dv: 'menu', h: 'Everything else is in this menu',
+      p: () => 'Each row opens one thing. Back or Done brings you back here.' },
+    { el: () => [$('#results .r-index')], only: 'desk', dv: 'areas', h: 'Areas and flat prices',
+      p: () => 'The largest areas with the price per m². Click one and the map shows it.' },
     { el: () => [$('#addrForm')], sheet: 'peek', dv: 'addr', h: 'Check an address from a listing',
       p: () => 'Type the street and number. You will see whether the flat is inside an area and how many minutes each place is.' },
-    { el: () => [$('#hCond'), $('#hCond ~ .legend-card')], sheet: 'full', dv: 'cond', h: 'Your list of needs',
+    { el: () => phone() ? [$('#hCond'), $('#hCond ~ .legend-card')] : [$('#hCond ~ .legend-card')], sheet: 'full', dv: 'cond', h: 'Your list of needs',
       p: () => 'Change the minutes or add your own places, like a school or work. The map updates right away.' },
     { box: 'tap', sheet: 'mini', h: () => touch() ? 'Tap the map' : 'Click the map',
       p: () => 'Anywhere on the map you will see flat prices and what is closest.' },
@@ -6657,7 +6672,7 @@ boot();
     { box: 'end', sheet: 'mini', h: 'Now choose who will live here',
       p: () => 'You go back to the start screen. Pick who the flat is for and the map adjusts to them.' },
   ];
-  const N = STEPS.length;
+  let STEPS = ALL, N = ALL.length;
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   let ui = null, idx = 0, seq = 0, opener = null, inerted = [], rt = 0, busy = false, fromWelcome = false;
 
@@ -6674,6 +6689,7 @@ boot();
       const ok = await waitReady(20000); if (ok) await sleep(phone() ? 1300 : 1000);   // the map glides from all of Warsaw into the zone
     } else await waitReady(20000);
     busy = false; if (!ready()) return;
+    STEPS = ALL.filter(s => !s.only || s.only === (phone() ? 'phone' : 'desk')); N = STEPS.length;   // v68
     build(); go(0, true);
   }
 
@@ -6717,6 +6733,7 @@ boot();
     idx = i; const s = STEPS[i], my = ++seq, c = ui.card;
     const txt = v => typeof v === 'function' ? v() : v;
     if (phone() && window.__sheetTo) window.__sheetTo(s.sheet);
+    const dv0 = ($('#panel') || {}).dataset?.dv;
     if (!phone() && window.__dvTo) window.__dvTo(s.dv || 'menu');   // v67: the computer panel is a menu; open the part this step frames
     if (!phone() && s.el && document.documentElement.classList.contains('panel-off')) { const t = $('#panelTog'); if (t) t.click(); }
     c.querySelector('#tourS').textContent = `Step ${i + 1} of ${N}`;
@@ -6729,7 +6746,7 @@ boot();
     live[0].textContent = `Step ${i + 1} of ${N}`; live[1].textContent = txt(s.h); live[2].textContent = txt(s.p);
     if (s.el) { const es = s.el().filter(Boolean); if (es.length > 1) es[es.length - 1].scrollIntoView({ block: 'nearest' }); if (es[0]) es[0].scrollIntoView({ block: 'nearest' }); }   // the whole part in view, its top first
     c.style.animation = 'none'; void c.offsetWidth; c.style.animation = '';
-    await sleep(phone() ? 480 : 40); if (my !== seq || !ui) return;   // the phone sheet slides first
+    await sleep(phone() ? 480 : (dv0 !== ($('#panel') || {}).dataset?.dv ? 450 : 40)); if (my !== seq || !ui) return;   // the phone sheet slides first; v68: a newly opened computer part fades its rows in first
     await frame(); if (my !== seq || !ui) return;
     place(s);
     if (first || !c.contains(document.activeElement) || c.querySelector('.tour-back').hidden && document.activeElement === c.querySelector('.tour-back')) c.querySelector('.tour-next').focus();
@@ -6789,6 +6806,7 @@ boot();
   function close() {
     if (!ui) return;
     seq++;
+    if (!phone() && window.__dvTo) window.__dvTo('menu');   // v68: a guide skipped halfway leaves the computer panel on its menu
     document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onResize);
     Object.values(ui).forEach(el => el.remove()); ui = null;
     inerted.forEach(el => { el.inert = false; }); inerted = [];
