@@ -455,10 +455,12 @@
     [/^(\d+) areas? · (\d+)% of Warsaw$/, function (m, n, p) { return n + ' ' + pl(n, 'obszar', 'obszary', 'obszarów') + ' · ' + p + '% Warszawy'; }],   // v51: the phone mini bar
     [/^(\d+) areas? fits?$/, function (m, n) { return n + ' ' + pl(n, 'obszar pasuje', 'obszary pasują', 'obszarów pasuje'); }],
     [/^Show (\d+) more areas?$/, function (m, n) { return 'Pokaż ' + n + ' ' + pl(n, 'kolejny obszar', 'kolejne obszary', 'kolejnych obszarów'); }],
-    [/^of Warsaw has all (\d+) wishes a short walk away$/, 'Warszawy ma wszystkie $1 warunki blisko'],
-    [/^of Warsaw has your wish a short walk away$/, 'Warszawy ma Twój warunek blisko'],
-    [/^of (.+) has all (\d+) wishes a short walk away$/, function (m, a, n) { return t(a) + ' ma ' + pl(n, 'swój warunek', 'wszystkie ' + n + ' warunki', 'wszystkie ' + n + ' warunków') + ' blisko'; }],
-    [/^of (.+) has your wish a short walk away$/, function (m, a) { return t(a) + ' ma Twój warunek blisko'; }],
+    [/^of Warsaw has everything close$/, 'Warszawy ma wszystko blisko'],
+    [/^of Warsaw has your wish close$/, 'Warszawy ma Twój warunek blisko'],
+    [/^of (.+) has everything close$/, function (m, a) { return t(a) + ' ma wszystko blisko'; }],
+    [/^of (.+) has your wish close$/, function (m, a) { return t(a) + ' ma Twój warunek blisko'; }],
+    [/^small areas? ha(?:ve|s) everything close$/, function (m) { return /areas/.test(m) ? 'małe obszary mają wszystko blisko' : 'mały obszar ma wszystko blisko'; }],
+    [/^small areas? ha(?:ve|s) your wish close$/, function (m) { return /areas/.test(m) ? 'małe obszary mają Twój warunek blisko' : 'mały obszar ma Twój warunek blisko'; }],
     [/^About (\d+)% of (.+) fits$/, function (m, n, a) { return 'Około ' + n + '% ' + (a === 'Warsaw' ? 'Warszawy' : a) + ' pasuje'; }],
     [/^(\d+) min$/, '$1 min'],
     [/^(\d+) m$/, '$1 m'],
@@ -4146,10 +4148,10 @@ function render(res) {
   // v45 (mockup A): the share of the city as the big figure, the areas and km² under it; the phone mini bar keeps the old sentence (data-mini)
   const areasTxt = `${nParts} area${nParts > 1 ? 's' : ''}`;
   const mini = (pct >= 1 ? `${areasTxt}` : `${areasTxt} fit${nParts > 1 ? '' : 's'}`) + (pct >= 1 ? ` · ${Math.round(pct)}% of ${AREA_NAME}` : '');   // v51: short enough for one phone line (the area name and price were cut off)
-  const wishTxt = nc > 1 ? `all ${nc} wishes` : 'your wish';
+  const wishTxt = nc > 1 ? 'everything' : 'your wish';   // v54: short headline, one line next to the big number on desktop (was 3 lines)
   const verdict = pct >= 1
-    ? `<b class="v-num">${Math.round(pct)}%</b><span class="v-txt">of ${esc(AREA_NAME)} has ${wishTxt} a short walk away</span>`
-    : `<b class="v-num">${nParts}</b><span class="v-txt">${nParts > 1 ? 'small areas have' : 'small area has'} ${wishTxt} a short walk away</span>`;
+    ? `<b class="v-num">${Math.round(pct)}%</b><span class="v-txt">of ${esc(AREA_NAME)} has ${wishTxt} close</span>`
+    : `<b class="v-num">${nParts}</b><span class="v-txt">${nParts > 1 ? 'small areas have' : 'small area has'} ${wishTxt} close</span>`;
   const rows3 = index.slice(0, 3);
   box.innerHTML = `<div class="result">
       <div class="r-top">
