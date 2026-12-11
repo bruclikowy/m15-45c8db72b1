@@ -292,6 +292,7 @@
     'Current flat, e.g. ul. Puławska 300': 'Obecne mieszkanie, np. ul. Puławska 300',
     'Address of the flat you have now': 'Adres mieszkania, które masz teraz',
     'Count': 'Policz', 'Now, m²': 'Teraz, m²', 'New, m²': 'Nowe, m²',
+    'Turn off price comparison': 'Wyłącz porównanie cen', 'Price comparison turned off': 'Porównanie cen wyłączone',
     'Swap your flat': 'Zamień mieszkanie', 'Swap': 'Zamiana', 'Current flat': 'Obecne mieszkanie', 'Value': 'Wartość', 'Your flat now': 'Twoje mieszkanie teraz',
     'You keep a quarter of the money or more': 'Zostaje Ci ćwierć pieniędzy albo więcej',
     'You keep some money': 'Zostaje Ci trochę pieniędzy',
@@ -1422,6 +1423,12 @@
   .lite .lg-zone i{box-shadow:none}
   .lg-h{margin-top:8px!important;font-size:max(15px,calc(var(--fs) - 3px));font-weight:600;color:var(--ink-2)}
   .lg-swap{display:none;padding-bottom:4px}
+  /* v55: turning the price comparison off: a pill on the map and a button on top of the Swap result (app.js swapOff) */
+  .sw-off-map{display:none;align-items:center;gap:8px;min-height:48px;padding:8px 16px;font-weight:700;color:var(--ink);background:var(--sheet);border:1px solid var(--rule-2);border-radius:999px;box-shadow:var(--float-shadow);cursor:pointer}
+  html.swap-on .sw-off-map{display:inline-flex}
+  .sw-off-map svg,.sw-off svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+  .sw-off{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px}
+  html.large .sw-off-map{min-height:56px;padding:10px 20px}
   .app:has(#swapResult .r-index) .lg-swap{display:block}
   .app:has(#swapResult .r-index) .leaflet-zone-pane{opacity:.4}   /* while Swap tiles are on the map they lead; the zone steps back to a faint outline */
   .lg-swap i{flex:none;width:30px;height:20px;border-radius:4px}
@@ -1994,7 +2001,8 @@
       box-shadow:0 1px 2px rgba(11,26,51,.1),0 6px 18px -6px rgba(11,26,51,.32);cursor:pointer;
       transition:transform var(--pt-dur) var(--pt-ease),top .3s var(--pt-ease),background-color .15s}
     .panel-tog::before{content:"";position:absolute;inset:-6px;border-radius:50%}    /* a target 12 px larger than the circle */
-    html.large .panel-tog{--tb:56px}                                                  /* Senior: larger still */
+    html.large .panel-tog{--tb:68px}                                                  /* Senior: larger still (v55: 56 to 68 px) */
+    html.large{--pt-dur:.9s}                                                         /* v55: Senior: the panel slides out and back slower */
     .panel-tog svg{width:calc(var(--tb) * .46);height:calc(var(--tb) * .46);fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform var(--pt-dur) var(--pt-ease)}
     .panel-tog:active{transform:scale(.92)}
     @media (hover:hover) and (pointer:fine){.panel-tog:hover{background:var(--fill)}}
@@ -2026,6 +2034,7 @@
       <div id="tileHelp" class="overlay warn hidden"></div>
       <div class="dockrow">
         <div id="legend" class="legend hidden"><button id="legendBtn" type="button" aria-expanded="false" aria-controls="legendList"><i class="lg-sw" aria-hidden="true"></i>Everything on your list is a short walk</button><div class="lg-key"><p class="lg-zone"><i aria-hidden="true"></i>Everything on your list is a short walk</p><div class="lg-swap"><p class="lg-h">Swap your flat</p><p><i class="lot" aria-hidden="true"></i>You keep a quarter of the money or more</p><p><i class="keep" aria-hidden="true"></i>You keep some money</p><p><i class="short" aria-hidden="true"></i>Up to 10% short</p></div><p class="lg-h">Places</p></div><ul id="legendList" class="hidden"></ul></div>
+        <button id="swapOffMap" class="sw-off-map" type="button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg>Turn off price comparison</button>
         <button id="busy" class="hidden" title="Cancel the calculation">Computing… · tap to cancel</button>
       </div>
     </div>
@@ -4876,10 +4885,17 @@ function swapLine(lat, lon) {                            // extra row for the cl
   const keep = s.value - pr.pm2 * s.want;
   return `<div class="door-row door-price"><span class="door-k">Swap</span><span class="door-n">${s.want} m² here ≈ ${zlRound(pr.pm2 * s.want)}</span><span class="door-m">${swapKeep(keep)}</span></div>`;
 }
+function swapOff() {
+  state.swap = null; gSwap.clearLayers(); gSwapTag.clearLayers(); swapTags = [];
+  const box = $('#swapResult'); if (box) box.innerHTML = '';
+  document.documentElement.classList.remove('swap-on');
+  announce('Price comparison turned off');
+}
 function swapRun() {
   gSwap.clearLayers(); gSwapTag.clearLayers(); swapTags = []; swapGoo();
   const s = state.swap, box = $('#swapResult'); if (!s || !box) return;
-  const head = `<div class="door"><div class="door-h">Current flat</div>
+  document.documentElement.classList.add('swap-on');
+  const head = `<button class="btn sw-off" type="button" data-swapoff>${ICON.x}Turn off price comparison</button><div class="door"><div class="door-h">Current flat</div>
     <div class="door-row door-price"><span class="door-k">Value</span><span class="door-n"></span><span class="door-m">≈ ${zlRound(s.value)}</span></div>
     <div class="door-c">${s.now} m² × ${zlNb(s.pm2)} zł/m² · ${esc(shortAddr(s.name))} · median of ${s.n} real flat sales within ${s.radius} m.</div></div>`;
   const note = `<div class="pp-note">Not a valuation: medians of real flat sales within 500 m (Rejestr Cen Nieruchomości, GUGiK, ${s.from.slice(0, 4)}–${s.to.slice(0, 4)}). Floor, condition and the market change the real price. The address is looked up on OpenStreetMap and not saved.</div>`;
@@ -4965,6 +4981,9 @@ function initSwap() {
     const [lat, lon] = b.dataset.swapfly.split(',').map(Number);
     map.flyTo([lat, lon], 15); sheetTo('peek');
   });
+  // v55: one tap turns the price comparison off: a button on top of the result and a pill on the map (#swapOffMap, shown by html.swap-on)
+  $('#swapResult').addEventListener('click', e => { if (e.target.closest('[data-swapoff]')) swapOff(); });
+  const om = $('#swapOffMap'); if (om) om.onclick = swapOff;
   // a new size re-prices at once (no new lookup); the address needs Count again
   for (const id of ['#swapNow', '#swapNew']) $(id).addEventListener('change', () => {
     const s = state.swap; if (!s) return;
@@ -5450,7 +5469,10 @@ const MAP_HINT = '<p class="map-hint" id="mapHint"><svg viewBox="0 0 24 24" aria
 function initTabs() {
   showTab('main');
   const more = $('#moreBtn'), back = $('#backBtn');
-  if (more) more.onclick = () => { if (state.tab === 'more') { back && back.click(); return; } showTab('more', true); if (isSheet() && sheetState !== 'full') sheetTo('full'); requestAnimationFrame(() => back && back.focus()); };
+  if (more) more.onclick = () => {
+    const hid = document.documentElement.classList.contains('panel-off');   // v55: with the panel slid out, ⋯ first brings it back (it opened a hidden view)
+    if (hid) panelOff(false);
+    if (state.tab === 'more' && !hid) { back && back.click(); return; } showTab('more', true); if (isSheet() && sheetState !== 'full') sheetTo('full'); requestAnimationFrame(() => back && back.focus()); };
   if (back) back.onclick = () => { showTab('main', true); requestAnimationFrame(() => more && more.focus()); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.tab === 'more' && !document.querySelector('.spot-card:not(.hidden)')) back && back.click(); });
   // v33 (tester): one clear way back to the beginning. Forgets the chosen person and the wishes in the link, keeps the theme and
