@@ -82,6 +82,9 @@
     // v62 (Emil): the pill on the welcome and the guide over the page
     'How it works': 'Jak to działa?',
     'Close the guide': 'Zamknij przewodnik',
+    'Now choose who will live here': 'Teraz wybierz, kto tu zamieszka',
+    'You go back to the start screen. Pick who the flat is for and the map adjusts to them.': 'Wracasz na ekran startowy. Wybierz, dla kogo jest mieszkanie, a mapa się dopasuje.',
+    'Choose': 'Wybierz',
     'Previous': 'Wstecz',
     'Next': 'Dalej',
     'Let\'s go': 'Zaczynam',
@@ -2242,6 +2245,10 @@
     .tour-card,.tour-tap{animation:none}
   }
   /* ---------- end v62 (Emil) ---------- */
+  /* v63 (Stasiek): the guide has no × any more, so the text uses the full width; the last step frames nothing */
+  .tour-step{margin-right:0}
+  .tour-card h2{margin-right:0}
+  .tour-hole.none{outline:none}
 </style>
 </head>
 <body>
@@ -2282,6 +2289,7 @@
         <div class="ws-scr ws-hero">
           <div class="ws-copy">
             <p class="ws-brand"><svg class="ws-mark" viewBox="-4 -4 46 40" aria-hidden="true"><g class="t"><path pathLength="1" d="M2 6l7-5v31"/><path pathLength="1" d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g><g class="c"><path d="M2 6l7-5v31"/><path d="M36 1H22l-1.5 13q3-2.5 7-2.5 9.5 0 9.5 9.5T27.5 31q-5 0-8-3.5"/></g></svg><span><span class="sr-only">15 </span>minutes · Warsaw</span><button class="tour-go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg><span>How it works</span></button></p>
+            <script>/* v63 (Stasiek): the page is 4 MB, so the pill shows before the guide's script at the end is read; a click that early is kept and the guide starts once it can */ document.addEventListener('click', function (e) { if (!window.__tour && e.target.closest && e.target.closest('.tour-go')) window.__tourWant = true; });</script>
             <h2 id="hWelcome" class="ws-title">Everything you need, a short walk from home</h2>
             <p class="ws-lead">A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only <b>about 14% of the city</b> has a pharmacy, a doctor, green space and a bus stop all within a short walk.</p>
             <h3 class="ws-q">Who will live here?</h3>
@@ -5900,7 +5908,8 @@ function showTab(t, scroll) {
   if (scroll) p.scrollTop = 0;
 }
 window.__showView = showTab;   // for the browser tests
-window.__sheetTo = sheetTo;  // v62 (Emil): the guide in shell.html ("How it works") lowers and raises the phone sheet for each step
+window.__sheetTo = sheetTo;
+window.__showWelcome = showWelcome;  // v63 (Stasiek): the guide's last step goes back to the start screen  // v62 (Emil): the guide in shell.html ("How it works") lowers and raises the phone sheet for each step
 // v33 (tester): nobody guessed that the map answers taps; the hint sits right under the result card, above "Largest areas"
 const MAP_HINT = '<p class="map-hint" id="mapHint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L4.3 15a1.5 1.5 0 0 1 2.4-1.8L9 15"/></svg><span><b><span class="hint-tap">Tap any spot on the map</span><span class="hint-click">Click the map</span></b> to see flat prices and what is close by.</span><button class="mh-x" type="button" data-hintx aria-label="Hide this tip" title="Hide this tip"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.5 5.5l9 9M14.5 5.5l-9 9"/></svg></button></p>';
 // v56 (Stasiek): the tip learns. After 3 taps on the map it gets an X (html.hint-x), after 5 it goes away for good (html.hint-off).
@@ -5938,7 +5947,7 @@ function initSheet() {
   const p = $('#panel'), grab = $('#grab'), handleZone = $('#sheetPeek');
   // One drag engine, two inputs: touch events on phones (iOS Safari ignores touch-action on a transformed panel and takes the swipe
   // as a page scroll, so pointer events got cancelled), pointer events for a mouse or pen.
-  let y0 = 0, t0 = 0, start = 0, dragging = false, moved = false, dragEnd = 0, lastY = 0, lastT = 0, vel = 0, pid = null, onHandle = false;
+  let y0 = 0, t0 = 0, start = 0, dragging = false, moved = false, dragEnd = -1e9, lastY = 0, lastT = 0, vel = 0, pid = null, onHandle = false;
   const cur = () => { const m = /translateY\(([-\d.]+)px\)/.exec(p.style.transform); return m ? +m[1] : 0; };
   const begin = (y, target) => {
     if (!sheetMQ.matches || dragging) return false;
@@ -6212,6 +6221,7 @@ function initUI() {
 
 function afterData() {
   banner('');
+  window.__dataIn = true;   // v63: the guide waits for this before it starts
   setLarge(state.who === 'senior');
   // ?start in the link always opens the welcome screen (to look at it again), whatever was picked before; nothing is saved by it
   if (/[?&]start(=|&|$)/.test(location.search) && !state.startShown) {
@@ -6484,7 +6494,7 @@ boot();
 /* v62 (Emil) "How it works": a five-step guide over the real page. The pill beside the name on the welcome (.tour-go) or ?tutorial in
    the link starts it; it never opens by itself. From the welcome it picks Senior (through the real card) and stays on the map with
    that choice afterwards. Each step dims the page, frames one real part of it (.tour-hole) and explains it in a card (a dialog:
-   the page behind is inert, Tab stays in the card, Esc / × / a click beside it close it, the arrow keys go back and forward).
+   the page behind is inert, Tab stays in the card, the arrow keys go back and forward; since v63 it cannot be closed before the end).
    On a phone the card is a sheet at the bottom (or at the top while the framed part sits low) and app.js's sheet (window.__sheetTo)
    is lowered or raised for each step. Texts are English here; i18n.js gives the Polish. */
 (() => {
@@ -6493,7 +6503,6 @@ boot();
   const phone = () => mq('(max-width:767px)'), touch = () => mq('(hover:none)');
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const frame = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-  const N = 5;
   const STEPS = [
     { box: 'map', sheet: 'mini', h: 'These are the places where everything is close',
       p: () => document.documentElement.classList.contains('large') ? 'In the highlighted areas a pharmacy, a doctor, green space and a bus stop are all a short walk away.' : 'In the highlighted areas everything on your list is a short walk away.' },
@@ -6505,8 +6514,11 @@ boot();
       p: () => 'Change the minutes or add your own places, like a school or work. The map updates right away.' },
     { box: 'tap', sheet: 'mini', h: () => touch() ? 'Tap the map' : 'Click the map',
       p: () => 'Anywhere on the map you will see flat prices and what is closest.' },
+    // v63 (Stasiek, user): the last step takes you back to the start screen, so you still choose who the flat is for
+    { box: 'end', sheet: 'mini', h: 'Now choose who will live here',
+      p: () => 'You go back to the start screen. Pick who the flat is for and the map adjusts to them.' },
   ];
-  const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+  const N = STEPS.length;
   let ui = null, idx = 0, seq = 0, opener = null, inerted = [], rt = 0, busy = false;
 
   const ready = () => !!$('#results .v-num') && !$('#results[data-pending="1"]') && !!$('#welcome') && $('#welcome').classList.contains('hidden');
@@ -6514,6 +6526,7 @@ boot();
 
   async function start(from) {
     if (ui || busy) return; busy = true; opener = from || null;
+    { const t0 = Date.now(); while (!window.__dataIn && Date.now() - t0 < 20000) await sleep(100); await sleep(60); }   // v63: a click before the data is in waits for it
     const w = $('#welcome');
     if (w && !w.classList.contains('hidden')) {
       const c = document.querySelector('#welcomeList [data-who="senior"]'); if (c) c.click();
@@ -6529,24 +6542,23 @@ boot();
     const tap = document.createElement('div'); tap.className = 'tour-tap'; tap.setAttribute('aria-hidden', 'true'); tap.hidden = true;
     const card = document.createElement('div'); card.className = 'tour-card';
     card.setAttribute('role', 'dialog'); card.setAttribute('aria-modal', 'true'); card.setAttribute('aria-labelledby', 'tourS tourH'); card.setAttribute('aria-describedby', 'tourP'); card.tabIndex = -1;
-    card.innerHTML = `<button class="tour-x" type="button" aria-label="Close the guide" title="Close the guide">${X}</button><span class="tour-step" id="tourS"></span><h2 id="tourH"></h2><p id="tourP"></p>
+    card.innerHTML = `<span class="tour-step" id="tourS"></span><h2 id="tourH"></h2><p id="tourP"></p>
       <div class="tour-row"><div class="tour-dots" aria-hidden="true">${'<i></i>'.repeat(N)}</div><div class="tour-btns"><button class="tour-back" type="button">Previous</button><button class="tour-next" type="button">Next</button></div></div>
       <div class="tour-live" aria-live="polite"><span></span> <span></span> <span></span></div>`;
     [...document.body.children].forEach(el => { if (!el.inert && el.tagName !== 'SCRIPT') { el.inert = true; inerted.push(el); } });
     document.body.append(catcher, hole, tap, card);
     ui = { catcher, hole, tap, card };
-    catcher.addEventListener('click', close);
-    card.querySelector('.tour-x').addEventListener('click', close);
+    // v63 (Stasiek, user): the guide is done to the end: a click beside the card, Esc and a × no longer close it (the catcher only blocks clicks)
     card.querySelector('.tour-back').addEventListener('click', () => { if (idx > 0) go(idx - 1); });
-    card.querySelector('.tour-next').addEventListener('click', () => { if (idx < N - 1) go(idx + 1); else close(); });
+    card.querySelector('.tour-next').addEventListener('click', () => { if (idx < N - 1) go(idx + 1); else finish(); });
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('resize', onResize);
   }
 
   function onKey(e) {
     if (!ui) return;
-    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
-    if (e.key === 'ArrowRight') { e.preventDefault(); if (idx < N - 1) go(idx + 1); else close(); return; }
+    if (e.key === 'Escape') { e.preventDefault(); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); if (idx < N - 1) go(idx + 1); else finish(); return; }
     if (e.key === 'ArrowLeft') { e.preventDefault(); if (idx > 0) go(idx - 1); return; }
     if (e.key === 'Tab') {                               // Tab stays inside the card
       const f = [...ui.card.querySelectorAll('button')].filter(b => !b.hidden);
@@ -6568,7 +6580,7 @@ boot();
     c.querySelector('#tourP').textContent = txt(s.p);
     c.querySelectorAll('.tour-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     c.querySelector('.tour-back').hidden = i === 0;
-    c.querySelector('.tour-next').textContent = i === N - 1 ? "Let's go" : 'Next';
+    c.querySelector('.tour-next').textContent = i === N - 1 ? 'Choose' : 'Next';
     const live = c.querySelectorAll('.tour-live span');
     live[0].textContent = `Step ${i + 1} of ${N}`; live[1].textContent = txt(s.h); live[2].textContent = txt(s.p);
     if (s.el) { const es = s.el().filter(Boolean); if (es.length > 1) es[es.length - 1].scrollIntoView({ block: 'nearest' }); if (es[0]) es[0].scrollIntoView({ block: 'nearest' }); }   // the whole part in view, its top first
@@ -6592,7 +6604,9 @@ boot();
     const { hole, tap, card } = ui, W = innerWidth, H = innerHeight, ph = phone();
     let r, rad = 22, inside = false;
     card.classList.remove('up');
-    if (s.box) {
+    hole.classList.toggle('none', s.box === 'end');
+    if (s.box === 'end') { r = { x: W / 2, y: H / 2, w: 0, h: 0 }; inside = true; }
+    else if (s.box) {
       const b = mapBox();
       if (s.box === 'map') { r = b; inside = true; }
       else { const cx = b.x + b.w / 2, cy = b.y + b.h / 2; r = { x: cx - 46, y: cy - 46, w: 92, h: 92 }; rad = 46; }
@@ -6610,7 +6624,8 @@ boot();
     if (ph) { card.style.left = ''; card.style.top = ''; return; }
     const cw = card.offsetWidth, ch = card.offsetHeight, gap = 22, clampY = y => Math.max(16, Math.min(H - ch - 16, y));
     let x, y, side;
-    if (inside) { x = r.x + r.w - cw - 24; y = r.y + 24; }
+    if (s.box === 'end') { x = (W - cw) / 2; y = (H - ch) / 2; }
+    else if (inside) { x = r.x + r.w - cw - 24; y = r.y + 24; }
     else if (r.x + r.w + gap + cw <= W - 16) { side = 'right'; x = r.x + r.w + gap; y = clampY(r.y + r.h / 2 - ch / 2); }
     else if (r.x - gap - cw >= 16) { side = 'left'; x = r.x - gap - cw; y = clampY(r.y + r.h / 2 - ch / 2); }
     else if (r.y + r.h + gap + ch <= H - 16) { side = 'below'; x = Math.max(16, Math.min(W - cw - 16, r.x)); y = r.y + r.h + gap; }
@@ -6638,10 +6653,16 @@ boot();
     if (back) back.focus({ preventScroll: true });
   }
 
+  function finish() {   // v63: back to the start screen to choose who the flat is for
+    close();
+    if (window.__showWelcome) { window.__showWelcome(true); setTimeout(() => { const c = $('#welcomeList .wcard'); if (c) c.focus({ preventScroll: true }); }, 60); }
+  }
+
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.tour-go'); if (b) { e.preventDefault(); start(b); } });
   let q = null; try { q = new URLSearchParams(location.search); } catch (e) { /* old browser */ }
+  if (window.__tourWant) start($('.tour-go'));   // v63: the pill was clicked before this script was read
   if (q && q.has('tutorial')) { const go1 = () => setTimeout(() => start(null), 700); if (document.readyState === 'complete') go1(); else window.addEventListener('load', go1); }
-  window.__tour = { start: () => start(null), close, step: () => (ui ? idx + 1 : 0) };   // for the browser tests
+  window.__tour = { start: () => start(null), close, finish, step: () => (ui ? idx + 1 : 0) };   // for the browser tests
 })();
 </script>
 </body>
