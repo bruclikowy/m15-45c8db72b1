@@ -314,6 +314,7 @@
 
     // ---------- More ----------
     'More': 'Więcej',
+    'Check an address': 'Sprawdź adres', 'Who for': 'Dla kogo', 'What must be close': 'Co ma być blisko', 'Areas and prices': 'Okolice i ceny', 'Flat swap': 'Zamiana mieszkania', 'Done': 'Gotowe', 'Menu': 'Menu',   // v67 computer menu
     'More: swap your flat, places, map look, share': 'Więcej: zamiana mieszkania, miejsca, wygląd mapy, udostępnianie',
     'Back': 'Wróć',
     'Zoom in': 'Przybliż', 'Zoom out': 'Oddal',
@@ -2274,6 +2275,58 @@
     @keyframes hop-ico{0%{transform:none}28%{transform:translateY(-7px) scale(1.12) rotate(-7deg)}52%{transform:translateY(1px) scale(.95) rotate(2deg)}74%{transform:translateY(-2px) scale(1.02)}100%{transform:none}}
     @keyframes hop-txt{0%{transform:none}35%{transform:translateY(-3px)}60%{transform:translateY(.5px)}100%{transform:none}}
   }
+  /* ---------- v67 (Stasiek) the panel on a computer is a short menu (user's pick: design/uproszczenie-v63/plansza-1.png) ----------
+     #panel[data-dv] is set by app.js dvTo(): "menu" shows the result and the menu; "addr", "cond", "areas", "swap" show that one part
+     with Back above and Done below; "more" is the old More view. Phone: nothing here applies. */
+  #dmenu,#dvHead,#dvDone{display:none}
+  @media (min-width:768px){
+    .panel[data-dv="menu"]:not(.welcoming) #dmenu{display:flex}
+    .panel[data-dv]:is([data-dv="addr"],[data-dv="cond"],[data-dv="areas"],[data-dv="swap"]):not(.welcoming) :is(#dvHead,#dvDone){display:flex}
+    .panel[data-dv="menu"] :is(#addrBlk,#condBlk,#swapBlk),
+    .panel[data-dv="menu"] #resBlk :is(.r-lbl,.r-index,.map-hint,.r-note),
+    .panel[data-dv="addr"] :is(#resBlk,#condBlk,#swapBlk),
+    .panel[data-dv="cond"] :is(#addrBlk,#resBlk,#swapBlk),
+    .panel[data-dv="areas"] :is(#addrBlk,#condBlk,#swapBlk),
+    .panel[data-dv="swap"] :is(#addrBlk,#resBlk,#condBlk){display:none!important}
+    .panel[data-dv="swap"] #swapBlk.tab-off{display:block!important}
+    .panel[data-dv="addr"] #hAddr{display:none}
+    .panel[data-dv="swap"] #hSwap{display:none}
+    .panel[data-dv="cond"] #hCond{display:none}
+    .dmenu{flex-direction:column;gap:2px;margin:6px 12px 16px;padding-top:10px;border-top:1px solid var(--rule)}
+    .dm-row{display:flex;align-items:center;gap:14px;min-height:54px;padding:0 14px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:19px;text-align:left;cursor:pointer;
+            transition:background-color .15s ease}
+    .dm-row svg{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .dm-row .dm-v{margin-left:auto;color:var(--ink-2);font-size:17px}
+    .dm-row.dm-main{background:var(--tint);color:#fff;font-weight:650;margin-bottom:4px}
+    [data-theme=dark] .dm-row.dm-main{color:#0e0f11}
+    @media (hover:hover) and (pointer:fine){.dm-row:not(.dm-main):hover{background:var(--fill)}.dm-row.dm-main:hover{filter:brightness(1.08)}}
+    .dm-row:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+    .dm-sep{border:0;border-top:1px solid var(--rule);margin:8px 12px}
+    .dvhead{padding:10px 20px 4px 8px}
+    .dvhead h2{font-size:24px}
+    .dvdone{position:sticky;bottom:0;z-index:2;padding:12px 16px 16px;background:linear-gradient(transparent,var(--paper) 30%)}
+    .dvdone .btn{width:100%;min-height:52px;font-size:18px}
+    /* one part open: the panel takes the full height, Done sits at the bottom, and the collapse arrow (at the panel's middle) clears the inputs */
+    .panel:is([data-dv="addr"],[data-dv="cond"],[data-dv="areas"],[data-dv="swap"]):not(.welcoming){bottom:16px;display:flex;flex-direction:column}
+    .panel:is([data-dv="addr"],[data-dv="cond"],[data-dv="areas"],[data-dv="swap"]) > *{flex-shrink:0}
+    .dvdone{margin-top:auto}
+    .dm-row .dm-v{margin-right:20px}              /* the panel's collapse arrow sits over the right edge of the panel */
+    html.large .dm-row .dm-v{margin-right:30px}
+    /* plansza-1: what leaves the first view: the ⋯ map button (More is in the menu) and the area names on the map (under "Areas and prices") */
+    html:has(.panel[data-dv]:not([data-dv="all"])) :is(#moreBtn,.zone-label){display:none}
+  }
+  /* ---------- end v67 ---------- */
+  /* ---------- v68 (Stasiek) the start screen always fits the window on a computer: no scrolling to find "Learn more".
+     The first screen is exactly one window tall; the title and gaps shrink on short windows, and the script "v68 fit" scales
+     the text column down a little more (CSS zoom, never below 0.72) when it still does not fit. "Learn more" sits closer to the cards. */
+  @media (min-width:768px) and (orientation:landscape){
+    .ws-hero{height:100vh;min-height:0!important;padding-top:clamp(20px,5vh,72px);padding-bottom:clamp(20px,5vh,72px)}
+    .welcome .ws-hero .ws-title{font-size:clamp(34px,min(4.4vw,7.2vh),72px);margin-bottom:clamp(10px,2.2vh,20px)}
+    .ws-hero .ws-lead{margin-bottom:clamp(14px,3.2vh,32px)}
+    .ws-hero .ws-more{margin-top:6px}
+    .ws-hero .ws-city svg{max-height:min(78vh,720px)}
+  }
+  /* ---------- end v68 ---------- */
 </style>
 </head>
 <body>
@@ -2416,6 +2469,11 @@
 
     </div>
 
+    <!-- v67 (Stasiek, user picked design/uproszczenie-v63/plansza-1.png): on a computer the panel is a short menu (#dmenu, under the result).
+         Each row opens one thing in the panel with "Back" above it (#dvHead) and "Done" under it (#dvDone). app.js dvTo() sets #panel[data-dv].
+         The phone sheet is not changed: all of this is inside @media (min-width:768px). -->
+    <div class="viewhead dvhead" id="dvHead"><button id="dvBack" class="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</button><h2 id="dvTitle"></h2></div>
+
     <!-- v45 (Stasiek): the person choice opens under the header from the pill -->
     <section class="blk" aria-labelledby="hWho" id="whoBlk" data-tab="main">
       <h2 id="hWho">Who will live here?</h2>
@@ -2444,11 +2502,22 @@
       <div id="debug" class="debug" role="status"></div>
     </section>
 
+    <nav class="dmenu" id="dmenu" aria-label="Menu">
+      <button class="dm-row dm-main" type="button" data-dv="addr"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/></svg><span>Check an address</span></button>
+      <button class="dm-row" type="button" data-dv="who"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Who for</span><span class="dm-v" id="dmWho"></span></button>
+      <button class="dm-row" type="button" data-dv="cond"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="M4 6.5l1.2 1.2 2-2.2M4 12l1.2 1.2 2-2.2M4 17.5l1.2 1.2 2-2.2"/></svg><span>What must be close</span><span class="dm-v" id="dmCond"></span></button>
+      <button class="dm-row" type="button" data-dv="areas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.5l5.5-3 6 3 5.5-3v14l-5.5 3-6-3-5.5 3z"/><path d="M9 3.5v14M15 6.5v14"/></svg><span>Areas and prices</span><span class="dm-v" id="dmAreas"></span></button>
+      <button class="dm-row" type="button" data-dv="swap"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5"/></svg><span>Flat swap</span></button>
+      <hr class="dm-sep">
+      <button class="dm-row" type="button" data-dv="tour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4z"/></svg><span>How it works</span></button>
+      <button class="dm-row" type="button" data-dv="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/></svg><span>More</span></button>
+    </nav>
 
 
 
 
-    <section class="blk" aria-labelledby="hCond" data-tab="main">
+
+    <section class="blk" id="condBlk" aria-labelledby="hCond" data-tab="main">
       <h2 id="hCond">A short walk to <span id="fcount" class="cnt"></span></h2>
       <div id="customHint" class="note hidden"></div>
       <div class="legend-card">
@@ -2491,6 +2560,7 @@
       </form>
       <div id="swapResult" class="mt-2" role="status" aria-live="polite"></div>
     </section>
+    <div class="dvdone" id="dvDone"><button class="btn primary" id="dvDoneBtn" type="button">Done</button></div>
     <div class="folds">
       <details class="fold" data-tab="more">
         <summary>Places in the area <span class="cnt" id="poiCount"></span></summary>
@@ -4598,6 +4668,7 @@ function render(res) {
     ? `<b class="v-num">${Math.round(pct)}%</b><span class="v-txt">of ${esc(AREA_NAME)} has ${wishTxt} close</span>`
     : `<b class="v-num">${nParts}</b><span class="v-txt">${nParts > 1 ? 'small areas have' : 'small area has'} ${wishTxt} close</span>`;
   const rows3 = index.slice(0, 3);
+  const dmA = $('#dmAreas'); if (dmA) dmA.textContent = String(nParts);   // v67: the menu row shows how many areas fit
   box.innerHTML = `<div class="result">
       <div class="r-top">
         <div class="verdict" data-mini="${esc(mini)}">${verdict}</div>
@@ -5053,7 +5124,7 @@ function revealAddr() {
   setTimeout(() => { try { p.scrollTo({ top: Math.max(0, p.scrollTop + box.getBoundingClientRect().top - p.getBoundingClientRect().top - 16), behavior: 'smooth' }); } catch (e) {} }, 460);
 }
 // v50: while a flat check or a compare is on screen, the city result and the wish list under it hide (.panel.addr-on); a message or a clear shows them again
-function addrOn(on) { const p = $('#panel'); if (p) p.classList.toggle('addr-on', !!on); }
+function addrOn(on) { const p = $('#panel'); if (!p) return; p.classList.toggle('addr-on', !!on); const dv = p.dataset.dv; if (on && !isSheet() && (dv === 'menu' || DV_TITLE[dv]) && dv !== 'addr') dvTo('addr'); }   // v67: a checked address opens its part of the computer menu (not in the old tests' 'all' mode)
 function addrMessage(html, cls) { addrOn(false); $('#addrResult').innerHTML = `<div class="note ${cls || ''}">${html}</div>`; }
 function clearAddress() { addrOn(false); state.addr = null; state.addrB = null; gAddr.clearLayers(); $('#addrResult').innerHTML = ''; }
 
@@ -5520,7 +5591,8 @@ function renderPersonas() {
   }).join('');
   const ix = Object.keys(PERSONAS).indexOf(state.persona), box = $('#personas');   // v30: one ink plate slides under the chosen person (shell.html .personas::before)
   if (ix >= 0) { box.style.setProperty('--ix', ix); requestAnimationFrame(() => box.dataset.on = '1'); } else delete box.dataset.on;
-  const wn = $('#whoName'); if (wn) wn.textContent = { senior: 'Senior', wheelchair: 'Wheelchair', other: 'Own list' }[state.who || state.persona] || 'Who?';   // v45: the pill in the header
+  const wn = $('#whoName'); if (wn) wn.textContent = { senior: 'Senior', wheelchair: 'Wheelchair', other: 'Own list' }[state.who || state.persona] || 'Who?';
+  const dw = $('#dmWho'); if (dw) dw.textContent = { senior: 'Senior', wheelchair: 'Wheelchair', other: 'Own list' }[state.who || state.persona] || '';   // v67: the menu row shows the choice   // v45: the pill in the header
 }
 
 function renderHint() {
@@ -5670,6 +5742,7 @@ function renderFiltersNow() {
   }
   const n = state.filters.length;
   $('#fcount').textContent = n ? String(n) : '';
+  const dc = $('#dmCond'); if (dc) dc.textContent = n ? String(n) : '';   // v67
   renderAddOptions();
   renderLegend();
   renderHint();
@@ -5933,7 +6006,46 @@ function showTab(t, scroll) {
   const folds = $('#panel .folds'); if (folds) folds.classList.toggle('tab-off', !folds.querySelector(`[data-tab="${v}"]`));
   const mb = $('#moreBtn'); if (mb) mb.setAttribute('aria-expanded', String(v === 'more'));
   if (scroll) p.scrollTop = 0;
+  if ((v === 'more') !== (p.dataset.dv === 'more')) p.dataset.dv = v === 'more' ? 'more' : (window.__dvAll ? 'all' : 'menu');   // v67: the computer menu follows the More view
 }
+// v67 (Stasiek, user's pick: design/uproszczenie-v63/plansza-1.png): on a computer the panel is a short menu.
+// #panel[data-dv] is 'menu' (result + menu rows) or one part: 'addr', 'cond', 'areas', 'swap', with Back and Done; 'more' is the More view.
+// The CSS for it sits in @media (min-width:768px), so the phone sheet never changes.
+const DV_TITLE = { addr: 'Check an address', cond: 'What must be close', areas: 'Areas and prices', swap: 'Flat swap' };
+let dvLast = null;
+function dvTo(v, focus) {
+  const p = $('#panel'); if (!p) return;
+  if (v === 'more') { showTab('more', true); return; }
+  if (state.tab === 'more') showTab('main');
+  p.dataset.dv = v; p.scrollTop = 0;
+  const t = $('#dvTitle'); if (t) t.textContent = DV_TITLE[v] || '';
+  if (v !== 'menu') dvLast = v;
+  panelMid();   // the collapse arrow follows the panel's new height
+  if (!focus || isSheet()) return;
+  requestAnimationFrame(() => {
+    const el = v === 'menu' ? ((dvLast && $(`#dmenu [data-dv="${dvLast}"]`)) || $('#dmenu .dm-row')) : v === 'addr' ? $('#addr') : $('#dvBack');
+    if (el) el.focus({ preventScroll: true });
+  });
+}
+function initDesk() {
+  const p = $('#panel'); if (!p) return;
+  if (!p.dataset.dv) p.dataset.dv = window.__dvAll ? 'all' : 'menu';   // 'all' (old tests only, window.__dvAll): the whole panel as before v67
+  $('#dmenu').addEventListener('click', e => {
+    const b = e.target.closest('[data-dv]'); if (!b) return;
+    const v = b.dataset.dv;
+    if (v === 'who') { $('#whoPill').click(); requestAnimationFrame(() => { const f = $('#personas button'); if (f) f.focus(); }); return; }
+    if (v === 'tour') { if (window.__tour) window.__tour.start(); return; }
+    dvTo(v, true);
+  });
+  $('#dvBack').onclick = () => dvTo('menu', true);
+  $('#dvDoneBtn').onclick = () => dvTo('menu', true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || isSheet() || !DV_TITLE[p.dataset.dv]) return;
+    if (p.classList.contains('who-open') || document.querySelector('.spot-card:not(.hidden), .tour-card')) return;
+    dvTo('menu', true);
+  });
+}
+window.__dvTo = dvTo;
 window.__showView = showTab;   // for the browser tests
 window.__sheetTo = sheetTo;
 window.__showWelcome = showWelcome;  // v63 (Stasiek): the guide's last step goes back to the start screen  // v62 (Emil): the guide in shell.html ("How it works") lowers and raises the phone sheet for each step
@@ -5953,7 +6065,7 @@ function hintTap(n) {
 hintState();
 document.addEventListener('click', e => { if (e.target.closest('[data-hintx]')) hintTap(5); });
 function initTabs() {
-  showTab('main');
+  showTab('main'); initDesk();
   const more = $('#moreBtn'), back = $('#backBtn');
   if (more) more.onclick = () => {
     const hid = document.documentElement.classList.contains('panel-off');   // v55: with the panel slid out, ⋯ first brings it back (it opened a hidden view)
@@ -6535,9 +6647,9 @@ boot();
       p: () => document.documentElement.classList.contains('large') ? 'In the highlighted areas a pharmacy, a doctor, green space and a bus stop are all a short walk away.' : 'In the highlighted areas everything on your list is a short walk away.' },
     { el: () => [$('#results .v-num'), $('#results .v-txt')], sheet: 'peek', h: 'This much of the city meets your list',
       p: () => 'Below: the largest areas and flat prices. Click an area and the map shows it.' },
-    { el: () => [$('#addrForm')], sheet: 'peek', h: 'Check an address from a listing',
+    { el: () => [$('#addrForm')], sheet: 'peek', dv: 'addr', h: 'Check an address from a listing',
       p: () => 'Type the street and number. You will see whether the flat is inside an area and how many minutes each place is.' },
-    { el: () => [$('#hCond'), $('#hCond ~ .legend-card')], sheet: 'full', h: 'Your list of needs',
+    { el: () => [$('#hCond'), $('#hCond ~ .legend-card')], sheet: 'full', dv: 'cond', h: 'Your list of needs',
       p: () => 'Change the minutes or add your own places, like a school or work. The map updates right away.' },
     { box: 'tap', sheet: 'mini', h: () => touch() ? 'Tap the map' : 'Click the map',
       p: () => 'Anywhere on the map you will see flat prices and what is closest.' },
@@ -6605,6 +6717,7 @@ boot();
     idx = i; const s = STEPS[i], my = ++seq, c = ui.card;
     const txt = v => typeof v === 'function' ? v() : v;
     if (phone() && window.__sheetTo) window.__sheetTo(s.sheet);
+    if (!phone() && window.__dvTo) window.__dvTo(s.dv || 'menu');   // v67: the computer panel is a menu; open the part this step frames
     if (!phone() && s.el && document.documentElement.classList.contains('panel-off')) { const t = $('#panelTog'); if (t) t.click(); }
     c.querySelector('#tourS').textContent = `Step ${i + 1} of ${N}`;
     c.querySelector('#tourH').textContent = txt(s.h);
@@ -6708,6 +6821,7 @@ boot();
     const to = b.dataset.skip;
     if (document.documentElement.classList.contains('panel-off') && $('#panelTog')) $('#panelTog').click();
     if (window.matchMedia('(max-width:767px)').matches && window.__sheetTo) window.__sheetTo(to === 'needs' ? 'full' : 'peek');
+    else if (window.__dvTo) window.__dvTo(to === 'needs' ? 'cond' : 'addr');   // v67: the computer panel is a menu; open the part first
     setTimeout(() => {
       const t = to === 'addr' ? $('#addr') : ($('#filters button, #filters input, #hCond ~ .legend-card button') || $('#hCond'));
       if (!t) return;
@@ -6731,7 +6845,8 @@ boot();
     const cv = document.createElement('canvas'); cv.className = 'ws-px'; cv.setAttribute('aria-hidden', 'true'); fig.appendChild(cv);
     const ctx = cv.getContext('2d');
     let P = null, key = '', raf = 0, mx = -1e4, my = -1e4, inside = false, s = 1, ox = 0, oy = 0, size = 1;
-    const opac = (el) => { let o = 1; for (let n = el; n && n !== svg.parentNode; n = n.parentNode) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
+    // v68: stop below the <svg>: while the squares show, the svg itself is see-through (px-on), and counting that made 0 squares
+    const opac = (el) => { let o = 1; for (let n = el; n && n !== svg; n = n.parentNode) { const cs = getComputedStyle(n); if (cs.display === 'none' || cs.visibility === 'hidden') return 0; o *= +cs.opacity; } return o; };
     function build() {
       const cols = Math.ceil(vb.width / STEP), rows = Math.ceil(vb.height / STEP), cell = new Array(cols * rows);
       const put = (x, y, c) => { const i = Math.floor((x - vb.x) / STEP), j = Math.floor((y - vb.y) / STEP); if (i >= 0 && j >= 0 && i < cols && j < rows) cell[j * cols + i] = c; };
@@ -6795,16 +6910,29 @@ boot();
       for (const p of P) { const dx = p.x - mx, dy = p.y - my, d = Math.hypot(dx, dy) || 1, f = Math.max(0, 1 - d / 260) * 5; p.vx += dx / d * f + (Math.random() - 0.5) * 2.2; p.vy += dy / d * f + (Math.random() - 0.5) * 2.2; }
     }
     const at = (e) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
-    svg.addEventListener('pointerenter', e => {
-      if (calm.matches || e.pointerType !== 'mouse') return;
+    // v68 fix: coming from the person cards, the picture is still fading to its new look (CSS and GSAP). Squares built then came out
+    // from half-faded shapes, too few or none, and the picture vanished. Now: wait until the picture stops changing (two looks
+    // 90 ms apart are the same, at most ~1 s), rebuild if it changed since the last build, and never hide the picture for no squares.
+    const look = () => { let t = ''; svg.querySelectorAll('g:not(.ws-top),path').forEach(el => { const c = getComputedStyle(el); t += c.opacity.slice(0, 4) + c.display[0]; }); return t; };
+    let waitN = 0, built = '';
+    function go(e, prev, tries) {
+      if (!inside) return;
+      const now = look();
+      if (now !== prev && (tries || 0) < 12) { const n = waitN; setTimeout(() => { if (n === waitN) go(e, now, (tries || 0) + 1); }, 90); return; }
+      if (now !== built) key = '';
       const was = fig.classList.contains('px-on');
-      ready(); at(e); inside = true;
+      ready(); built = now;
+      if (!P || P.length < 40) { fig.classList.remove('px-on'); return; }   // nothing to draw: keep the picture
       if (!was) burst();
       fig.classList.add('px-on');
       if (!raf) raf = requestAnimationFrame(frame);
+    }
+    svg.addEventListener('pointerenter', e => {
+      if (calm.matches || e.pointerType !== 'mouse') return;
+      at(e); inside = true; waitN++; go(e);
     });
     svg.addEventListener('pointermove', e => { if (inside) at(e); });
-    svg.addEventListener('pointerleave', () => { inside = false; mx = my = -1e4; });
+    svg.addEventListener('pointerleave', () => { inside = false; mx = my = -1e4; waitN++; });
     fig.__px = () => ({ inside, raf, n: P && P.length, mx: Math.round(mx), my: Math.round(my), s });   // for tests
     return true;
   }
@@ -6814,6 +6942,28 @@ boot();
     live.set(fig, make(fig));
     fig.querySelector('svg').dispatchEvent(new PointerEvent('pointerenter', { clientX: e.clientX, clientY: e.clientY, pointerType: e.pointerType }));
   }, { passive: true });
+})();
+</script>
+<script>
+/* v68 (Stasiek) fit: on a computer the start screen's text column must fit one window. If it is still taller after the CSS above,
+   scale it down with CSS zoom (layout and clicks stay right), at least 0.72 so the text stays readable. Runs on resize and when shown. */
+(() => {
+  const mq = matchMedia('(min-width:768px) and (orientation:landscape)');
+  function fit() {
+    document.querySelectorAll('.ws-hero').forEach(h => {
+      const c = h.querySelector('.ws-copy'); if (!c) return;
+      c.style.zoom = '';
+      if (!mq.matches || !h.offsetHeight) return;
+      const cs = getComputedStyle(h), room = h.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom), need = c.scrollHeight;
+      if (need > room) c.style.zoom = String(Math.max(0.72, Math.floor(room / need * 100) / 100));
+    });
+  }
+  let t = 0; const soon = () => { cancelAnimationFrame(t); t = requestAnimationFrame(fit); };
+  addEventListener('resize', soon);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(soon); const watch = () => document.querySelectorAll('.ws-hero').forEach(h => ro.observe(h)); watch(); new MutationObserver(watch).observe(document.getElementById('welcome') || document.body, { childList: true, subtree: true }); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon);
+  window.__fitHero = fit;   // for tests
+  soon();
 })();
 </script>
 </body>
