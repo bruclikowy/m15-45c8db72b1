@@ -1255,6 +1255,10 @@
   html:has(input[type=range]:active) :is(.result,.rescue,.v-num,.verdict-sub,.r-index>li,.leaflet-tooltip.zone-label),
   html:has(input[type=range]:focus-visible) :is(.result,.rescue,.v-num,.verdict-sub,.r-index>li,.leaflet-tooltip.zone-label){animation:none!important}
   .leaflet-zoom-anim .leaflet-zoom-animated{transition-timing-function:var(--ease-out)!important}
+  /* v72: light / dark crossfades the whole page (app.js softSwap); the zone colour swatches follow the colour softly */
+  html.vt-theme::view-transition-old(root),html.vt-theme::view-transition-new(root){animation-duration:700ms;animation-timing-function:cubic-bezier(.4,0,.2,1)}
+  #zoneSw .sw{transition:transform 240ms var(--ease-out),box-shadow 240ms var(--ease-out)}
+  @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 
   /* welcome, first visit only: about 1.2 s, read top to bottom */
   .wcard{animation:rise-in 480ms var(--ease-out) both}
@@ -2891,13 +2895,24 @@ const gridSpecCache = new Map();
 let sheetState = 'peek';                            // phone bottom sheet: 'mini' | 'peek' | 'half' | 'full'                      // tile size -> grid geometry
 
 /* ---------- map + basemap with automatic fallback ---------- */
-const map = L.map('map', AREA ? { preferCanvas: true, maxBoundsViscosity: 0, zoomSnap: 0.25, zoomDelta: 0.5 } : { preferCanvas: true, zoomSnap: 0.25 });
+// v72 (Emil): zoomSnap 0 + a slower wheel = a trackpad pinch or a wheel zooms smoothly instead of in 0.25 jumps
+const map = L.map('map', AREA ? { preferCanvas: true, maxBoundsViscosity: 0, zoomSnap: 0, zoomDelta: 0.5, wheelPxPerZoomLevel: 80, wheelDebounceTime: 20 } : { preferCanvas: true, zoomSnap: 0.25 });
 // Map moves the person can follow (Emil v18/v19): a 1.2–1.4 s glide; a plain jump with reduced motion and in lite mode
 // (Messenger & co.: a flight redraws the canvas zone every frame).
+// v72: the view that fits a box, at a quarter-step zoom (what fitBounds gave with zoomSnap 0.25); a wheel or pinch zooms freely
+function snapFit(bounds, pad) {
+  const tl = L.point(pad.paddingTopLeft || [0, 0]), br = L.point(pad.paddingBottomRight || [0, 0]);
+  let z = Math.floor(map.getBoundsZoom(bounds, false, tl.add(br)) * 4) / 4; z = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), z));
+  const off = br.subtract(tl).divideBy(2), sw = map.project(bounds.getSouthWest(), z), ne = map.project(bounds.getNorthEast(), z);
+  return { center: map.unproject(sw.add(ne).divideBy(2).add(off), z), zoom: z };
+}
 function glideTo(target, dur = 1.2) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
   if (Array.isArray(target)) calm ? map.setView(target, 15) : map.flyTo(target, 15, { duration: dur });
-  else calm ? map.fitBounds(target, mapPad(30)) : map.flyToBounds(target, Object.assign({ duration: dur }, mapPad(30)));
+  else {   // v72: a quarter-step zoom, as before zoomSnap 0 (only a wheel or pinch zooms freely)
+    const t = snapFit(L.latLngBounds(target), mapPad(30)), z = t.zoom;
+    calm ? map.setView(t.center, z) : map.flyTo(t.center, z, { duration: dur });
+  }
 }
 // The big area name on the map during a tour (style .tour-name in shell.html): a new element each time, so its entry replays;
 // it goes 3 s after the glide ends, or as soon as the person moves the map.
@@ -2910,10 +2925,21 @@ function tourName(name, sub) {
   const gone = () => { clearTimeout(tourT); map.off('movestart', gone); el.remove(); };
   tourT = setTimeout(() => { if (!el.isConnected) return; map.once('movestart', gone); tourT = setTimeout(gone, 3000); }, 1300);   // after the 1.2 s glide (no moveend comes when the map is already there)
 }
+// v72 (Emil): after a wish is added, removed or its minutes change, the map eases to the new highlighted area, centred in the free part
+// of the map (right of the panel, above the sheet). A small change does not move the map; reduced motion and lite jump (glideTo).
+function settleOnZone(zone) {
+  let bb; try { bb = L.geoJSON(zone).getBounds(); } catch (e) { return; }
+  if (!bb.isValid() || mapMoving) return;
+  const t = snapFit(bb, mapPad(30)), sz = map.getSize();
+  const off = map.latLngToContainerPoint(t.center).distanceTo(map.latLngToContainerPoint(map.getCenter()));
+  if (Math.abs(t.zoom - map.getZoom()) < 0.35 && off < Math.min(sz.x, sz.y) * 0.08) return;
+  glideTo(bb, 1.3);
+}
 function homeView() {
   if (!AREA) { map.setView(CENTER, 12); return; }
   const b = AREA_BOX;
-  map.fitBounds([[b[1], b[0]], [b[3], b[2]]], typeof mapPad === 'function' ? mapPad(12) : { padding: [12, 12] });
+  const t = snapFit(L.latLngBounds([[b[1], b[0]], [b[3], b[2]]]), typeof mapPad === 'function' ? mapPad(12) : { paddingTopLeft: [12, 12], paddingBottomRight: [12, 12] });
+  map.setView(t.center, t.zoom);   // v72: the whole-city view keeps its quarter-step zoom (as before zoomSnap 0), so it looks the same
 }
 homeView();
 // The bounds must stay larger than the screen at the whole-city zoom: on a tall phone (iPhone) a 15 km margin was smaller than the view,
@@ -2952,7 +2978,7 @@ if (AREA) {                                          // permanent mask: everythi
     const g = AREA.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates, rings = [];
     polys.forEach(pl => pl.forEach(r => rings.push(r.map(c => [c[1], c[0]]))));
     areaVeil = L.polygon([[[-85, -180], [-85, 180], [85, 180], [85, -180]]].concat(rings),
-      { pane: 'filters', interactive: false, stroke: true, color: '#16201d', weight: 1.5, dashArray: '6 5', fillColor: '#16201d', fillOpacity: 0.22, fillRule: 'evenodd' }).addTo(map);
+      { pane: 'filters', renderer: L.canvas({ pane: 'filters', padding: 0.3 }), interactive: false, stroke: true, color: '#16201d', weight: 1.5, dashArray: '6 5', fillColor: '#16201d', fillOpacity: 0.22, fillRule: 'evenodd' }).addTo(map);
   } catch (e) { console.warn('area mask failed', e); }
 }
 // The map box changes size when a phone rotates, when the address bar collapses, when the panel layout switches and after the first paint:
@@ -3011,7 +3037,7 @@ function useBase(i, manual) {
   tileState = manual ? 'manual' : 'trying';
   hideTileHelp();
   const b = list[i];
-  const layer = L.tileLayer(b.url(), Object.assign({ crossOrigin: false, referrerPolicy: 'strict-origin-when-cross-origin', keepBuffer: document.documentElement.classList.contains('lite') ? 4 : 2 }, b.opt));   // v61: lite (Messenger) keeps more tiles around, fewer blank edges while panning
+  const layer = L.tileLayer(b.url(), Object.assign({ crossOrigin: false, referrerPolicy: 'strict-origin-when-cross-origin', keepBuffer: document.documentElement.classList.contains('lite') || matchMedia('(min-width:768px)').matches ? 4 : 2 }, b.opt));   // v61: lite (Messenger) keeps more tiles around, fewer blank edges while panning
   baseLayer = layer;
   layer.on('tileload', () => {
     if (layer !== baseLayer) return;
@@ -4446,10 +4472,10 @@ map.on('zoomend', () => {
 // nothing moves while a slider is held (state.dragging), reduced motion gets a 160 ms fade.
 const calmMQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const paneT = {};
-function paneFade(name, from, to, ms, keep) {         // keep: leave the end value inline (else CSS rules take over again afterwards)
+function paneFade(name, from, to, ms, keep, ease) {   // keep: leave the end value inline (else CSS rules take over again afterwards)
   const el = map.getPane(name); if (!el) return;
   clearTimeout(paneT[name]); el.style.transition = 'none'; el.style.opacity = String(from);
-  if (ms > 0) { void el.offsetWidth; el.style.transition = 'opacity ' + ms + 'ms cubic-bezier(.23,1,.32,1)'; el.style.opacity = String(to); }
+  if (ms > 0) { void el.offsetWidth; el.style.transition = 'opacity ' + ms + 'ms ' + (ease || 'cubic-bezier(.23,1,.32,1)'); el.style.opacity = String(to); }
   else el.style.opacity = String(to);
   if (!keep) paneT[name] = setTimeout(() => { el.style.transition = ''; el.style.opacity = ''; }, ms + 40);
 }
@@ -4468,10 +4494,11 @@ function ghostZone(level) {                          // level 1 = as it was (a c
   return true;
 }
 function handOver() {                                // the new zone switches on; the ghost (if any) goes out
-  const ms = state.dragging || state.quiet ? 0 : calmMQ.matches ? 160 : 560;
-  paneFade('zone', ms ? 0 : 1, 1, ms);
+  const ms = state.dragging || state.quiet ? 0 : calmMQ.matches ? 160 : 1100;   // v72 (Emil): 1.1 s, eased in and out: the new area grows into view
+  const soft = 'cubic-bezier(.4,0,.2,1)';
+  paneFade('zone', ms ? 0 : 1, 1, ms, false, soft);
   if (gOld.getLayers().length) {
-    const el = map.getPane('zoneOld'); paneFade('zoneOld', +(el.style.opacity || 1), 0, ms ? Math.round(ms * 0.8) : 0, true);
+    const el = map.getPane('zoneOld'); paneFade('zoneOld', +(el.style.opacity || 1), 0, ms ? Math.round(ms * 0.8) : 0, true, soft);
     clearTimeout(ghostT); ghostT = setTimeout(() => gOld.clearLayers(), ms + 80);
   }
 }
@@ -4601,7 +4628,7 @@ function render(res) {
   const light = !!(state.dragging && res.zone);
   setPending(false);
   state.lastRes = res;
-  if (!light && !state.quiet) ghostZone(1);                          // v30: the zone that is going away stays as a ghost for the crossfade
+  if (!light && !state.quiet && !state.ghostKept) ghostZone(1);      // v30: the zone that is going away stays as a ghost for the crossfade
   gFilters.clearLayers(); gMask.clearLayers(); gZone.clearLayers(); gPins.clearLayers(); gNear.clearLayers();
   handOver();
   delete $('#results').dataset.stale;
@@ -4731,6 +4758,7 @@ function render(res) {
     ${wcNote()}`;
   if (!light && !state.quiet) announce(`${pct >= 1 ? `About ${Math.round(pct)}% of ${AREA_NAME} fits` : `${apx}${fmtArea(total)} fits`}: ${nParts} area${nParts > 1 ? 's' : ''} where all ${nc} wish${nc > 1 ? 'es are' : ' is'} a short walk away.`);   // v31 (Emil): plain words
   const fz = $('#fitZone'); if (fz) fz.onclick = () => { try { glideTo(L.geoJSON(zone).getBounds()); } catch (e) {} };   // v45: no zoom button in the result any more
+  if (state.fitNext && !light && !state.quiet && !state.glideNext) { state.fitNext = false; settleOnZone(zone); }
   if (state.glideNext) {                              // just picked a person on the welcome: glide from all of Warsaw into the zone
     state.glideNext = false;
     try { const bb = L.geoJSON(zone).getBounds(); setTimeout(() => glideTo(bb, 1.4), Math.max(0, state.glideAt - performance.now())); } catch (e) {}
@@ -5586,7 +5614,7 @@ function newFilter(cat, radius) {
   if (cat === 'price') return { id: ++state.fid, cat, radius: Math.min(PRICE_MAX, Math.max(PRICE_MIN, radius || DEFAULT_R.price)), visible: true, color: CATS[cat].color };   // v33: radius = zł/m² limit
   return { id: ++state.fid, cat, radius: Math.min(radius || 400, cat === 'pin' ? PIN_MAX : SLIDER_MAX), visible: true, color: CATS[cat].color };
 }
-function touched() { if (state.persona && state.persona !== 'other') { state.persona = null; renderPersonas(); } }
+function touched() { state.fitNext = true; if (state.persona && state.persona !== 'other') { state.persona = null; renderPersonas(); } }
 
 /* ---------- icons: one stroke family, drawn on a 20 px grid ---------- */
 const ICON = {
@@ -5888,13 +5916,23 @@ function setTheme(t) {
   }
   savePrefs();
 }
-function setZoneColor(c) {
+// v72 (Emil): the light/dark switch crossfades the whole page (styles .vt-theme in shell.html); a plain switch where it is not supported
+function softSwap(fn) {
+  if (!document.startViewTransition || calmMQ.matches || document.documentElement.classList.contains('lite')) return fn();
+  const h = document.documentElement; h.classList.add('vt-theme');
+  try { document.startViewTransition(fn).finished.finally(() => h.classList.remove('vt-theme')); } catch (e) { h.classList.remove('vt-theme'); fn(); }
+}
+function setZoneColor(c, live) {
   if (!/^#[0-9a-f]{6}$/i.test(c)) return;
+  const kept = !live && c.toLowerCase() !== state.zoneColor && state.lastRes && !state.running && ghostZone(1);   // v72: the old colour stays as the ghost that fades out
   state.zoneColor = c.toLowerCase();
   document.documentElement.style.setProperty('--zone', state.zoneColor);
   document.querySelectorAll('#zoneSw [data-zc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.zc === state.zoneColor)));
   const ci = $('#zoneCustom'); if (ci) ci.value = state.zoneColor;
-  if (state.lastRes && !state.running) render(state.lastRes);
+  if (state.lastRes && !state.running) {           // a swatch crossfades the area (handOver); a custom colour being dragged recolours in place
+    if (live) { state.quiet = true; try { render(state.lastRes); } finally { state.quiet = false; } }
+    else { state.ghostKept = !!kept; try { render(state.lastRes); } finally { state.ghostKept = false; } }
+  }
   savePrefs();
 }
 function setShowPois(v) {
@@ -6245,12 +6283,12 @@ function initSheet() {
 function initUI() {
   $('#areaName').textContent = AREA_NAME;
   document.title = 'Find your ideal place to live · ' + AREA_NAME + ' 15-minute city';
-  $('#themeBtn').onclick = () => { state.themeChosen = true; setTheme(state.theme === 'dark' ? 'light' : 'dark'); };
+  $('#themeBtn').onclick = () => { state.themeChosen = true; const t = state.theme === 'dark' ? 'light' : 'dark'; softSwap(() => setTheme(t)); };
   setTheme(state.theme);
   $('#zoneSw').innerHTML = ZONE_COLORS.map(([c, n]) => `<button type="button" class="sw" data-zc="${c}" style="--c:${c}" aria-label="${n} zone" title="${n}" aria-pressed="false"></button>`).join('')
     + `<label class="sw sw-custom" title="Any colour"><input type="color" id="zoneCustom" value="${state.zoneColor}" aria-label="Custom zone colour"></label>`;
   $('#zoneSw').addEventListener('click', e => { const b = e.target.closest('[data-zc]'); if (b) setZoneColor(b.dataset.zc); });
-  $('#zoneCustom').addEventListener('input', e => setZoneColor(e.target.value));
+  $('#zoneCustom').addEventListener('input', e => setZoneColor(e.target.value, true));
   setZoneColor(state.zoneColor);
   $('#cellSel').innerHTML = CELL_SIZES.map(s => `<option value="${s}">${s} m${s === CELL_DEFAULT ? ' (default)' : ''}</option>`).join('');
   setCell(state.cell);
