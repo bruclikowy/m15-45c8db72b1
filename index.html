@@ -88,6 +88,13 @@
     'Previous': 'Wstecz',
     'Next': 'Dalej',
     'Let\'s go': 'Zaczynam',
+    'Areas shown like listings': 'Okolice jak ogłoszenia',
+    'The price of a flat, the minutes on foot and links to real listings. Click a card and the map shows it.': 'Cena mieszkania, minuty pieszo i linki do prawdziwych ogłoszeń. Kliknij kartę, a mapa ją pokaże.',
+    'Budget, size and needs': 'Budżet, metraż i potrzeby',
+    'Set what you can pay, how big the flat is and what must be close. The list and the map update right away.': 'Ustaw, ile możesz zapłacić, jaki ma być metraż i co ma być blisko. Lista i mapa od razu się zmienią.',
+    'Type the address, price and size. You will see if the area fits and if the price is fair.': 'Wpisz adres, cenę i metraż. Zobaczysz, czy okolica pasuje i czy cena jest uczciwa.',
+    'Compare saved flats': 'Porównaj zapisane mieszkania',
+    'Save flats and areas with the heart. Here you see them side by side and can send them to your family.': 'Zapisuj mieszkania i okolice sercem. Tutaj zobaczysz je obok siebie i wyślesz rodzinie.',
     'These are the places where everything is close': 'To są miejsca, gdzie wszystko jest blisko',
     'In the highlighted areas a pharmacy, a doctor, green space and a bus stop are all a short walk away.': 'W zaznaczonych obszarach apteka, lekarz, zieleń i przystanek są w zasięgu krótkiego spaceru.',
     'In the highlighted areas everything on your list is a short walk away.': 'W zaznaczonych obszarach wszystko z Twojej listy jest w zasięgu krótkiego spaceru.',
@@ -2376,6 +2383,237 @@
   .panel.addr-on #addrIdeas{display:none!important}
   @media (min-width:768px){.panel[data-dv="addr"] #addrIdeas{display:block}}
   #addrIdeas.on{display:block}
+  
+  #portal[hidden]{display:none}
+  html.pt .app>:is(.panel,.panel-tog){display:none!important}
+  html.pt{--pw-off:16px}
+  #portal{--ok:#1d8a4e;--ok-soft:#e6f4ec;--ok-ink:#0f5530;--warn:#9a4a00;--warn-soft:#fdf1e4;--rose:#e0245e;--sel:#f3f7ff;--fs-s:15.5px;
+    position:absolute;inset:0;z-index:1150;display:grid;grid-template-rows:auto auto minmax(0,1fr);background:var(--sheet);color:var(--ink);font-size:17px;line-height:1.4}
+  [data-theme=dark] #portal{--ok:#4cc784;--ok-soft:#12301f;--ok-ink:#a9e6c3;--warn:#ffb070;--warn-soft:#38240f;--rose:#ff5c8a;--sel:#14233d}
+  html.large #portal{--fs-s:17px;font-size:18.5px}
+  :where(#portal) :is(h2,h3,p,ul){margin:0;padding:0;border:0;max-width:none}
+  :where(#portal) :is(h2,h3){font-family:inherit;text-transform:none;color:var(--ink)}
+  :where(#portal) ul{list-style:none}
+  #portal button{font-family:inherit;cursor:pointer}
+  #portal :is(button,a,input,summary):focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+  .pi{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+  
+  .pt-nav{height:68px;display:flex;align-items:center;gap:6px;padding:0 28px;background:var(--sheet);border-bottom:1px solid var(--rule)}
+  .pt-nav nav{display:flex;height:100%}
+  .pt-brand{display:flex;align-items:center;min-height:48px;margin-right:26px;padding:0;border:0;background:none;text-align:left}
+  .pt-brand .logo-ic{width:38px;height:38px}
+  .pt-brand .logo-t{font-size:23px}
+  .pt-tab{position:relative;height:68px;padding:0 14px;border:0;background:none;font-size:17px;font-weight:650;color:var(--ink-2);white-space:nowrap}
+  .pt-tab[aria-current]{color:var(--ink)}
+  .pt-tab[aria-current]::after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:3px;border-radius:2px;background:var(--tint)}
+  .pt-sp{flex:1}
+  .pt-saved{display:flex;align-items:center;gap:8px;height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--paper);color:var(--ink);font-size:16px;font-weight:650;white-space:nowrap}
+  [data-theme=dark] .pt-saved{background:var(--sunk)}
+  .pt-saved .pi{color:var(--rose)} .pt-saved.has .pi{fill:currentColor}
+  .pt-saved[aria-current]{box-shadow:inset 0 0 0 2px var(--tint);background:var(--sel)}
+  .pt-lang{min-width:44px;height:44px;margin-left:8px;border:0;background:none;font-size:15px;font-weight:650;color:var(--ink-2)}
+  .pt-ic{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink-2)}
+  .pt-ic .pi{stroke-width:2.6}
+
+  
+  .pt-fbar{height:70px;display:flex;align-items:center;gap:10px;padding:0 28px;background:var(--sheet);border-bottom:1px solid var(--rule)}
+  #portal:not([data-tab=find]) .pt-fbar{display:none}
+  #portal:not([data-tab=find]){grid-template-rows:auto minmax(0,1fr)}
+  .pt-pill{display:flex;align-items:center;gap:7px;height:44px;padding:0 14px;border:0;border-radius:22px;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--rule-2);color:var(--ink);font-size:16px;font-weight:650;white-space:nowrap;flex:none}
+  .pt-pill .pi{width:17px;height:17px;stroke-width:2.4}
+  #ptWhoBtn{background:var(--ink);color:var(--sheet);box-shadow:none}
+  #ptNearBtn{flex:0 1 auto;min-width:0} #ptNearBtn span{overflow:hidden;text-overflow:ellipsis}
+  .pt-pill[aria-expanded=true]:not(#ptWhoBtn){box-shadow:inset 0 0 0 2px var(--tint)}
+  .pt-sort{display:flex;align-items:center;gap:5px;height:44px;padding:0 4px;border:0;background:none;color:var(--ink-2);font-size:16px;font-weight:650;white-space:nowrap}
+  .pt-sort b{color:var(--ink);font-weight:650} .pt-sort .pi{width:17px;height:17px}
+
+  
+  .pt-pop{position:fixed;z-index:30;display:none;width:340px;padding:18px;border-radius:20px;background:var(--sheet);box-shadow:0 0 0 1px var(--rule),0 18px 50px -12px rgba(20,30,50,.38);overflow-y:auto;overscroll-behavior:contain}
+  .pt-pop.open{display:block}
+  .pt-pop.wide{width:460px}
+  .pt-pop h3{margin-bottom:12px!important;font-size:18px;font-weight:700}
+  .pt-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .pt-chips button{min-height:44px;padding:0 15px;border:0;border-radius:22px;background:var(--fill);color:var(--ink);font-size:16px;font-weight:600}
+  .pt-chips button[aria-pressed=true]{background:var(--tint);color:#fff}
+  [data-theme=dark] .pt-chips button[aria-pressed=true]{color:#0e0f11}
+  .pt-opts button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font-size:17px;text-align:left}
+  .pt-opts button[aria-pressed=true]{font-weight:700;color:var(--tint)}
+  
+  #portal :is(#whoBlk,#condBlk,#swapBlk,#resBlk,.folds){display:block!important;margin:0!important;padding:0!important;border:0!important;background:none!important;opacity:1!important;transform:none!important;visibility:visible!important;animation:none!important}
+  #portal .pt-pop .blk :is(.whob,#personas){display:grid!important}
+  #portal :is(.folds>*,.blk).tab-off{display:block!important}
+  #ptWho{width:430px}
+  .pt-mrow{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+
+  
+  .pt-in{display:block;margin-bottom:14px;font-size:15px;font-weight:650;color:var(--ink)}
+  .pt-box{display:flex;align-items:center;gap:8px;height:52px;margin-top:6px;padding:0 14px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--rule-2);background:var(--sheet)}
+  .pt-box:focus-within{box-shadow:inset 0 0 0 2px var(--tint),0 0 0 4px color-mix(in srgb,var(--tint) 16%,transparent)}
+  #portal .pt-box input{flex:1;min-width:0;width:100%;height:100%;padding:0;border:0;outline:0;background:none;box-shadow:none;color:var(--ink);font-family:inherit;font-size:18px;font-weight:400;line-height:1.2}
+  .pt-box input::placeholder{color:var(--ink-2);opacity:.75}
+  .pt-box .pi{width:18px;height:18px;color:var(--ink-2)} .pt-box i{font-style:normal;font-weight:400;color:var(--ink-2)}
+  .pt-in2{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+  .pt-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 17px;border:0;border-radius:23px;font-size:16px;font-weight:650;white-space:nowrap}
+  .pt-btn.pri{background:var(--tint);color:#fff} [data-theme=dark] .pt-btn.pri{color:#0e0f11}
+  .pt-btn.sec{background:var(--fill);color:var(--tint)}
+  :root:not([data-theme=dark]) .pt-btn.sec{color:#0846b4}
+  .pt-btn.on .pi{fill:var(--rose);color:var(--rose)}
+  .pt-btn:disabled{opacity:.6}
+  .pt-btn:active,.pt-pill:active,.pt-chips button:active{transform:scale(.97)}
+  .pt-a{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0;border:0;background:none;color:var(--tint);font-size:var(--fs-s);font-weight:650;text-decoration:none}
+  .pt-a:hover{text-decoration:underline} .pt-a .pi{width:15px;height:15px;stroke-width:2.4}
+  .pt-src{margin-top:16px!important;font-size:14px;line-height:1.45;color:var(--ink-2)} html.large .pt-src{font-size:16px}
+
+  
+  .pt-body{position:relative;min-height:0}
+  .pt-split{position:absolute;inset:0;display:grid;grid-template-columns:minmax(440px,42.5%) minmax(0,1fr)}
+  #portal:is([data-tab=check],[data-tab=saved]) .pt-split{display:none}
+  .pt-list{position:relative;z-index:2;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 28px 28px;background:var(--sheet);box-shadow:1px 0 0 var(--rule),12px 0 30px -18px rgba(20,30,50,.25)}
+  #portal:not([data-tab=swap]) .pt-swap,#portal[data-tab=swap] #ptList{display:none}
+  #ptHead h2{font-size:25px;line-height:1.15;font-weight:750;letter-spacing:-.02em;text-wrap:balance}
+  #ptHead p{margin:4px 0 16px;font-size:16px;color:var(--ink-2)}
+  #ptRes[hidden]{display:none}
+  .pt-card{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);gap:18px;margin:0 -12px 6px;padding:12px;border-radius:20px;cursor:pointer}
+  .pt-card.on{background:var(--sel);box-shadow:inset 0 0 0 2px var(--tint)}
+  @media (hover:hover) and (pointer:fine){.pt-card:not(.on):hover{background:var(--paper)}[data-theme=dark] .pt-card:not(.on):hover{background:var(--sunk)}.pt-tab:hover{color:var(--ink)}.pt-ic:hover,.pt-opts button:hover{background:var(--fill)}}
+  .pt-th{position:relative;min-height:150px;border-radius:14px;overflow:hidden;background:var(--map-bg);isolation:isolate}
+  .pt-tm{position:absolute!important;inset:0;background:var(--map-bg);pointer-events:none}
+  .pt-tm .leaflet-tile-pane{filter:saturate(.15) brightness(1.02)}
+  [data-theme=dark] .pt-tm .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.12)}
+  .pt-heart{position:absolute;z-index:1000;top:6px;right:6px;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;color:#15171c}
+  .pt-heart::before{content:"";position:absolute;inset:4px;z-index:-1;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 2px 8px rgba(20,30,50,.2)}
+  .pt-heart.on{color:#e0245e} .pt-heart.on .pi{fill:currentColor}
+  .pt-ct{min-width:0}
+  .pt-pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;margin-top:2px}
+  .pt-pr b{font-size:28px;line-height:1.2;font-weight:750;letter-spacing:-.025em} .pt-pr b.na{font-size:20px;letter-spacing:0}
+  .pt-pr span{font-size:16px;color:var(--ink-2)}
+  .pt-m2{font-size:15px;color:var(--ink-2)}
+  #portal .pt-card h3{margin-top:8px;font-size:18px;line-height:1.3;font-weight:650;letter-spacing:0}
+  .pt-card h3 button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left}
+  .pt-card h3 small{font-size:16px;font-weight:400;color:var(--ink-2)}
+  .pt-mins{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px!important}
+  .pt-mins li{display:flex;align-items:center;gap:6px;font-size:var(--fs-s);font-weight:600;color:var(--ink-2)}
+  .pt-mins i{width:10px;height:10px;border-radius:50%}
+  .pt-lnk{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:6px}
+  .pt-morea{width:100%;margin-top:10px}
+  .pt-none{padding:28px 0} .pt-none b{font-size:20px} .pt-none p{margin:4px 0 16px;color:var(--ink-2)}
+  .pt-map{position:relative;min-width:0;isolation:isolate}
+  html.pt .stage{position:absolute;inset:0;grid-column:auto}
+  html.pt :is(#moreBtn,.zone-label,.leaflet-tooltip.zone-label){display:none!important}
+  html.pt .spot-card{top:154px;right:88px;max-height:calc(100dvh - 180px);width:400px}
+  html.pt #portal[data-tab=check] .stage :is(.maptools,.dock){display:none}
+
+  
+  .pt-ppin{width:auto!important;height:auto!important;background:none;border:0}
+  .pt-ppin{display:flex;flex-direction:column;align-items:center}
+  .pt-ppin>span{position:absolute;left:0;bottom:6px;transform:translateX(-50%);height:38px;display:flex;align-items:center;padding:0 13px;border-radius:19px;background:#fff;color:#15171c;font:750 16px/1 "Plain Digits","Atkinson Hyperlegible Next",system-ui,sans-serif;white-space:nowrap;box-shadow:0 2px 4px rgba(0,0,0,.12),0 8px 18px -6px rgba(20,30,50,.35);cursor:pointer}
+  .pt-ppin>i{position:absolute;left:-6px;bottom:1px;width:12px;height:12px;background:#fff;transform:rotate(45deg);box-shadow:3px 3px 4px -2px rgba(0,0,0,.15)}
+  .pt-ppin.sm>span{height:30px;padding:0 10px;font-size:14px}
+  .pt-ppin.on>:is(span,i){background:#0a5ce8;color:#fff}
+  [data-theme=dark] .pt-ppin:not(.on)>:is(span,i){background:#2c2c2e;color:#fff}
+  html.large .pt-ppin>span{font-size:17px} html.large .pt-ppin.sm>span{font-size:15.5px}
+
+  
+  .pt-page{position:absolute;inset:0;display:none;overflow-y:auto;padding:26px 28px;background:var(--paper)}
+  #portal[data-tab=check] .pt-check{display:grid;grid-template-columns:372px minmax(0,1fr);gap:24px;align-items:start}
+  #portal[data-tab=saved] .pt-saves{display:block}
+  .pt-form,.pt-rep{border-radius:22px;background:var(--sheet)}
+  .pt-form{padding:24px 22px}
+  .pt-form h2{font-size:26px;line-height:1.15;font-weight:750;letter-spacing:-.02em}
+  .pt-form>p{margin:6px 0 18px;font-size:16px;color:var(--ink-2)}
+  .pt-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:6px;padding:4px;border-radius:14px;background:var(--paper)}
+  .pt-seg button{min-height:44px;padding:0 4px;border:0;border-radius:11px;background:none;color:var(--ink-2);font-size:16px;font-weight:650}
+  .pt-seg button[aria-pressed=true]{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.16)}
+  .pt-form .pri{width:100%;min-height:54px;margin-top:6px;border-radius:27px;font-size:18px}
+  .pt-note{margin-top:14px;padding:12px 14px;border-radius:14px;background:var(--warn-soft);color:var(--warn);font-size:16px;font-weight:600}
+  .pt-tip{display:flex;gap:10px;margin-top:16px;font-size:14.5px;color:var(--ink-2)} .pt-tip .pi{width:19px;height:19px;margin-top:1px;color:var(--tint)}
+  html.large .pt-tip{font-size:16px}
+  .pt-rep{display:flex;flex-direction:column;min-height:100%;padding:24px 26px}
+  .pt-rh,.pt-ih{display:flex;align-items:flex-start;gap:14px;justify-content:space-between;flex-wrap:wrap}
+  .pt-rh>div:first-child,.pt-ih>div:first-child{flex:1 1 320px;min-width:0}
+  .pt-rh h2{font-size:32px;line-height:1.1;font-weight:750;letter-spacing:-.025em} .pt-rh p{margin-top:4px;font-size:17px;color:var(--ink-2)}
+  .pt-acts{display:flex;flex-wrap:wrap;gap:8px}
+  .pt-v2{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;margin-top:20px}
+  .pt-vt,.pt-gauge{border-radius:18px;padding:14px 16px}
+  .pt-vt .k{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:650} .pt-vt .k .pi{width:18px;height:18px;stroke-width:2.6}
+  .pt-vt b{display:block;margin-top:6px;font-size:24px;line-height:1.12;letter-spacing:-.01em} .pt-vt>span{display:block;margin-top:4px;font-size:15.5px}
+  .pt-vt.ok{background:var(--ok-soft);color:var(--ok-ink)} .pt-vt.ok .k{color:var(--ok)}
+  :root:not([data-theme=dark]) .pt-vt.ok .k{color:#14713d}
+  .pt-vt.no{background:var(--warn-soft);color:var(--warn)}
+  html.large .pt-vt>span{font-size:17px}
+  .pt-gauge{background:var(--paper)} [data-theme=dark] .pt-gauge,[data-theme=dark] .pt-seg{background:var(--sunk)}
+  .pt-gauge p{margin-top:10px;font-size:15.5px;color:var(--ink-2)}
+  .pt-gauge .hd{display:flex;justify-content:space-between;gap:12px;font-size:15px;color:var(--ink-2)} .pt-gauge .hd b{font-size:17px;color:var(--ink)} .pt-gauge .hd b.ok{color:var(--ok)} .pt-gauge .hd b.warn{color:var(--warn)}
+  .pt-gauge .track{position:relative;height:12px;margin:30px 0 8px;border-radius:6px;background:linear-gradient(90deg,#a9d9bd 0%,#dfe3ea calc(var(--m) - 4%),#dfe3ea calc(var(--m) + 4%),#f0c4a0 100%)}
+  [data-theme=dark] .pt-gauge .track{background:linear-gradient(90deg,#1f6d41 0%,#4a4c52 calc(var(--m) - 4%),#4a4c52 calc(var(--m) + 4%),#8a5426 100%)}
+  .track span{position:absolute;top:50%;transform:translate(-50%,-50%)} .track em{position:absolute;left:50%;transform:translateX(-50%);font-style:normal;font-weight:700;white-space:nowrap}
+  .track .me{width:22px;height:22px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 4px var(--sheet),0 3px 8px rgba(10,40,120,.35)} .track .me em{bottom:27px;font-size:15px;color:var(--tint)}
+  .track .med{width:3px;height:26px;border-radius:2px;background:var(--ink)} .track .med em{top:29px;font-size:14px;color:var(--ink)}
+  .pt-gauge .scale{display:flex;justify-content:space-between;margin-top:34px;font-size:14px;color:var(--ink-2)}
+  .pt-low{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,430px);gap:20px;flex:1;margin-top:18px;min-height:340px} .pt-low[hidden]{display:none}
+  .pt-low h3{margin-bottom:4px;font-size:18px;font-weight:750}
+  .pt-low li{position:relative;display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:62px;padding:6px 0}
+  .pt-low li+li::before{content:"";position:absolute;top:0;left:50px;right:0;height:1px;background:var(--rule)}
+  .pt-low .sq{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;color:#fff;margin:0} .pt-low .sq svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .pt-low .nm{font-size:18px;font-weight:650;line-height:1.2} .pt-low .nm small{display:block;margin-top:2px;font-size:15px;font-weight:400;color:var(--ink-2)}
+  .pt-low .mn{font-size:21px;font-weight:750;line-height:1.1;text-align:right} .pt-low .mn small{display:block;margin-top:2px;font-size:14px;font-weight:600;color:var(--ok)}
+  :root:not([data-theme=dark]) .pt-low .mn small{color:#14713d}
+  #portal .pt-low li.no .mn,#portal .pt-low li.no .mn small{color:var(--warn)}
+  html.large .pt-low :is(.nm,.mn) small{font-size:16px}
+  .pt-hmap{position:relative;min-height:340px;border-radius:18px;overflow:hidden;background:var(--map-bg);isolation:isolate}
+  .pt-pin path{fill:#0a5ce8;stroke:#fff;stroke-width:3} .pt-pin circle{fill:#fff;stroke:none}
+  .pt-pinic .pt-pin{width:42px;height:54px;display:block} .pt-pinic{filter:drop-shadow(0 4px 6px rgba(10,30,90,.35))}
+  .pt-door{margin-top:14px} .pt-door summary{min-height:44px;display:flex;align-items:center;font-weight:650;color:var(--tint);cursor:pointer}
+  .pt-empty{padding:8px 0} .pt-empty.card{padding:30px;border-radius:22px;background:var(--sheet)}
+  .pt-empty h2{font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.025em} .pt-empty p{max-width:60ch!important;margin:8px 0 18px;color:var(--ink-2)} .pt-empty h3{margin:24px 0 10px;font-size:18px}
+  .pt-ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+  .pt-ideas button{min-height:64px;padding:10px 16px;border:0;border-radius:16px;background:var(--paper);color:var(--ink);text-align:left} [data-theme=dark] .pt-ideas button{background:var(--sunk)}
+  .pt-ideas b{display:block;font-size:17px} .pt-ideas span{font-size:15px;color:var(--ink-2)}
+
+  
+  .pt-ih{align-items:flex-end;margin-bottom:18px} .pt-ih h2{font-size:30px;line-height:1.1;font-weight:750;letter-spacing:-.025em} .pt-ih p{margin-top:4px;font-size:16.5px;color:var(--ink-2)}
+  .pt-sharebar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;padding:12px 18px;border-radius:18px;background:var(--tint-soft);font-weight:650} .pt-sharebar span{flex:1}
+  .pt-tblw{border-radius:22px;overflow-x:auto;background:var(--sheet)}
+  .pt-tbl{min-width:calc(210px + var(--n)*210px)}
+  .pt-tbl>div{display:grid;grid-template-columns:210px repeat(var(--n),minmax(200px,1fr))}
+  .pt-tbl>div>div{display:flex;align-items:center;min-height:62px;padding:6px 18px;font-size:17px;border-top:1px solid var(--rule)}
+  .pt-tbl .lb{font-size:16px;font-weight:600;color:var(--ink-2);background:color-mix(in srgb,var(--paper) 45%,var(--sheet))}
+  .pt-tbl>div:first-child>div{border-top:0}
+  .pt-tbl>div>.hc{position:relative;flex-direction:column;align-items:stretch;padding:16px 16px 14px}
+  .pt-tbl .pt-th{min-height:118px;height:118px} .pt-tbl .pt-th .pt-pin{position:absolute;z-index:500;left:50%;top:calc(50% + 16px);width:30px;height:38px;margin:-37px 0 0 -15px}
+  .pt-tbl .hc>b{margin-top:12px;font-size:19px;line-height:1.25} .pt-tbl .hc>b button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;text-decoration:underline;text-decoration-color:var(--rule-2);text-underline-offset:4px}
+  .pt-tbl .s{font-size:15px;color:var(--ink-2)}
+  .pt-tbl .money{margin-top:6px;font-size:24px;font-weight:750;letter-spacing:-.025em} .pt-tbl .money small{font-size:15px;font-weight:600;letter-spacing:0;color:var(--ink-2)}
+  .pt-tbl .best{position:absolute;z-index:3;top:24px;left:24px;display:flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:15px;background:#0a5ce8;color:#fff;font-size:14px;font-weight:700} .pt-tbl .best .pi{width:15px;height:15px;stroke-width:2.8}
+  .pt-tbl .col{background:var(--sel)}
+  .pt-tbl .wn{background:var(--ok-soft);color:var(--ok-ink);font-weight:750}
+  .pt-tbl .bad{color:var(--warn);font-weight:700}
+  .pt-tbl .cell{flex-wrap:wrap;gap:4px 10px} .pt-tbl .mut{font-size:15.5px;color:var(--ink-2)}
+  #portal .chip{display:inline-flex;align-items:center;min-height:28px;height:auto;padding:0 11px;border:0;border-radius:14px;background:var(--fill);color:var(--ink);font-size:13.5px;font-weight:650;white-space:nowrap} #portal .chip.ok{background:var(--ok-soft);color:var(--ok-ink)} #portal .chip.warn{background:var(--warn-soft);color:var(--warn)}
+  html.large #portal .chip{font-size:15px}
+  .pt-lf{display:flex;gap:6px;width:100%} #portal .pt-lf input{flex:1;min-width:0;height:46px;padding:0 10px;border:0;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--rule-2);background:var(--sheet);color:var(--ink);font-size:16px}
+  .pt-toast{position:fixed;z-index:40;left:50%;bottom:28px;transform:translate(-50%,16px);max-width:min(560px,90vw);padding:14px 22px;border-radius:24px;background:#15171c;color:#fff;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+  .pt-toast.on{opacity:1;transform:translate(-50%,0)} [data-theme=dark] .pt-toast{background:#f4f5f7;color:#15171c}
+
+  @media (max-width:1279px){
+    .pt-card{grid-template-columns:150px minmax(0,1fr);gap:14px}
+    .pt-nav,.pt-fbar{padding:0 20px} .pt-brand{margin-right:10px} .pt-tab{padding:0 10px} .pt-tab[aria-current]::after{left:10px;right:10px}
+    #portal[data-tab=check] .pt-check{grid-template-columns:330px minmax(0,1fr)}
+    .pt-v2,.pt-low{grid-template-columns:minmax(0,1fr)}
+  }
+  @media (prefers-reduced-motion:reduce){.pt-toast{transition:none}}
+
+  
+  @media print{
+    html.pt,html.pt body,html.pt .app,html.pt #portal,html.pt .pt-body{position:static!important;display:block!important;height:auto!important;overflow:visible!important;background:#fff!important}
+    html.pt :is(.pt-nav,.pt-fbar,.pt-form,.pt-acts,.pt-pop,.pt-toast,.pt-sharebar,.pt-heart,.spot-card){display:none!important}
+    html.pt .pt-page{position:static;padding:0;overflow:visible;background:#fff} html.pt #portal[data-tab=check] .pt-check{display:block}
+    html.pt .pt-rep{padding:0;min-height:0} html.pt .pt-low{grid-template-columns:1fr 320px} html.pt .pt-v2{grid-template-columns:1fr 1.25fr} html.pt .pt-hmap{height:340px}
+    html.pt .pt-tblw{overflow:visible} html.pt .pt-tbl{min-width:0} html.pt .pt-tbl>div{grid-template-columns:120px repeat(var(--n),minmax(0,1fr));break-inside:avoid} html.pt .pt-tbl>div>div{padding:6px 10px;font-size:14px}
+    html.pt *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  }
+
 </style>
 </head>
 <body>
@@ -4110,7 +4348,7 @@ function gridEngine(req, fs) {
   const T3 = now();
   const comps = gridComponents(G, full);
   gridInfo.nComps = comps.length;
-  gridInfo.comps = comps.slice(0, 60).map(c => ({ a: c.n * G.area, lat: c.lat, lon: c.lon, n: c.n }));
+  gridInfo.comps = comps.slice(0, 400).map(c => ({ a: c.n * G.area, lat: c.lat, lon: c.lon, n: c.n }));
   t.comps = now() - T3;
   if (req.layers) base.layers = layersOut();
   else base.layers = fs.map(f => ({ fid: f.id, feat: null, approx: !!f.approx }));
@@ -4590,6 +4828,7 @@ function render(res) {
   $('#pois').style.opacity = light ? '.45' : '';
   if (!light) $('#poiCount').textContent = '';
   state.lastZone = null; state.lastGrid = null; state.lastEmpty = !!(res.empty || res.error);
+  queueMicrotask(() => ptResult(light));               // v76: the computer page redraws its cards, report or table (portal.js)
   if (state.swap && !light) queueMicrotask(swapRun);   // re-price the swap once this render has set the new zone
   if (!light) showIdeas();
   if ($('#dmAreas')) $('#dmAreas').textContent = '';      // v75: no areas, no number (the old one stayed after "Choose myself")
@@ -4788,15 +5027,25 @@ function nearest(f, pt) {
     const leg = Math.hypot((br.p[0] - px) * kx, (br.p[1] - py) * DEG_M);
     if (best && leg >= best.d) continue;
     const o = nearestIn(sp[1 - b], br.p[0], br.p[1]);
-    if (o && (!best || leg + o.d < best.d)) best = { d: leg + o.d, name: o.name, via: br.n };
+    if (o && (!best || leg + o.d < best.d)) best = { d: leg + o.d, name: o.name, via: br.n, vp: br.p, p: o.p };
   }
   return best;
+}
+function spotOn(o, px, py, kx, ky) {
+  const ls = o.line ? [o.line] : o.rings; if (!ls) return [o.lon, o.lat];
+  let bd = Infinity, b = null;
+  for (const l of ls) for (let i = 1; i < l.length; i++) {
+    const ax = (l[i - 1][0] - px) * kx, ay = (l[i - 1][1] - py) * ky, dx = (l[i][0] - px) * kx - ax, dy = (l[i][1] - py) * ky - ay, q = dx * dx + dy * dy;
+    const t = q ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / q)) : 0, x = ax + t * dx, y = ay + t * dy, d = x * x + y * y;
+    if (d < bd) { bd = d; b = [px + x / kx, py + y / ky]; }
+  }
+  return b || [px, py];
 }
 function nearestIn(objs, px, py) {
   const pt = turf.point([px, py]);
   const kx = Math.cos(py * Math.PI / 180) * DEG_M, ky = DEG_M;      // same sphere as Turf, so points and lines/polygons are measured alike
   const quick = (lon, lat) => Math.hypot((lon - px) * kx, (lat - py) * ky);
-  let best = Infinity, name = '';
+  let best = Infinity, name = '', hit = null;
   for (const o of objs) {
     let d;
     if (o.line) {
@@ -4812,9 +5061,9 @@ function nearestIn(objs, px, py) {
         d = Math.min(d, turf.pointToLineDistance(pt, turf.lineString(r), { units: 'meters' }));
       }
     } else d = quick(o.lon, o.lat);
-    if (d < best) { best = d; name = o.name; }
+    if (d < best) { best = d; name = o.name; hit = o; }
   }
-  return isFinite(best) ? { d: best, name } : null;
+  return isFinite(best) ? { d: best, name, p: spotOn(hit, px, py, kx, ky) } : null;
 }
 
 function quietCheck(lat, lon, radius, plain) {           // plain: the nearest source by distance alone
@@ -4839,7 +5088,7 @@ const quietText = (r) => r.d == null ? 'no busy road in the data' : `${r.name} $
 function evalConditions(lat, lon, usePolygons) {
   const pt = turf.point([lon, lat]), k = state.walk ? DETOUR : 1, rows = [];
   for (const f of state.filters) {
-    let d = null, name = '', pass = false, shortM = 0, limit = '', need = 0;
+    let d = null, name = '', pass = false, shortM = 0, limit = '', need = 0, p = null, vp = null;
     const lay = (state.lastLayers || []).find(l => l.f.id === f.id), poly = lay && lay.feat && !lay.feat.error ? lay.feat : null;
     if (f.cat === 'pin') {
       d = Math.round(RIVER ? riverDist(lon, lat, f.lon, f.lat) : turf.distance(pt, [f.lon, f.lat], { units: 'meters' }));   // v58: via a bridge across the river
@@ -4863,10 +5112,10 @@ function evalConditions(lat, lon, usePolygons) {
     } else {
       const n = nearest(f, pt);
       limit = fmtM(f.radius) + (state.walk ? ' on foot' : ' straight-line');
-      if (n) { d = n.d; name = n.name; pass = d * k <= f.radius; shortM = pass ? 0 : Math.ceil(d * k - f.radius); } else shortM = null;   // null: no such object in the data
+      if (n) { d = n.d; name = n.name; p = n.p; vp = n.vp || null; pass = d * k <= f.radius; shortM = pass ? 0 : Math.ceil(d * k - f.radius); } else shortM = null;   // null: no such object in the data
     }
     if (usePolygons && poly && f.cat !== 'pin' && f.cat !== 'price') pass = turf.booleanPointInPolygon(pt, poly);     // smooth mode: the drawn buffer decides
-    rows.push({ f, d, name, pass, shortM, limit, need });
+    rows.push({ f, d, name, pass, shortM, limit, need, p, vp });
   }
   return rows;
 }
@@ -5048,6 +5297,7 @@ function applyHash() {
     state.walk = o.k === undefined ? false : !!o.k;
     syncOptions();
     renderPersonas(); renderFilters();
+    if (o.h || o.u) ptFromLink(o);                    // v76: flats sent by the family (portal.js)
     return true;
   } catch (e) { console.warn('bad link', e); return false; }
 }
@@ -5343,13 +5593,10 @@ function syncAddrBtn() { const b = $('#addrB'); $('#addrBtn').textContent = b &&
 
 let ideaKey = null, ideaT = 0;
 function showIdeas() { clearTimeout(ideaT); ideaT = setTimeout(drawIdeas, 60); }
-function drawIdeas() {
-  const box = $('#addrIdeas'); if (!box) return;
-  const zone = state.lastZone, ok = state.data && state.filters.length && zone && !zone.error && zone.geometry;
-  if (!ok) { box.innerHTML = ''; ideaKey = null; return; }
-  if (!box.offsetParent && box.innerHTML) { if (ideaKey !== zone) box.innerHTML = ''; return; }
-  if (ideaKey === zone) return;
-  ideaKey = zone;
+let ideaFor = null, ideaBest = [];
+function bestIdeas() {                                 // v76: shared with the computer page; worked out once per zone
+  const zone = state.lastZone; if (!state.data || !state.filters.length || !zone || zone.error || !zone.geometry) return [];
+  if (ideaFor === zone) return ideaBest;
   const seen = new Set(), all = [];
   for (const c of ['library', 'school_primary', 'shop', 'clinic', 'pharmacy']) for (const o of state.data[c] || []) {
     const m = /^(\p{L}[^,;]*\p{L}\.?) (\d+[a-z]?)$/iu.exec(o.addr || ''); if (!m || o.lat == null || seen.has(o.addr)) continue;
@@ -5361,6 +5608,16 @@ function drawIdeas() {
   tried.sort((a, b) => b.score - a.score);
   const best = [];
   for (const o of tried) if (best.length < 3 && best.every(b => mDist(b, o) > 1500)) best.push(o);
+  ideaFor = zone; return (ideaBest = best);
+}
+function drawIdeas() {
+  const box = $('#addrIdeas'); if (!box) return;
+  const zone = state.lastZone, ok = state.data && state.filters.length && zone && !zone.error && zone.geometry;
+  if (!ok) { box.innerHTML = ''; ideaKey = null; return; }
+  if (!box.offsetParent && box.innerHTML) { if (ideaKey !== zone) box.innerHTML = ''; return; }
+  if (ideaKey === zone) return;
+  ideaKey = zone;
+  const best = bestIdeas();
   box.innerHTML = best.length ? `<p class="r-lbl">Best addresses for your list</p><ol class="r-index">${best.map((o, i) => `<li><button class="r-row" type="button" data-idea="${i}"><span class="r-dot" aria-hidden="true"></span><span class="nm">${esc(o.text)}<small>${esc(placeName(o.lat, o.lon) || AREA_NAME)} · ${o.score}/100</small></span>${CHEV}</button></li>`).join('')}</ol>` : '';
   box.querySelectorAll('[data-idea]').forEach(b => { b.onclick = () => {
     const o = best[+b.dataset.idea], pl = placeName(o.lat, o.lon);
@@ -5799,6 +6056,7 @@ function setLarge(on) { document.documentElement.classList.toggle('large', !!on)
 function showWelcome(on) {
   state.welcome = !!on;
   if (on) panelOff(false);                          // v53: the welcome lives in the panel
+  ptSync();                                         // v76: the computer page steps aside for the welcome and comes back after it
   $('#welcome').classList.toggle('hidden', !on);
   $('#panel').classList.toggle('welcoming', !!on);
   const stage = document.querySelector('.stage'); if (stage) stage.inert = !!on;   // v31 (Emil): the map behind the welcome takes no Tab stop
@@ -6375,19 +6633,519 @@ function initUI() {
 function afterData(early) {
   banner('');
   if (!early) window.__dataIn = true;   // v63: the guide waits for this before it starts
-  setLarge(state.who === 'senior');
+  setLarge(state.who === 'senior'); pt.ready = true;
   if (/[?&]start(=|&|$)/.test(location.search) && !state.startShown) {
     state.startShown = state.hashApplied = true;
     if (!state.filters.length) applyPersona('senior'); else schedule();
     showWelcome(true); return;
   }
-  if (!state.hashApplied) { state.hashApplied = true; if (applyHash()) { schedule(); return; } }
-  if (state.who) { setLarge(state.who === 'senior'); applyPersona(state.who); return; }
+  if (!state.hashApplied) { state.hashApplied = true; if (applyHash()) { schedule(); ptSync(); return; } }
+  if (state.who) { setLarge(state.who === 'senior'); applyPersona(state.who); ptSync(); return; }
   if (!state.filters.length && state.persona !== 'other') applyPersona('senior'); else schedule();
   showWelcome(true);
 }
 
+/* ---------- v76 (Stasiek): the computer page, like a portal with listings ---------- */
+const DISTRICTS = [["Bemowo",[[20.94543,52.26439],[20.94294,52.26478],[20.94203,52.26614],[20.9392,52.26701],[20.92015,52.27083],[20.89343,52.27717],[20.89055,52.27894],[20.88913,52.28048],[20.88787,52.27999],[20.88586,52.28043],[20.88427,52.27907],[20.88115,52.27951],[20.87872,52.26515],[20.86381,52.25002],[20.86806,52.2494],[20.87221,52.2494],[20.88402,52.24731],[20.88489,52.24818],[20.88502,52.2472],[20.89098,52.24697],[20.89146,52.24499],[20.89402,52.2437],[20.89314,52.23971],[20.88951,52.232],[20.87955,52.23191],[20.87271,52.22868],[20.87254,52.22567],[20.87366,52.22502],[20.87528,52.2248],[20.87462,52.21666],[20.87309,52.21667],[20.87275,52.21523],[20.87194,52.21526],[20.87102,52.21038],[20.87016,52.21039],[20.8709,52.20885],[20.87684,52.20958],[20.88034,52.20907],[20.88172,52.20984],[20.88708,52.21089],[20.91424,52.21419],[20.91576,52.21733],[20.92119,52.21829],[20.92303,52.21918],[20.92438,52.22058],[20.9245,52.22218],[20.92171,52.22759],[20.92131,52.22941],[20.92487,52.24119],[20.92602,52.24308],[20.92759,52.24432],[20.93848,52.25002],[20.9404,52.25052],[20.94412,52.25244],[20.94786,52.25592],[20.94701,52.25698],[20.9518,52.26143],[20.95194,52.26226],[20.95088,52.26292],[20.94543,52.26439]]],["Białołęka",[[20.91528,52.35057],[20.92234,52.34504],[20.92473,52.34189],[20.92582,52.33756],[20.92521,52.32664],[20.92658,52.32308],[20.93103,52.3182],[20.93734,52.31474],[20.94411,52.31237],[20.94749,52.31065],[20.95164,52.30778],[20.95675,52.30188],[20.96207,52.2988],[20.97004,52.29596],[20.98056,52.29401],[20.98574,52.29264],[20.99125,52.29041],[20.99576,52.28775],[20.99735,52.28847],[20.99711,52.28943],[20.9988,52.29034],[20.99883,52.29174],[20.99834,52.29214],[20.99889,52.29302],[21.00058,52.2933],[21.00299,52.29137],[21.00439,52.29202],[21.00473,52.29162],[21.00554,52.2917],[21.00972,52.29295],[21.01198,52.29375],[21.01303,52.2947],[21.01258,52.29572],[21.01307,52.29585],[21.01302,52.29749],[21.01461,52.29794],[21.01601,52.29662],[21.01713,52.29692],[21.01799,52.2959],[21.02309,52.29767],[21.02274,52.29857],[21.02358,52.29884],[21.02432,52.29821],[21.02703,52.2988],[21.03113,52.29988],[21.0309,52.30064],[21.03226,52.30099],[21.03272,52.30039],[21.03334,52.30044],[21.06059,52.30707],[21.06125,52.30806],[21.06085,52.30813],[21.06201,52.30838],[21.06229,52.30734],[21.06701,52.30774],[21.08343,52.30777],[21.07778,52.32197],[21.08952,52.32377],[21.08604,52.33197],[21.08776,52.3323],[21.08752,52.33286],[21.08668,52.33274],[21.086,52.33403],[21.0852,52.3374],[21.08245,52.33735],[21.08088,52.34312],[21.0859,52.34351],[21.0817,52.35414],[21.07866,52.35366],[21.07623,52.3593],[21.07711,52.35944],[21.07381,52.36729],[21.0637,52.36559],[21.06126,52.36582],[21.06065,52.36255],[21.05397,52.36306],[21.04922,52.3617],[21.04863,52.36363],[21.04457,52.364],[21.04084,52.36282],[21.03067,52.3616],[21.02757,52.36513],[21.02525,52.36325],[21.02521,52.36186],[21.02334,52.35741],[21.02102,52.35649],[21.02069,52.35695],[21.01342,52.35608],[21.01333,52.35687],[21.00878,52.35703],[21.00807,52.35825],[21.00822,52.36016],[21.00567,52.3641],[20.99998,52.36329],[20.99467,52.36183],[20.99193,52.36277],[20.97813,52.35898],[20.97127,52.35898],[20.9661,52.36815],[20.95424,52.36786],[20.95322,52.36761],[20.95252,52.36643],[20.94489,52.3667],[20.94516,52.36622],[20.94399,52.36597],[20.94362,52.36636],[20.93929,52.36177],[20.93509,52.36324],[20.9392,52.35836],[20.9385,52.35811],[20.93397,52.35977],[20.93093,52.35794],[20.92749,52.35947],[20.92408,52.35958],[20.92297,52.35704],[20.91243,52.35298],[20.91528,52.35057]]],["Bielany",[[20.88115,52.27951],[20.87576,52.28049],[20.87714,52.29455],[20.87657,52.29794],[20.87579,52.29866],[20.87963,52.30825],[20.88047,52.30917],[20.87833,52.31206],[20.87544,52.3141],[20.87568,52.31485],[20.87941,52.3138],[20.88843,52.31324],[20.88979,52.31364],[20.89148,52.31762],[20.89523,52.32144],[20.90296,52.32247],[20.90662,52.32336],[20.90709,52.32212],[20.90777,52.32223],[20.90896,52.32266],[20.91055,52.3241],[20.91307,52.32184],[20.92206,52.32373],[20.92258,52.32675],[20.92512,52.32943],[20.92521,52.32664],[20.92658,52.32308],[20.93103,52.3182],[20.93734,52.31474],[20.94411,52.31237],[20.94749,52.31065],[20.95164,52.30778],[20.95571,52.3028],[20.95876,52.30055],[20.96712,52.29681],[20.9722,52.29545],[20.98448,52.29303],[20.98936,52.29128],[20.99372,52.28907],[20.99576,52.28775],[20.99003,52.28514],[20.98662,52.28639],[20.98547,52.28569],[20.98576,52.28491],[20.98517,52.28338],[20.97683,52.27952],[20.97022,52.27548],[20.96719,52.27417],[20.96623,52.27444],[20.96541,52.27389],[20.96494,52.27412],[20.96297,52.27132],[20.95869,52.26841],[20.95755,52.26693],[20.95194,52.26226],[20.94969,52.26329],[20.94392,52.26484],[20.94371,52.26458],[20.94294,52.26478],[20.94203,52.26614],[20.9397,52.26689],[20.92015,52.27083],[20.89343,52.27717],[20.89055,52.27894],[20.88913,52.28048],[20.88787,52.27999],[20.88586,52.28043],[20.88427,52.27907],[20.88115,52.27951]]],["Mokotów",[[21.06356,52.21895],[21.06859,52.21846],[21.07796,52.21855],[21.08277,52.21802],[21.08914,52.21647],[21.09525,52.21377],[21.10076,52.20969],[21.10348,52.20556],[21.10472,52.20158],[21.10491,52.19452],[21.10339,52.19364],[21.10266,52.19265],[21.10096,52.19221],[21.09941,52.19119],[21.09961,52.18914],[21.09905,52.18733],[21.0982,52.18654],[21.0961,52.18604],[21.09508,52.18519],[21.09418,52.1826],[21.09476,52.18096],[21.0897,52.18062],[21.08915,52.1813],[21.08124,52.1846],[21.06909,52.17672],[21.06579,52.17553],[21.06513,52.17609],[21.06307,52.17532],[21.06861,52.17021],[21.06795,52.16963],[21.06178,52.17022],[21.05411,52.16948],[21.04606,52.1743],[21.04331,52.17498],[21.04303,52.1732],[21.04225,52.17226],[21.03885,52.16949],[21.0367,52.16848],[21.02993,52.16676],[21.02825,52.16753],[21.02623,52.16771],[21.02589,52.16731],[21.025,52.16727],[21.02445,52.16653],[21.01957,52.16705],[21.02,52.16626],[21.01846,52.16428],[21.01684,52.16492],[21.01587,52.16483],[21.01586,52.16565],[21.0123,52.16552],[21.01161,52.16696],[21.00875,52.16783],[21.00821,52.16701],[20.98859,52.17137],[20.98779,52.1704],[20.98688,52.17143],[20.98654,52.1894],[20.98459,52.19173],[20.98192,52.19276],[20.98792,52.21028],[20.99829,52.20916],[21.01659,52.2123],[21.02074,52.21332],[21.02141,52.21294],[21.02202,52.21312],[21.0245,52.21143],[21.0259,52.20926],[21.02858,52.20721],[21.03025,52.20681],[21.03488,52.20686],[21.03627,52.20959],[21.04466,52.20969],[21.04736,52.21137],[21.0464,52.21436],[21.04912,52.21479],[21.04941,52.21405],[21.05431,52.2148],[21.05401,52.21555],[21.06129,52.21667],[21.06356,52.21895]]],["Ochota",[[20.98192,52.19276],[20.94683,52.20107],[20.94361,52.20277],[20.9372,52.20886],[20.93651,52.21089],[20.93738,52.21214],[20.93593,52.21215],[20.93764,52.2126],[20.93815,52.21234],[20.94453,52.21457],[20.95401,52.21452],[20.95604,52.21533],[20.95906,52.2178],[20.95888,52.21815],[20.96322,52.21882],[20.96814,52.22007],[20.96864,52.21959],[20.97079,52.22036],[20.97052,52.22071],[20.97571,52.22214],[20.9764,52.22203],[20.98042,52.22334],[21.00164,52.22798],[21.00471,52.22312],[21.00495,52.21724],[21.00699,52.21065],[20.99829,52.20916],[20.98792,52.21028],[20.98192,52.19276]]],["Praga-Południe",[[21.07421,52.25903],[21.07326,52.25858],[21.06523,52.2575],[21.0622,52.2556],[21.04575,52.24966],[21.0442,52.24862],[21.04356,52.24756],[21.04364,52.24298],[21.04091,52.24064],[21.03685,52.2386],[21.04233,52.2335],[21.04938,52.2254],[21.0521,52.22321],[21.05505,52.22154],[21.05973,52.21979],[21.06462,52.21879],[21.06859,52.21846],[21.07958,52.21843],[21.08663,52.21721],[21.09239,52.21521],[21.11938,52.23242],[21.12456,52.23247],[21.12738,52.23333],[21.12839,52.23496],[21.13264,52.23906],[21.13088,52.23988],[21.13107,52.2403],[21.13031,52.24067],[21.13168,52.24171],[21.13233,52.24316],[21.11474,52.2568],[21.11519,52.25945],[21.08873,52.26056],[21.08237,52.26016],[21.07421,52.25903]]],["Praga-Północ",[[20.99735,52.28847],[20.99576,52.28775],[21.00015,52.28386],[21.00318,52.27921],[21.00514,52.26912],[21.00777,52.26343],[21.01397,52.25614],[21.02102,52.24888],[21.03124,52.24263],[21.03685,52.2386],[21.04091,52.24064],[21.04364,52.24298],[21.04356,52.24756],[21.04543,52.24947],[21.05074,52.25169],[21.05511,52.25292],[21.0622,52.2556],[21.06523,52.2575],[21.06811,52.25803],[21.07326,52.25858],[21.07421,52.25903],[21.06746,52.26042],[21.05642,52.26343],[21.05557,52.26332],[21.03827,52.26801],[21.03194,52.27081],[21.02824,52.2714],[21.02657,52.27205],[21.02474,52.27381],[21.02113,52.27978],[21.01313,52.29485],[21.0115,52.29355],[21.00585,52.29177],[21.00473,52.29162],[21.00439,52.29202],[21.00299,52.29137],[21.00058,52.2933],[20.9992,52.29316],[20.99834,52.29214],[20.99883,52.29174],[20.9988,52.29034],[20.99711,52.28943],[20.99735,52.28847]]],["Rembertów",[[21.10787,52.27435],[21.14905,52.27935],[21.15156,52.28146],[21.15562,52.2837],[21.15971,52.28477],[21.16149,52.28568],[21.1632,52.28842],[21.16515,52.29023],[21.16922,52.29111],[21.17147,52.28925],[21.17245,52.28676],[21.17118,52.27732],[21.17067,52.27697],[21.17686,52.27183],[21.18352,52.26814],[21.18498,52.26625],[21.18411,52.25955],[21.18279,52.2581],[21.18055,52.25704],[21.17934,52.2567],[21.19048,52.25618],[21.19134,52.24993],[21.19039,52.24966],[21.18889,52.2523],[21.18696,52.25177],[21.18697,52.2504],[21.18291,52.24951],[21.18444,52.24694],[21.1841,52.24632],[21.17643,52.24514],[21.17339,52.24349],[21.16361,52.24157],[21.1632,52.24236],[21.16223,52.24221],[21.16171,52.24302],[21.14176,52.23908],[21.13945,52.24321],[21.13819,52.24317],[21.13264,52.23906],[21.13088,52.23988],[21.13107,52.2403],[21.13031,52.24067],[21.13168,52.24171],[21.13229,52.24334],[21.11474,52.2568],[21.11519,52.25945],[21.11077,52.25965],[21.10784,52.26828],[21.10904,52.26842],[21.10874,52.27041],[21.10974,52.27066],[21.10787,52.27435]]],["Śródmieście",[[21.0401,52.23574],[21.04766,52.22716],[21.05142,52.22369],[21.05706,52.22068],[21.06356,52.21895],[21.06139,52.21672],[21.05401,52.21555],[21.05431,52.2148],[21.04941,52.21405],[21.04912,52.21479],[21.0464,52.21436],[21.04736,52.21137],[21.04477,52.20973],[21.03627,52.20959],[21.03488,52.20686],[21.03025,52.20681],[21.02858,52.20721],[21.0259,52.20926],[21.02472,52.21121],[21.02202,52.21312],[21.02141,52.21294],[21.02074,52.21332],[21.00699,52.21065],[21.00495,52.21724],[21.00471,52.22312],[20.99818,52.23321],[20.99561,52.23938],[20.98264,52.25457],[20.98103,52.25944],[20.98663,52.25976],[20.99917,52.2594],[21.00011,52.25906],[21.00353,52.25936],[21.00964,52.26129],[21.02102,52.24888],[21.03287,52.24157],[21.0401,52.23574]]],["Targówek",[[21.01461,52.29794],[21.01302,52.29749],[21.01307,52.29585],[21.01258,52.29572],[21.01561,52.28951],[21.02474,52.27381],[21.02712,52.27177],[21.03194,52.27081],[21.03827,52.26801],[21.05557,52.26332],[21.05642,52.26343],[21.07397,52.25898],[21.08237,52.26016],[21.08873,52.26056],[21.11077,52.25965],[21.1081,52.26781],[21.10784,52.26828],[21.10904,52.26842],[21.10874,52.27041],[21.10974,52.27066],[21.10787,52.27435],[21.10501,52.27399],[21.10028,52.28478],[21.09893,52.28648],[21.09809,52.28614],[21.09584,52.28626],[21.0952,52.28816],[21.08757,52.29551],[21.08357,52.30285],[21.08551,52.30325],[21.08343,52.30777],[21.06701,52.30774],[21.06229,52.30734],[21.06201,52.30838],[21.06146,52.30832],[21.06085,52.30813],[21.06125,52.30806],[21.06038,52.30694],[21.03334,52.30044],[21.03272,52.30039],[21.03226,52.30099],[21.0309,52.30064],[21.03113,52.29988],[21.02703,52.2988],[21.02432,52.29821],[21.02358,52.29884],[21.02274,52.29857],[21.02309,52.29767],[21.01799,52.2959],[21.01713,52.29692],[21.01601,52.29662],[21.01461,52.29794]]],["Ursus",[[20.88026,52.18252],[20.89773,52.18254],[20.89927,52.18413],[20.9015,52.18443],[20.90391,52.18397],[20.90904,52.18454],[20.90921,52.18586],[20.91477,52.18584],[20.9192,52.19376],[20.91538,52.19273],[20.91213,52.19428],[20.91054,52.19597],[20.9063,52.1976],[20.90318,52.19833],[20.90067,52.19952],[20.89997,52.20005],[20.90014,52.20171],[20.89672,52.20272],[20.88106,52.20901],[20.87832,52.20924],[20.87858,52.20955],[20.87451,52.20934],[20.86109,52.20772],[20.85743,52.20691],[20.85508,52.20587],[20.85322,52.20446],[20.8529,52.20406],[20.85334,52.20399],[20.85276,52.20393],[20.8521,52.20286],[20.85169,52.20098],[20.85411,52.19493],[20.85679,52.19184],[20.85691,52.18953],[20.85609,52.18764],[20.86714,52.19078],[20.86717,52.1825],[20.88026,52.18252]]],["Ursynów",[[20.98702,52.17107],[20.98702,52.16252],[20.98653,52.16206],[20.98698,52.16207],[20.9874,52.16045],[20.98941,52.14185],[20.98454,52.14218],[20.98345,52.14048],[20.98503,52.13908],[20.98011,52.13267],[20.97989,52.12807],[20.98298,52.12378],[20.98904,52.12365],[20.98507,52.12044],[20.9873,52.11573],[20.98372,52.11169],[20.98458,52.11097],[20.9867,52.11056],[20.98448,52.10562],[20.98736,52.10514],[20.98686,52.1039],[20.9916,52.10311],[20.99192,52.10346],[21.01869,52.10372],[21.01864,52.10605],[21.0355,52.10619],[21.0358,52.10644],[21.0352,52.10677],[21.03709,52.10812],[21.03808,52.10836],[21.04372,52.11296],[21.0461,52.11199],[21.05045,52.10915],[21.05804,52.1072],[21.07998,52.09785],[21.08265,52.09868],[21.08663,52.10282],[21.08933,52.10395],[21.09189,52.10464],[21.09596,52.10455],[21.10156,52.10569],[21.10354,52.10576],[21.10183,52.10782],[21.09835,52.10875],[21.0972,52.11059],[21.09657,52.11056],[21.09685,52.11096],[21.09615,52.1114],[21.09623,52.11215],[21.09508,52.11376],[21.08651,52.11446],[21.08718,52.11491],[21.09217,52.1149],[21.09358,52.1145],[21.09422,52.11474],[21.0925,52.11666],[21.09188,52.11673],[21.09171,52.11765],[21.09076,52.11762],[21.09081,52.11735],[21.08904,52.11786],[21.08704,52.11755],[21.0887,52.11813],[21.08659,52.11978],[21.08907,52.11823],[21.09013,52.11818],[21.08937,52.11977],[21.09035,52.11855],[21.09173,52.11842],[21.09094,52.11986],[21.08879,52.12023],[21.08867,52.12059],[21.09045,52.12053],[21.08845,52.1231],[21.08724,52.12307],[21.08772,52.12365],[21.08741,52.12406],[21.08419,52.12486],[21.08664,52.12493],[21.08606,52.12601],[21.08539,52.12604],[21.08508,52.12528],[21.08324,52.12498],[21.08475,52.1257],[21.08254,52.1258],[21.08467,52.12609],[21.08461,52.12643],[21.08561,52.12674],[21.08313,52.12863],[21.08188,52.12782],[21.08138,52.12851],[21.08247,52.12906],[21.08225,52.12969],[21.08154,52.12973],[21.08115,52.13021],[21.08188,52.13092],[21.08163,52.13144],[21.08074,52.13148],[21.08146,52.13183],[21.08092,52.13286],[21.07976,52.13241],[21.07921,52.1328],[21.07661,52.13253],[21.0796,52.13323],[21.07946,52.13346],[21.08036,52.13322],[21.08003,52.13448],[21.07914,52.1354],[21.07858,52.13531],[21.07796,52.13436],[21.07807,52.13537],[21.07556,52.13542],[21.07395,52.13738],[21.07233,52.13723],[21.07206,52.13928],[21.06786,52.14424],[21.0699,52.1451],[21.06782,52.14728],[21.0672,52.14708],[21.06653,52.14774],[21.06693,52.14799],[21.06365,52.15085],[21.06302,52.15054],[21.06297,52.15174],[21.06114,52.15252],[21.06098,52.15384],[21.05916,52.15688],[21.05632,52.16032],[21.0557,52.16023],[21.05576,52.16087],[21.05482,52.16176],[21.05376,52.16145],[21.05452,52.16195],[21.05221,52.16381],[21.05159,52.16358],[21.05195,52.16405],[21.04991,52.16575],[21.04932,52.16566],[21.04961,52.16492],[21.04857,52.16555],[21.0486,52.16594],[21.04944,52.16616],[21.04725,52.16807],[21.05411,52.16948],[21.04599,52.17438],[21.04331,52.17498],[21.04303,52.1732],[21.04225,52.17226],[21.03885,52.16949],[21.0367,52.16848],[21.02993,52.16676],[21.02825,52.16753],[21.02623,52.16771],[21.02589,52.16731],[21.025,52.16727],[21.02445,52.16653],[21.01957,52.16705],[21.02,52.16626],[21.01846,52.16428],[21.01684,52.16492],[21.01587,52.16483],[21.01586,52.16565],[21.0123,52.16552],[21.01161,52.16696],[21.00875,52.16783],[21.00821,52.16701],[20.98859,52.17137],[20.98817,52.17041],[20.98702,52.17107]]],["Wawer",[[21.09239,52.21521],[21.11938,52.23242],[21.12456,52.23247],[21.12738,52.23333],[21.12839,52.23496],[21.13264,52.23906],[21.13819,52.24317],[21.13945,52.24321],[21.14176,52.23908],[21.16171,52.24302],[21.16223,52.24221],[21.1632,52.24236],[21.16361,52.24157],[21.17339,52.24349],[21.17643,52.24514],[21.18403,52.23976],[21.19699,52.23455],[21.20092,52.23474],[21.20712,52.23316],[21.2119,52.23001],[21.20733,52.22763],[21.20728,52.22064],[21.20653,52.22047],[21.21215,52.2143],[21.21325,52.21438],[21.21529,52.21222],[21.21462,52.20927],[21.21841,52.20525],[21.21663,52.20474],[21.21551,52.20211],[21.21637,52.20105],[21.21571,52.20068],[21.21621,52.20003],[21.21628,52.19744],[21.23881,52.19704],[21.23876,52.19668],[21.24023,52.19588],[21.26538,52.186],[21.26338,52.18398],[21.25977,52.18256],[21.27004,52.17394],[21.27102,52.17401],[21.27115,52.17215],[21.26996,52.17204],[21.26957,52.17336],[21.26734,52.17332],[21.26753,52.17012],[21.27032,52.16955],[21.27079,52.16854],[21.26762,52.16841],[21.26769,52.16745],[21.26311,52.16738],[21.26124,52.16538],[21.26037,52.16202],[21.25654,52.16057],[21.25555,52.15865],[21.25405,52.15738],[21.26258,52.1531],[21.25574,52.14717],[21.24714,52.15164],[21.24875,52.15304],[21.23472,52.15891],[21.2239,52.1554],[21.21507,52.15184],[21.21474,52.15217],[21.18862,52.14948],[21.1884,52.15051],[21.17585,52.14846],[21.17592,52.14673],[21.17142,52.14544],[21.16496,52.14473],[21.16312,52.14575],[21.15967,52.14935],[21.15683,52.15079],[21.15023,52.1531],[21.14552,52.15644],[21.14357,52.15928],[21.14236,52.16405],[21.14099,52.16671],[21.13659,52.17137],[21.13155,52.17446],[21.11897,52.17971],[21.11224,52.18467],[21.10839,52.18906],[21.10491,52.19452],[21.10472,52.20158],[21.10252,52.20736],[21.09917,52.21122],[21.09239,52.21521]]],["Wesoła",[[21.1906,52.25567],[21.19134,52.24993],[21.19039,52.24966],[21.18889,52.2523],[21.18696,52.25177],[21.18697,52.2504],[21.18291,52.24951],[21.18444,52.24694],[21.1841,52.24632],[21.17668,52.24504],[21.18403,52.23976],[21.19699,52.23455],[21.20092,52.23474],[21.20712,52.23316],[21.2119,52.23001],[21.20733,52.22763],[21.20728,52.22064],[21.20653,52.22047],[21.21215,52.2143],[21.21325,52.21438],[21.21529,52.21222],[21.21462,52.20927],[21.21841,52.20525],[21.21663,52.20474],[21.21551,52.20211],[21.21637,52.20105],[21.21571,52.20068],[21.21621,52.20003],[21.21628,52.19744],[21.23881,52.19704],[21.23876,52.19668],[21.24023,52.19588],[21.24298,52.19838],[21.24301,52.19933],[21.24573,52.20086],[21.25095,52.20249],[21.24859,52.20423],[21.24824,52.20598],[21.24909,52.20696],[21.25414,52.20943],[21.2568,52.20958],[21.26173,52.21007],[21.25049,52.22256],[21.24946,52.22256],[21.25043,52.23193],[21.25438,52.23527],[21.25477,52.23873],[21.25213,52.23812],[21.24878,52.2366],[21.24646,52.23623],[21.23947,52.23626],[21.23795,52.24503],[21.25372,52.24576],[21.25464,52.25317],[21.25243,52.25327],[21.25047,52.26269],[21.19048,52.25618],[21.1906,52.25567]]],["Wilanów",[[21.0601,52.15516],[21.05632,52.16032],[21.0557,52.16023],[21.05586,52.16076],[21.05482,52.16176],[21.05376,52.16145],[21.05452,52.16195],[21.05221,52.16381],[21.05159,52.16358],[21.05195,52.16405],[21.04991,52.16575],[21.04932,52.16566],[21.04929,52.16489],[21.04854,52.16571],[21.04944,52.16616],[21.04725,52.16807],[21.05411,52.16948],[21.05979,52.17019],[21.06795,52.16963],[21.06861,52.17021],[21.06307,52.17532],[21.06513,52.17609],[21.06579,52.17553],[21.06909,52.17672],[21.08105,52.18455],[21.08915,52.1813],[21.0897,52.18062],[21.09476,52.18096],[21.09418,52.1826],[21.09508,52.18519],[21.0961,52.18604],[21.0982,52.18654],[21.09905,52.18733],[21.09961,52.18914],[21.09941,52.19119],[21.10096,52.19221],[21.10266,52.19265],[21.10339,52.19364],[21.10491,52.19452],[21.11022,52.18676],[21.11472,52.18252],[21.12117,52.17858],[21.13155,52.17446],[21.13791,52.17031],[21.14172,52.16545],[21.144,52.15842],[21.14708,52.15502],[21.15023,52.1531],[21.15683,52.15079],[21.15967,52.14935],[21.16312,52.14575],[21.16496,52.14473],[21.15469,52.1436],[21.15314,52.1425],[21.15385,52.14013],[21.1501,52.13974],[21.14794,52.13851],[21.14504,52.13545],[21.1412,52.1332],[21.14012,52.13295],[21.14051,52.13197],[21.13872,52.13132],[21.13601,52.12787],[21.1347,52.12343],[21.13322,52.12301],[21.13246,52.12326],[21.13002,52.12686],[21.12919,52.12703],[21.12723,52.126],[21.12503,52.1223],[21.12189,52.11971],[21.11801,52.11854],[21.11623,52.11887],[21.10874,52.11459],[21.1101,52.11317],[21.1001,52.10835],[21.10091,52.10814],[21.09835,52.10875],[21.0972,52.11059],[21.09657,52.11056],[21.09685,52.11096],[21.09615,52.1114],[21.09623,52.11215],[21.09508,52.11376],[21.08651,52.11446],[21.08718,52.11491],[21.0942,52.11461],[21.0925,52.11666],[21.09188,52.11673],[21.09171,52.11765],[21.09076,52.11762],[21.09081,52.11735],[21.08904,52.11786],[21.08704,52.11755],[21.08769,52.11793],[21.0887,52.11813],[21.08659,52.11978],[21.08907,52.11823],[21.09013,52.11818],[21.08937,52.11977],[21.09035,52.11855],[21.09173,52.11842],[21.09094,52.11986],[21.08866,52.12045],[21.09045,52.12053],[21.09021,52.12113],[21.08845,52.1231],[21.08724,52.12307],[21.08772,52.12365],[21.08741,52.12406],[21.08419,52.12486],[21.08664,52.12493],[21.08606,52.12601],[21.08539,52.12604],[21.08508,52.12528],[21.08324,52.12498],[21.08475,52.1257],[21.08254,52.1258],[21.08467,52.12609],[21.08461,52.12643],[21.08561,52.12674],[21.08313,52.12863],[21.08188,52.12782],[21.08138,52.12851],[21.08247,52.12906],[21.08225,52.12969],[21.08154,52.12973],[21.08115,52.13021],[21.08188,52.13092],[21.08163,52.13144],[21.08074,52.13148],[21.08146,52.13183],[21.08092,52.13286],[21.07976,52.13241],[21.07921,52.1328],[21.07661,52.13253],[21.0796,52.13323],[21.07946,52.13346],[21.08036,52.13322],[21.07918,52.13539],[21.07858,52.13531],[21.07796,52.13436],[21.07807,52.13537],[21.07556,52.13542],[21.07395,52.13738],[21.07233,52.13723],[21.07211,52.13747],[21.07206,52.13928],[21.06786,52.14424],[21.0699,52.1451],[21.06782,52.14728],[21.0672,52.14708],[21.06653,52.14774],[21.06693,52.14799],[21.06365,52.15085],[21.06302,52.15054],[21.06297,52.15174],[21.06114,52.15252],[21.0601,52.15516]]],["Włochy",[[20.98653,52.16228],[20.9874,52.16045],[20.98941,52.14185],[20.98454,52.14218],[20.98345,52.14048],[20.97717,52.14377],[20.96959,52.14553],[20.95927,52.14958],[20.95377,52.15299],[20.95376,52.15614],[20.94703,52.15718],[20.94499,52.1581],[20.93757,52.16016],[20.9298,52.16339],[20.93049,52.16404],[20.92394,52.16628],[20.92543,52.16737],[20.92471,52.1677],[20.92482,52.16843],[20.92318,52.16887],[20.92343,52.16926],[20.92091,52.17097],[20.91916,52.17108],[20.91874,52.17744],[20.91677,52.17781],[20.91704,52.17845],[20.91122,52.17956],[20.9192,52.19376],[20.91538,52.19273],[20.91213,52.19428],[20.91054,52.19597],[20.9063,52.1976],[20.90318,52.19833],[20.90067,52.19952],[20.89997,52.20005],[20.90014,52.20171],[20.88034,52.20907],[20.88172,52.20984],[20.88708,52.21089],[20.91264,52.21396],[20.91424,52.21419],[20.91445,52.21465],[20.91844,52.21466],[20.92191,52.21374],[20.92421,52.2139],[20.92442,52.21342],[20.92288,52.21272],[20.92248,52.21149],[20.92334,52.21053],[20.92544,52.2101],[20.92547,52.20976],[20.92709,52.20988],[20.93405,52.21184],[20.93738,52.21214],[20.93651,52.21089],[20.9372,52.20886],[20.94361,52.20277],[20.94574,52.20151],[20.98373,52.19223],[20.98614,52.19032],[20.9866,52.18905],[20.98713,52.16906],[20.98702,52.16252],[20.98653,52.16228]]],["Wola",[[20.91547,52.21715],[20.91466,52.21463],[20.91844,52.21466],[20.92191,52.21374],[20.92421,52.2139],[20.92442,52.21342],[20.92261,52.21238],[20.92262,52.21117],[20.92372,52.21034],[20.92544,52.2101],[20.92547,52.20976],[20.92671,52.20982],[20.93405,52.21184],[20.93764,52.2126],[20.93815,52.21234],[20.94453,52.21457],[20.95401,52.21452],[20.95654,52.21568],[20.95906,52.2178],[20.95888,52.21815],[20.96322,52.21882],[20.96814,52.22007],[20.96864,52.21959],[20.97079,52.22036],[20.97052,52.22071],[20.97571,52.22214],[20.9764,52.22203],[20.98042,52.22334],[21.00164,52.22798],[20.99818,52.23321],[20.99542,52.23969],[20.98264,52.25457],[20.98103,52.25944],[20.97365,52.25696],[20.96547,52.2543],[20.96002,52.25583],[20.95467,52.25526],[20.95149,52.25552],[20.94837,52.2565],[20.94616,52.25397],[20.94412,52.25244],[20.9404,52.25052],[20.93848,52.25002],[20.92691,52.24389],[20.92487,52.24119],[20.92131,52.22941],[20.92171,52.22759],[20.9245,52.22218],[20.92438,52.22058],[20.92303,52.21918],[20.92119,52.21829],[20.91547,52.21715]]],["Żoliborz",[[20.95194,52.26226],[20.95094,52.26046],[20.94701,52.25698],[20.94786,52.25592],[20.94837,52.2565],[20.95149,52.25552],[20.95467,52.25526],[20.96002,52.25583],[20.96547,52.2543],[20.9816,52.2596],[20.99917,52.2594],[21.00011,52.25906],[21.00353,52.25936],[21.00964,52.26129],[21.00777,52.26343],[21.00571,52.26743],[21.00396,52.27695],[21.00225,52.28101],[20.99964,52.28443],[20.99576,52.28775],[20.99003,52.28514],[20.98662,52.28639],[20.98547,52.28569],[20.98576,52.28491],[20.98517,52.28338],[20.97683,52.27952],[20.97022,52.27548],[20.96719,52.27417],[20.96623,52.27444],[20.96541,52.27389],[20.96494,52.27412],[20.96297,52.27132],[20.95869,52.26841],[20.95755,52.26693],[20.95194,52.26226]]]];
+const TX = (en, pl) => window.__lang === 'pl' ? pl : en;
+const trw = (s) => window.__tr ? window.__tr(s) : s;
+const ptPl = (n, one, few, many) => n === 1 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? few : many;
+const PT_KEY = 'm15-portal', PT_SAVED = 'm15-saved', PT_MAX = 6;
+const ptMQ = window.matchMedia('(min-width:1024px)');
+const pt = { on: false, tab: 'find', size: 50, budget: null, sort: 'cheap', sel: null, shown: 8, areas: [], zp: [], flat: null, msg: '', saved: [], shared: null, thumbs: [], anchors: [], ready: false };
+try { const p = JSON.parse(localStorage.getItem(PT_KEY) || 'null'); if (p) { if (p.size >= 12 && p.size <= 400) pt.size = p.size; if (p.budget >= 50000) pt.budget = p.budget; if (['cheap', 'big', 'dear'].includes(p.sort)) pt.sort = p.sort; } } catch (e) { /* ignore */ }
+try { const s = JSON.parse(localStorage.getItem(PT_SAVED) || '[]'); if (Array.isArray(s)) pt.saved = s.map(ptClean).filter(Boolean).slice(0, PT_MAX); } catch (e) { /* ignore */ }
+function ptStore() { try { localStorage.setItem(PT_KEY, JSON.stringify({ size: pt.size, budget: pt.budget, sort: pt.sort })); localStorage.setItem(PT_SAVED, JSON.stringify(pt.saved)); } catch (e) { /* storage blocked: for this visit only */ } }
+function ptUrl(u) { try { const x = new URL(String(u)); return /^https?:$/.test(x.protocol) ? x.href.slice(0, 500) : ''; } catch (e) { return ''; } }
+function ptClean(o) {
+  if (!o || !isFinite(+o.lat) || !isFinite(+o.lon) || o.lat == null || o.lon == null) return null;
+  const num = (v, a, b) => +v >= a && +v <= b ? +v : null;
+  return { k: o.k === 'a' ? 'a' : 'f', lat: +o.lat, lon: +o.lon, nm: String(o.nm || '').slice(0, 80), price: num(o.price, 10000, 1e8), m2: num(o.m2, 8, 1000), url: ptUrl(o.url) };
+}
+const ptId = (o) => (+o.lat).toFixed(5) + ',' + (+o.lon).toFixed(5);
+
+const PI = {
+  heart: '<path d="M12 20s-7.5-4.5-7.5-10A4.2 4.2 0 0 1 12 7.4 4.2 4.2 0 0 1 19.5 10c0 5.5-7.5 10-7.5 10z"/>', down: '<path d="M6 9l6 6 6-6"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>', search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>', send: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
+  print: '<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="9" rx="2"/><path d="M7 14h10v6.5H7z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
+  star: '<path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  more: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4z"/>',
+  senior: '<circle cx="11" cy="4.3" r="2"/><path d="M11 7.5v6l-2.6 7M11 13.5l2.6 7M8 11.2l3-2.2 3.2 2.6M17.2 10.3v10.4"/>', wheelchair: '<circle cx="10" cy="4.2" r="1.8"/><path d="M10 7.5v6h5.5l2.5 5.5M10 10h5"/><path d="M7.5 11.2a5 5 0 1 0 6.6 6.4"/>',
+  other: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
+};
+const pic = (k) => `<svg class="pi" viewBox="0 0 24 24" aria-hidden="true">${PI[k]}</svg>`;
+const PT_PIN = '<svg class="pt-pin" viewBox="0 0 46 58" aria-hidden="true"><path d="M23 56s19-17.5 19-32A19 19 0 0 0 4 24c0 14.5 19 32 19 32z"/><circle cx="23" cy="23" r="7.5"/></svg>';
+
+/* ---------- words and numbers ---------- */
+const ptWho = () => state.who || state.persona || 'other';
+const ptWhoName = () => ({ senior: 'Senior', wheelchair: TX('Wheelchair', 'Na wózku'), other: TX('Own list', 'Własna lista') }[ptWho()]);
+const ptMln = (v) => (v / 1e6).toFixed(2).replace(/\.?0+$/, '');
+const ptMoney = (v) => v >= 999500 ? TX(ptMln(v), ptMln(v).replace('.', ',')) + TX('M zł', ' mln zł') : TX(Math.round(v / 1000) + 'k zł', Math.round(v / 1000) + ' tys. zł');
+const ptK = (v) => TX((v / 1000).toFixed(1) + 'k', (v / 1000).toFixed(1).replace('.', ',') + ' tys.');
+const ptWish = (f) => f.cat === 'pin' ? f.name : f.cat === 'bus' ? TX('Bus stop', 'Przystanek') : f.cat === 'park' ? TX('Green space', 'Zieleń') : trw(shortName(f));
+const ptLow = (s) => s.charAt(0).toLowerCase() + s.slice(1);
+function ptWishes(fs) { const w = fs.map((f, i) => i && f.cat !== 'pin' ? ptLow(ptWish(f)) : ptWish(f)); return w.length < 2 ? w.join('') : w.slice(0, -1).join(', ') + TX(' and ', ' i ') + w[w.length - 1]; }
+const ptInRing = (r, lon, lat) => { let c = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) if ((r[i][1] > lat) !== (r[j][1] > lat) && lon < (r[j][0] - r[i][0]) * (lat - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) c = !c; return c; };
+function districtOf(lat, lon) { const d = DISTRICTS.find(d => ptInRing(d[1], lon, lat)); return d ? d[0] : ''; }
+function ptVal(r) {
+  const f = r.f;
+  if (f.cat === 'quiet') return r.d == null ? '—' : fmtM(Math.round(r.d));
+  if (f.cat === 'price') return r.d == null ? TX('no data', 'brak danych') : zlFmt(r.d) + ' zł/m²';
+  if (f.cat === 'pin' && f.mode === 'time') return r.pass ? TX('in reach', 'w zasięgu') : TX('too far', 'za daleko');
+  if (r.d == null) return TX('none', 'brak');
+  return walkMin(Math.round(r.d * DETOUR)) + ' min';
+}
+const ptLimit = (f) => f.cat === 'quiet' ? TX('at least ', 'co najmniej ') + fmtM(f.radius) : f.cat === 'price' ? TX('up to ', 'do ') + zlFmt(f.radius) + ' zł/m²'
+  : f.cat === 'pin' && f.mode === 'time' ? f.minutes + ' min' : TX('limit ', 'limit ') + walkMin(state.walk ? f.radius : f.radius * DETOUR) + ' min';
+
+/* ---------- links to the listing portals: the search page of a district, nothing is read from them ---------- */
+const ptSlug = (d) => d.toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/-/g, '--').replace(/\s+/g, '-');
+function ptLinks(dist, m2) {
+  const a = Math.max(10, Math.round(m2 * .9)), b = Math.round(m2 * 1.1);
+  const ot = 'https://www.otodom.pl/pl/wyniki/sprzedaz/mieszkanie/mazowieckie/warszawa/warszawa/warszawa' + (dist ? '/' + ptSlug(dist) : '') + `?areaMin=${a}&areaMax=${b}` + (pt.budget ? '&priceMax=' + pt.budget : '');
+  const olx = 'https://www.olx.pl/nieruchomosci/mieszkania/sprzedaz/warszawa/' + (dist ? 'q-' + encodeURIComponent(dist.toLowerCase()) + '/' : '') + `?search%5Bfilter_float_m:from%5D=${a}&search%5Bfilter_float_m:to%5D=${b}` + (pt.budget ? `&search%5Bfilter_float_price:to%5D=${pt.budget}` : '');
+  return { ot, olx };
+}
+const ptA = (href, txt, title) => `<a class="pt-a" href="${esc(href)}" target="_blank" rel="noopener noreferrer"${title ? ` title="${esc(title)}"` : ''}>${pic('ext')}${esc(txt)}</a>`;
+
+/* ---------- the page ---------- */
+function ptBuild() {
+  const el = document.createElement('div'); el.id = 'portal'; el.hidden = true;
+  const tab = (k, t) => `<button type="button" class="pt-tab" data-go="${k}">${t}</button>`;
+  const pill = (id, pop) => `<button type="button" class="pt-pill" id="${id}" data-pop="${pop}" aria-expanded="false" aria-controls="${pop}"></button>`;
+  el.innerHTML = `
+  <header class="pt-nav" translate="no">
+    <button type="button" class="pt-brand" id="ptBrand" title="${TX('Start screen', 'Ekran startowy')}"><span class="logo"><i class="logo-ic" aria-hidden="true"></i><span class="logo-t"><span>closer</span> <small>${TX('Warsaw', 'Warszawa')}</small></span></span></button>
+    <nav aria-label="${TX('Main menu', 'Menu główne')}">${tab('find', TX('Where to look', 'Gdzie szukać'))}${tab('check', TX('Check a listing', 'Sprawdź ogłoszenie'))}${tab('swap', TX('Flat swap', 'Zamiana'))}</nav>
+    <span class="pt-sp"></span>
+    <button type="button" class="pt-saved" data-go="saved" id="ptSavedBtn">${pic('heart')}<span></span></button>
+    <button type="button" class="pt-lang" id="ptLang" lang="${TX('pl', 'en')}" aria-label="${TX('Zmień język na polski', 'Switch the language to English')}">${TX('PL', 'EN')}</button>
+    <button type="button" class="pt-ic" id="ptMoreBtn" data-pop="ptMore" aria-expanded="false" aria-controls="ptMore" aria-label="${TX('More', 'Więcej')}" title="${TX('More', 'Więcej')}">${pic('more')}</button>
+  </header>
+  <div class="pt-fbar" id="ptBar" translate="no">
+    ${pill('ptWhoBtn', 'ptWho')}${pill('ptBudBtn', 'ptBud')}${pill('ptSizeBtn', 'ptSize')}${pill('ptNearBtn', 'ptNear')}
+    <span class="pt-sp"></span><button type="button" class="pt-sort" id="ptSortBtn" data-pop="ptSort" aria-expanded="false" aria-controls="ptSort"></button>
+  </div>
+  <div class="pt-body">
+    <section class="pt-split" id="ptSplit">
+      <div class="pt-list" id="ptList"><div id="ptHead" translate="no"></div><div id="ptRes"></div><div id="ptCards" translate="no"></div></div>
+      <div class="pt-list pt-swap" id="ptSwap"></div>
+      <div class="pt-map" id="ptMap"></div>
+    </section>
+    <section class="pt-page pt-check" id="ptCheck" aria-label="${TX('Check a listing', 'Sprawdź ogłoszenie')}">
+      <form class="pt-form" id="ptForm" autocomplete="off" novalidate translate="no">
+        <h2>${TX('Check a listing', 'Sprawdź ogłoszenie')}</h2>
+        <p>${TX('Copy the details from the listing. Only the address goes to the OpenStreetMap search; the rest is worked out in your browser.', 'Przepisz dane z ogłoszenia. Do wyszukiwarki OpenStreetMap idzie tylko adres, reszta liczy się w przeglądarce.')}</p>
+        <label class="pt-in">${TX('Address', 'Adres')}<span class="pt-box">${pic('search')}<input id="ptAddr" type="text" maxlength="120" enterkeyhint="search" placeholder="${TX('e.g. Puławska 15', 'np. Puławska 15')}"></span></label>
+        <div class="pt-in2"><label class="pt-in">${TX('Price', 'Cena')}<span class="pt-box"><input id="ptPrice" type="text" inputmode="numeric" maxlength="12" placeholder="899 000"><i>zł</i></span></label>
+        <label class="pt-in">${TX('Size', 'Metraż')}<span class="pt-box"><input id="ptM2" type="text" inputmode="decimal" maxlength="6" placeholder="52"><i>m²</i></span></label></div>
+        <div class="pt-in" role="group" aria-labelledby="ptForL"><span id="ptForL">${TX('For whom', 'Dla kogo')}</span><div class="pt-seg" id="ptSeg">${[['senior', 'Senior'], ['wheelchair', TX('Wheelchair', 'Na wózku')], ['other', TX('Other', 'Inne')]].map(([k, t]) => `<button type="button" data-w="${k}">${t}</button>`).join('')}</div></div>
+        <button class="pt-btn pri" id="ptGo" type="submit">${TX('Check the flat', 'Sprawdź mieszkanie')}</button>
+        <div id="ptMsg" role="status" aria-live="polite"></div>
+        <div class="pt-tip">${pic('info')}<span>${TX('The address is usually in the description of the listing or on its small map.', 'Adres jest zwykle w opisie ogłoszenia albo na jego mapce.')}</span></div>
+      </form>
+      <div class="pt-rep" id="ptRep"><div id="ptRepTop" translate="no"></div><div class="pt-low" id="ptLow"><div id="ptRows" translate="no"></div><div class="pt-hmap" id="ptRepMap"></div></div><div id="ptDoor"></div></div>
+    </section>
+    <section class="pt-page pt-saves" id="ptSaves" translate="no" aria-label="${TX('Saved', 'Zapisane')}"></section>
+  </div>
+  <div class="pt-pop" id="ptWho"></div>
+  <div class="pt-pop" id="ptBud" translate="no"></div>
+  <div class="pt-pop" id="ptSize" translate="no"></div>
+  <div class="pt-pop wide" id="ptNear"></div>
+  <div class="pt-pop right" id="ptSort" translate="no"></div>
+  <div class="pt-pop right wide" id="ptMore"><div class="pt-mrow" translate="no"><button type="button" class="pt-btn sec" id="ptTour">${pic('play')}${TX('How it works', 'Jak to działa?')}</button><span id="ptTheme"></span></div></div>
+  <div class="pt-toast" id="ptToast" role="status" aria-live="polite" translate="no"></div>`;
+  document.querySelector('.app').appendChild(el);
+  return el;
+}
+
+const PT_MOVES = [['main.stage', '#ptMap'], ['#resBlk', '#ptRes'], ['#whoBlk', '#ptWho'], ['#condBlk', '#ptNear'], ['#swapBlk', '#ptSwap'], ['#themeBtn', '#ptTheme'], ['#panel .folds', '#ptMore']];
+const ptWant = () => ptMQ.matches && pt.ready && !window.__dvAll && !state.welcome;
+function ptSync() {
+  const want = ptWant(); if (want === pt.on) return;
+  const el = document.getElementById('portal') || ptInit();
+  pt.on = want;
+  if (want) {
+    closeSpot(); panelOff(false);
+    pt.anchors = PT_MOVES.map(([s, to]) => { const n = document.querySelector(s), a = document.createComment('pt'); if (!n) return null; n.before(a); el.querySelector(to).appendChild(n); return { n, a }; }).filter(Boolean);
+  } else {
+    ptPops(null); ptWipe(); gPrice.clearLayers();
+    pt.anchors.forEach(({ n, a }) => { a.replaceWith(n); }); pt.anchors = [];
+    [gSwap, gSwapTag].forEach(g => { if (!map.hasLayer(g)) g.addTo(map); });
+  }
+  el.hidden = !want; document.documentElement.classList.toggle('pt', want);
+  fixMapSize();
+  if (want) { try { map.invalidateSize({ animate: false, pan: false }); } catch (e) { /* ignore */ } if (!state.glideNext) homeView(); ptAreas(); ptGo(pt.tab, true); }
+}
+
+/* ---------- tabs, popovers, toast ---------- */
+function ptGo(t, quiet) {
+  if (!['find', 'check', 'swap', 'saved'].includes(t)) t = 'find';
+  const el = document.getElementById('portal'), was = pt.tab; pt.tab = t; if (!el || !pt.on) return;
+  closeSpot(); ptPops(null); el.dataset.tab = t;
+  el.querySelectorAll('[data-go]').forEach(b => { if (b.dataset.go === t) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const stage = document.querySelector('main.stage'), home = t === 'check' ? $('#ptRepMap') : $('#ptMap');
+  if (stage.parentNode !== home) home.appendChild(stage);
+  [gSwap, gSwapTag].forEach(g => { if (t === 'swap') { if (!map.hasLayer(g)) g.addTo(map); } else if (map.hasLayer(g)) map.removeLayer(g); });
+  gAddr.clearLayers(); lightArea(null);
+  ptDraw();
+  try { map.invalidateSize({ animate: false, pan: false }); } catch (e) { /* ignore */ }
+  if (!quiet && t !== was) { if (t === 'find' || t === 'swap') homeView(); const f = { check: '#ptAddr', swap: '#swapAddr' }[t]; if (f && $(f)) $(f).focus({ preventScroll: true }); }
+  ptPins();
+}
+function ptPops(id, btn) {
+  document.querySelectorAll('#portal .pt-pop.open').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('#portal [data-pop]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+  if (!id) return;
+  const p = document.getElementById(id), r = btn.getBoundingClientRect(), w = innerWidth;
+  ptPopFill(id); p.classList.add('open'); btn.setAttribute('aria-expanded', 'true');
+  p.style.top = r.bottom + 8 + 'px'; p.style.maxHeight = innerHeight - r.bottom - 24 + 'px';
+  if (p.classList.contains('right')) { p.style.right = Math.max(16, w - r.right) + 'px'; p.style.left = 'auto'; } else p.style.left = Math.min(r.left, w - p.offsetWidth - 16) + 'px';
+  const f = p.querySelector('input:not([type=range]),button:not([hidden]),select'); if (f && id !== 'ptMore') f.focus({ preventScroll: true });
+}
+function ptPopFill(id) {
+  const p = document.getElementById(id), chips = (arr, cur, f) => `<div class="pt-chips">${arr.map(v => `<button type="button" data-v="${v == null ? '' : v}" aria-pressed="${v === cur}">${f(v)}</button>`).join('')}</div>`;
+  if (id === 'ptBud') p.innerHTML = `<h3>${TX('Most you want to pay', 'Ile najwięcej chcesz zapłacić')}</h3>${chips([null, 600000, 800000, 1000000, 1300000], pt.budget, v => v ? TX('up to ', 'do ') + ptMoney(v) : TX('Any', 'Dowolnie'))}<label class="pt-in">${TX('Or type your own', 'Albo wpisz swoją kwotę')}<span class="pt-box"><input type="text" inputmode="numeric" maxlength="12" value="${pt.budget ? zlFmt(pt.budget) : ''}"><i>zł</i></span></label>`;
+  if (id === 'ptSize') p.innerHTML = `<h3>${TX('Size of the flat', 'Metraż mieszkania')}</h3>${chips([35, 50, 65, 80], pt.size, v => v + ' m²')}<label class="pt-in">${TX('Or type your own', 'Albo wpisz swój')}<span class="pt-box"><input type="text" inputmode="numeric" maxlength="3" value="${pt.size}"><i>m²</i></span></label>`;
+  if (id === 'ptSort') p.innerHTML = `<h3>${TX('Show first', 'Pokaż najpierw')}</h3><div class="pt-opts">${PT_SORT().map(([k, t]) => `<button type="button" data-v="${k}" aria-pressed="${pt.sort === k}">${t}${pt.sort === k ? pic('check') : ''}</button>`).join('')}</div>`;
+}
+const PT_SORT = () => [['cheap', TX('cheapest', 'najtańsze')], ['dear', TX('most expensive', 'najdroższe')], ['big', TX('largest area', 'największe okolice')]];
+let ptToastT = 0;
+function ptToast(msg) { const t = $('#ptToast'); t.textContent = msg; t.classList.add('on'); clearTimeout(ptToastT); ptToastT = setTimeout(() => t.classList.remove('on'), 4200); }
+
+/* ---------- the areas: every part of the highlighted zone with its name, district and price ---------- */
+function ptAreas() {
+  pt.areas = []; pt.zp = [];
+  const zone = state.lastZone, res = state.lastRes; if (!zone || zone.error || !res || state.lastEmpty || !state.data) return;
+  let flat = []; try { flat = turf.flatten(zone).features; } catch (e) { flat = [zone]; }
+  const parts = flat.map(p => ({ p, bb: turf.bbox(p), px: [] }));
+  for (const c of priceCells()) for (const x of parts) { const b = x.bb; if (c.lon >= b[0] && c.lon <= b[2] && c.lat >= b[1] && c.lat <= b[3] && pointInZoneLL(x.p, c.lon, c.lat)) { x.px.push(c.pm2); break; } }
+  const src = res.grid ? res.grid.comps.map(c => ({ a: c.a, lat: c.lat, lon: c.lon })) : parts.map(x => { const c = turf.pointOnFeature(x.p).geometry.coordinates; return { a: areaOf(x.p), lat: c[1], lon: c[0], part: x }; }).filter(x => x.a >= 400);
+  for (const s of src) {
+    const part = s.part || parts.find(x => s.lon >= x.bb[0] && s.lon <= x.bb[2] && s.lat >= x.bb[1] && s.lat <= x.bb[3] && pointInZoneLL(x.p, s.lon, s.lat)) || null;
+    let pm2 = null;                                    // the median of the medians inside the area; a spot without sales uses its nearest price cell
+    if (part && part.px.length) { const v = part.px.slice().sort((a, b) => a - b); pm2 = v[v.length >> 1]; } else { const p = priceAt(s.lat, s.lon); if (p) pm2 = p.pm2; }
+    const dist = districtOf(s.lat, s.lon), nm = placeName(s.lat, s.lon);
+    pt.areas.push({ id: ptId(s), a: s.a, lat: s.lat, lon: s.lon, p: part && part.p, bb: part && part.bb, nm: nm || dist || TX('Unnamed area', 'Okolica bez nazwy'), dist: nm && nm !== dist ? dist : '', district: dist, pm2 });
+  }
+  pt.zp = zonePolys(zone.geometry ? zone : { type: 'Feature', geometry: zone }, state.shape === 'grid' ? 3 : 0);
+  pt.zp = pt.zp.map(rings => { let s = 90, w = 180, n = -90, e = -180; for (const q of rings[0]) { s = Math.min(s, q[0]); n = Math.max(n, q[0]); w = Math.min(w, q[1]); e = Math.max(e, q[1]); } return { rings, b: L.latLngBounds([[s, w], [n, e]]) }; });
+}
+function ptFiltered() {
+  const a = pt.areas.filter(x => !pt.budget || (x.pm2 && x.pm2 * pt.size <= pt.budget));
+  const last = (x) => x.pm2 == null ? 1 : 0;
+  return a.sort((x, y) => pt.sort === 'big' ? y.a - x.a : last(x) - last(y) || (pt.sort === 'dear' ? y.pm2 - x.pm2 : x.pm2 - y.pm2));
+}
+function ptResult(light) {
+  if (!pt.on || light) return;
+  ptAreas(); if (pt.sel && !pt.areas.some(a => a.id === pt.sel)) pt.sel = null;
+  ptDraw(); ptPins();
+}
+function ptDraw() {
+  if (!pt.on) return;
+  ptBar(); $('#ptSavedBtn span').textContent = TX('Saved', 'Zapisane') + (pt.saved.length ? ' ' + pt.saved.length : ''); $('#ptSavedBtn').classList.toggle('has', pt.saved.length > 0);
+  ptWipe();
+  if (pt.tab !== 'find' && (!state.data || !window.turf)) { const w = `<p class="pt-empty">${TX('Loading the city data…', 'Wczytuję dane miasta…')}</p>`; if (pt.tab === 'check') { $('#ptRepTop').innerHTML = w; $('#ptLow').hidden = true; } if (pt.tab === 'saved') $('#ptSaves').innerHTML = w; return; }
+  if (pt.tab === 'find') ptFind(); else if (pt.tab === 'check') ptReport(); else if (pt.tab === 'saved') ptCompare();
+}
+function ptBar() {
+  const w = ptWho(), d = pic('down'), fs = state.filters;
+  $('#ptWhoBtn').innerHTML = pic(w) + esc(ptWhoName());
+  $('#ptBudBtn').innerHTML = TX('Budget: ', 'Budżet: ') + (pt.budget ? TX('up to ', 'do ') + ptMoney(pt.budget) : TX('any', 'dowolny')) + d;
+  $('#ptSizeBtn').innerHTML = TX('Size: ', 'Metraż: ') + pt.size + ' m²' + d;
+  $('#ptNearBtn').innerHTML = `<span>${TX('Close: ', 'Blisko: ')}${esc(fs.length ? fs.slice(0, 5).map(f => f.cat === 'pin' ? f.name : ptLow(ptWish(f))).join(', ') + (fs.length > 5 ? ' +' + (fs.length - 5) : '') : TX('choose', 'wybierz'))}</span>` + d;
+  $('#ptSortBtn').innerHTML = TX('Sort: ', 'Sortuj: ') + `<b>${PT_SORT().find(s => s[0] === pt.sort)[1]}</b>` + d;
+  document.querySelectorAll('#ptSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
+}
+
+/* ---------- board G: where to look ---------- */
+function ptCard(a) {
+  const rows = evalConditions(a.lat, a.lon, false), tot = a.pm2 ? a.pm2 * pt.size : null, on = pt.saved.some(s => ptId(s) === a.id), lk = ptLinks(a.district, pt.size);
+  return `<article class="pt-card${pt.sel === a.id ? ' on' : ''}" data-id="${a.id}">
+    <div class="pt-th" data-th="${a.id}"><button type="button" class="pt-heart${on ? ' on' : ''}" data-save="${a.id}" aria-pressed="${on}" aria-label="${esc(TX('Save: ', 'Zapisz: ') + a.nm)}">${pic('heart')}</button></div>
+    <div class="pt-ct"><div class="pt-pr">${tot ? `<b>${ptMoney(tot)}</b><span>${TX('for', 'za')} ${pt.size} m²</span>` : `<b class="na">${TX('Too few sales', 'Za mało transakcji')}</b>`}</div>
+      <div class="pt-m2">${a.pm2 ? zlFmt(a.pm2) + ' zł/m²' : TX('no fair price here', 'brak rzetelnej ceny')}</div>
+      <h3><button type="button" data-sel="${a.id}">${esc(a.nm)}</button>${a.dist ? ` <small>${esc(a.dist)}</small>` : ''}</h3>
+      <ul class="pt-mins">${rows.map(r => `<li title="${esc(ptWish(r.f))}"><i style="background:${r.f.color || CATS[r.f.cat].color}"></i><span class="sr-only">${esc(ptWish(r.f))}: </span>${ptVal(r)}</li>`).join('')}</ul>
+      <div class="pt-lnk">${ptA(lk.ot, TX('Listings on Otodom', 'Ogłoszenia na Otodom'), a.district)}${ptA(lk.olx, TX('on OLX', 'na OLX'), a.district)}</div></div></article>`;
+}
+function ptFind() {
+  const head = $('#ptHead'), box = $('#ptCards'), res = $('#ptRes');
+  const wait = !state.lastRes, none = !wait && !pt.areas.length;
+  res.hidden = !(wait || none); $('#ptList').classList.toggle('empty', wait || none);
+  if (wait || none) { head.innerHTML = ''; box.innerHTML = ''; return; }
+  const list = ptFiltered(), n = list.length, all = pt.areas.length;
+  const total = state.lastRes.grid ? state.lastRes.grid.areaM2 : 0, pct = total && cityArea() ? Math.round(total / cityArea() * 100) : 0;
+  const one = state.filters.length === 1;
+  head.innerHTML = `<h2>${n} ${TX(n === 1 ? 'area' : 'areas', ptPl(n, 'okolica', 'okolice', 'okolic'))}${TX(one ? ' with your wish close' : ' with everything close', one ? ', gdzie to masz blisko' : ', gdzie wszystko masz blisko')}</h2>
+    <p>${TX(`Prices for a ${pt.size} m² flat.`, `Ceny dla mieszkania ${pt.size} m².`)} ${pt.budget && n < all ? TX(`${all - n} more are over your budget.`, `${all - n} ${ptPl(all - n, 'kolejna jest', 'kolejne są', 'kolejnych jest')} ponad budżet.`) : pct >= 1 ? TX(`That is ${pct}% of the city's area.`, `To ${pct}% powierzchni miasta.`) : ''}</p>`;
+  box.innerHTML = (n ? list.slice(0, pt.shown).map(ptCard).join('') : `<div class="pt-none"><b>${TX('Nothing within this budget', 'Nic w tym budżecie')}</b><p>${TX('Choose a smaller flat or a bigger budget.', 'Wybierz mniejszy metraż albo większy budżet.')}</p><button type="button" class="pt-btn sec" id="ptNoBud">${TX('Remove the budget', 'Usuń budżet')}</button></div>`)
+    + (n > pt.shown ? `<button type="button" class="pt-btn sec pt-morea" id="ptMoreA">${TX('Show more areas', 'Pokaż więcej okolic')} (${n - pt.shown})</button>` : '')
+    + (n ? `<p class="pt-src">${TX('Prices: medians of real flat sales, not offers. Rejestr Cen Nieruchomości (GUGiK), 2024–2026. Minutes on foot are estimates from the middle of the area.', 'Ceny: mediany prawdziwych transakcji, nie ofert. Rejestr Cen Nieruchomości (GUGiK), 2024–2026. Minuty pieszo to szacunek od środka okolicy.')}</p>` : '');
+  ptThumbs(box);
+}
+function ptSelect(id, fly) {
+  const a = pt.areas.find(x => x.id === id); if (!a) return;
+  pt.sel = id;
+  if (!document.querySelector(`.pt-card[data-id="${id}"]`)) { const i = ptFiltered().findIndex(x => x.id === id); if (i >= pt.shown) { pt.shown = i + 1; ptDraw(); } }
+  document.querySelectorAll('.pt-card').forEach(c => c.classList.toggle('on', c.dataset.id === id));
+  const c = document.querySelector('.pt-card.on'); if (c) c.scrollIntoView({ block: 'nearest', behavior: calmMQ.matches ? 'auto' : 'smooth' });
+  if (a.p) { lightArea(a.p, true); litHold = Date.now() + 4500; }
+  if (fly) { if (a.bb) { const b = L.latLngBounds([[a.bb[1], a.bb[0]], [a.bb[3], a.bb[2]]]); const t = snapFit(b, { paddingTopLeft: [60, 80], paddingBottomRight: [60, 60] }); if (t.zoom > 15) glideTo([a.lat, a.lon]); else glideTo(b); } else glideTo([a.lat, a.lon]); }
+  ptPins();
+}
+
+/* price pills on the map: the chosen area first, then the cards, then the largest; a pill that would cover another one waits for a closer zoom */
+map.createPane('price').style.zIndex = 640;
+const gPrice = L.layerGroup().addTo(map);
+function ptPins() {
+  gPrice.clearLayers(); if (!pt.on || pt.tab !== 'find' || !pt.areas.length) return;
+  const list = ptFiltered().filter(a => a.pm2), big = new Set(list.slice().sort((a, b) => b.a - a.a).slice(0, 3).map(a => a.id));
+  const order = list.map((a, i) => ({ a, w: a.id === pt.sel ? -2 : big.has(a.id) ? -1 : i < 8 ? 0 : 1, i })).sort((x, y) => x.w - y.w || y.a.a - x.a.a);
+  const used = [], size = map.getSize();
+  for (const { a } of order) {
+    const lg = big.has(a.id) || a.id === pt.sel, w = lg ? 128 : 78, h = lg ? 48 : 40, q = map.latLngToContainerPoint([a.lat, a.lon]);
+    if (q.x < -w || q.y < 0 || q.x > size.x + w || q.y > size.y + h) continue;
+    const r = [q.x - w / 2 - 4, q.y - h - 4, q.x + w / 2 + 4, q.y + 4];
+    if (used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) continue;
+    used.push(r); if (used.length > 24) break;
+    L.marker([a.lat, a.lon], { pane: 'price', keyboard: false, zIndexOffset: a.id === pt.sel ? 900 : 0, bubblingMouseEvents: false, title: a.nm,
+      icon: L.divIcon({ className: 'pt-ppin' + (lg ? '' : ' sm') + (a.id === pt.sel ? ' on' : ''), iconSize: null, html: `<span>${lg ? zlFmt(a.pm2) + ' zł/m²' : ptK(a.pm2)}</span><i></i>` }) }).on('click', () => ptSelect(a.id, true)).addTo(gPrice);
+  }
+}
+map.on('moveend zoomend resize', () => { if (pt.on) ptPins(); });
+
+/* small pictures of the map on cards and in the comparison: a still Leaflet map, made only when it scrolls into view */
+let ptIO = null;
+function ptWipe() { if (ptIO) ptIO.disconnect(); ptIO = null; pt.thumbs.forEach(m => { try { m.remove(); } catch (e) { /* ignore */ } }); pt.thumbs = []; }
+function ptThumbs(root) {
+  ptIO = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting || !ptIO) return; ptIO.unobserve(e.target); ptThumb(e.target); }), { rootMargin: '200px' });
+  root.querySelectorAll('[data-th]').forEach(el => ptIO.observe(el));
+}
+function ptThumb(el) {
+  const a = pt.areas.find(x => x.id === el.dataset.th) || ptList().find(x => ptId(x) === el.dataset.th); if (!a) return;
+  const box = document.createElement('div'); box.className = 'pt-tm'; box.setAttribute('aria-hidden', 'true'); el.prepend(box);
+  const m = L.map(box, { zoomControl: false, attributionControl: false, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, zoomSnap: 0.25, fadeAnimation: false, zoomAnimation: false, preferCanvas: true });
+  pt.thumbs.push(m);
+  if (a.bb && !el.dataset.pin) { m.fitBounds([[a.bb[1], a.bb[0]], [a.bb[3], a.bb[2]]], { padding: [8, 8], maxZoom: 14.5, animate: false }); } else { m.setView([a.lat, a.lon], 14, { animate: false }); m.panBy([0, -16], { animate: false }); }   // the pin sits a little lower, clear of the Best fit badge
+  const b = bases()[baseIdx]; if (b) L.tileLayer(b.url(), b.opt).addTo(m);
+  const v = m.getBounds().pad(0.3), z = zoneStyle(), c = L.canvas({ padding: 0.1 });
+  pt.zp.filter(p => v.intersects(p.b)).forEach(p => L.polygon(p.rings, { renderer: c, interactive: false, color: z.line, weight: 1.6, fillColor: z.fill, fillOpacity: 0.24 }).addTo(m));
+}
+
+/* ---------- board H: check a listing ---------- */
+const ptDigits = (s) => { const v = parseInt(String(s).replace(/[^\d]/g, ''), 10); return isFinite(v) ? v : null; };
+function ptPriceIn() {                                  // "899 000", "899000 zł", "1,2 mln"
+  const s = $('#ptPrice').value.toLowerCase(), m = /(\d+(?:[.,]\d+)?)\s*(?:mln|m\b)/.exec(s);
+  const v = m ? Math.round(parseFloat(m[1].replace(',', '.')) * 1e6) : ptDigits(s.replace(/[,.]\d{2}\s*(zł)?$/, '')); return v >= 10000 && v <= 1e8 ? v : null;
+}
+function ptM2In() { const v = parseFloat(String($('#ptM2').value).replace(',', '.')); return v >= 8 && v <= 1000 ? Math.round(v * 10) / 10 : null; }
+function ptMsg(html) { $('#ptMsg').innerHTML = html ? `<div class="pt-note">${html}</div>` : ''; }
+async function ptCheck(known) {
+  const q = $('#ptAddr').value.trim().replace(/\s+/g, ' '), price = ptPriceIn(), m2 = ptM2In();
+  if (!known && q.length < 3) { ptMsg(TX('Type an address first (street and number).', 'Najpierw wpisz adres (ulica i numer).')); $('#ptAddr').focus(); return; }
+  if ($('#ptPrice').value.trim() && !price) { ptMsg(TX('Type the price in zł, for example 899 000.', 'Wpisz cenę w zł, na przykład 899 000.')); $('#ptPrice').focus(); return; }
+  if ($('#ptM2').value.trim() && !m2) { ptMsg(TX('Type the size in m², for example 52.', 'Wpisz metraż w m², na przykład 52.')); $('#ptM2').focus(); return; }
+  const old = pt.flat;
+  if (!known && old && old.q === q) known = old;        // only the price or the size changed: no new search
+  if (!known) {
+    if (isLink(q)) { ptMsg(trw(LINK_MSG)); return; }
+    if (nomBusy) return;
+    const left = nomBlockedUntil - Date.now(); if (left > 0) { ptMsg(trw(`One address at a time: try again in ${Math.ceil(left / 1000)} s.`)); return; }
+    nomBusy = true; $('#ptGo').disabled = true; ptMsg(trw('Looking up the address…'));
+    try {
+      const hit = await geocode(q);
+      if (!hit) { ptMsg(TX('No address found for this text. Try the street and the house number, for example “Puławska 15”.', 'Nie znaleziono adresu. Wpisz ulicę i numer domu, na przykład „Puławska 15”.')); return; }
+      if (hit.outside || !inArea(hit)) { ptMsg(TX('This address is outside Warsaw. The page only knows Warsaw.', 'Ten adres leży poza Warszawą. Strona zna tylko Warszawę.')); return; }
+      if (hit.noHouse) { ptMsg(TX(`No house number <b>${esc(hit.noHouse)}</b> found on <b>${esc(hit.road || q)}</b>. Check the number in the listing.`, `Nie ma numeru <b>${esc(hit.noHouse)}</b> na ulicy <b>${esc(hit.road || q)}</b>. Sprawdź numer w ogłoszeniu.`)); return; }
+      known = { lat: hit.lat, lon: hit.lon, street: hit.street, nm: addrLine(hit.name).split(',')[0] };
+    } catch (e) { ptMsg(trw(geoFail(e))); return; } finally { nomBusy = false; $('#ptGo').disabled = false; }
+  }
+  const sv = pt.saved.find(s => ptId(s) === ptId(known));
+  pt.flat = { k: 'f', lat: known.lat, lon: known.lon, nm: known.nm, street: known.street, url: known.url || (sv && sv.url) || '', price, m2, q };
+  if (sv && (price || m2)) { sv.price = price; sv.m2 = m2; ptStore(); }
+  ptMsg(''); ptDraw(); announce(TX('The report is ready.', 'Raport jest gotowy.'));
+}
+function ptPrice(o) {
+  const pr = priceAt(o.lat, o.lon), me = o.k === 'a' ? null : o.price && o.m2 ? o.price / o.m2 : null;
+  return { pr, me, diff: pr && me ? Math.round((me - pr.pm2) / pr.pm2 * 100) : null };
+}
+const ptDiff = (d) => d == null ? '' : Math.abs(d) < 3 ? TX('typical price', 'typowa cena') : Math.abs(d) + '% ' + (d < 0 ? TX('cheaper', 'taniej') : TX('dearer', 'drożej'));
+const ptTone = (d) => d == null || Math.abs(d) < 3 ? '' : d < 0 ? 'ok' : 'warn';
+function ptVerdict(S) {                                 // short words for the neighbourhood: fits, or what is missing
+  const bad = S.rows.filter(r => !r.pass);
+  if (!S.rows.length) return { ok: false, t: TX('Nothing to check yet', 'Nie ma czego sprawdzić') };
+  if (!bad.length) return { ok: true, t: { senior: TX('Good for a senior', 'Pasuje seniorowi'), wheelchair: TX('Good for a wheelchair user', 'Pasuje osobie na wózku') }[ptWho()] || TX('Fits your list', 'Pasuje do Twojej listy') };
+  if (bad.length > 1) return { ok: false, t: TX(`${bad.length} things do not fit`, `${bad.length} ${ptPl(bad.length, 'rzecz nie pasuje', 'rzeczy nie pasują', 'rzeczy nie pasuje')}`) };
+  const f = bad[0].f; return { ok: false, t: ptWish(f) + (f.cat === 'price' ? TX(': too expensive', ': za drogo') : f.cat === 'quiet' ? TX(': too noisy', ': za głośno') : bad[0].d == null ? TX(': none', ': brak') : TX(' too far', ' za daleko')) };
+}
+function ptGauge(o) {
+  const { pr, me, diff } = ptPrice(o);
+  if (!pr) return `<div class="pt-gauge"><div class="hd"><span>${TX('Price per m² against the neighbourhood', 'Cena za m² na tle okolicy')}</span></div><p>${TX('Fewer than 10 flats were sold within 500 m, so there is no fair comparison.', 'W promieniu 500 m sprzedano mniej niż 10 mieszkań, więc nie ma rzetelnego porównania.')}</p></div>`;
+  const d = districtOf(o.lat, o.lon), v = priceCells().filter(c => districtOf(c.lat, c.lon) === d).map(c => c.pm2).sort((a, b) => a - b);
+  let lo = v.length ? v[Math.floor(v.length * .05)] : pr.pm2 * .8, hi = v.length ? v[Math.floor(v.length * .95)] : pr.pm2 * 1.2;
+  lo = Math.floor(Math.min(lo, pr.pm2 * .92, me ? me * .96 : 1e9) / 1000) * 1000; hi = Math.ceil(Math.max(hi, pr.pm2 * 1.08, me ? me * 1.04 : 0) / 1000) * 1000;
+  const at = (x) => Math.max(13, Math.min(87, (x - lo) / (hi - lo) * 100)).toFixed(1);
+  return `<div class="pt-gauge"><div class="hd"><span>${TX('Price per m² against the neighbourhood', 'Cena za m² na tle okolicy')}</span>${diff != null ? `<b class="${ptTone(diff)}">${ptDiff(diff)}</b>` : ''}</div>
+    <div class="track" style="--m:${at(pr.pm2)}%"><span class="med" style="left:${at(pr.pm2)}%"><em>${TX('median', 'mediana')} ${zlFmt(pr.pm2)} zł</em></span>${me ? `<span class="me" style="left:${at(me)}%"><em>${zlFmt(me)} zł</em></span>` : ''}</div>
+    <div class="scale"><span>${ptK(lo).replace(/[.,]0/, '')}</span><span>${ptK(hi).replace(/[.,]0/, '')}${TX(' zł/m²', ' zł/m²')}</span></div>${me ? '' : `<p>${TX('Type the price and the size to compare this flat.', 'Wpisz cenę i metraż, żeby porównać to mieszkanie.')}</p>`}</div>`;
+}
+function ptReport() {
+  const o = pt.flat, top = $('#ptRepTop'), low = $('#ptLow'), rows = $('#ptRows'), door = $('#ptDoor');
+  low.hidden = !o; door.innerHTML = '';
+  if (!o) {
+    rows.innerHTML = ''; const best = bestIdeas();
+    top.innerHTML = `<div class="pt-empty"><h2>${TX('Is it a good flat?', 'Czy to dobre mieszkanie?')}</h2><p>${TX('Type the address from a listing. You will see what is close on foot and whether the price is fair.', 'Wpisz adres z ogłoszenia. Zobaczysz, co jest blisko pieszo i czy cena jest uczciwa.')}</p>
+      ${best.length ? `<h3>${TX('Or try one of these addresses', 'Albo sprawdź jeden z tych adresów')}</h3><div class="pt-ideas">${best.map((b, i) => `<button type="button" data-idea2="${i}"><b>${esc(b.text)}</b><span>${esc(districtOf(b.lat, b.lon) || AREA_NAME)}</span></button>`).join('')}</div>` : ''}</div>`;
+    return;
+  }
+  const S = scoreAddress(o), V = ptVerdict(S), d = districtOf(o.lat, o.lon), p = ptPrice(o), on = pt.saved.some(s => ptId(s) === ptId(o));
+  const walks = S.rows.filter(r => byMin(r.f) && r.d != null), far = walks.length ? Math.max(...walks.map(r => walkMin(Math.round(r.d * DETOUR)))) : 0;
+  const sub = [o.m2 ? String(o.m2).replace('.', TX('.', ',')) + ' m²' : '', o.price ? zlFmt(o.price) + ' zł' : ''].filter(Boolean).join(', ') + (p.me ? TX(', that is ', ', czyli ') + zlFmt(p.me) + ' zł/m²' : '');
+  const why = !S.rows.length ? TX('Choose what must be close in “Where to look”.', 'Wybierz w „Gdzie szukać”, co ma być blisko.') : V.ok ? (walks.length ? TX(`${ptWishes(walks.map(r => r.f))}: at most ${far} ${far === 1 ? 'minute' : 'minutes'} on foot.`, `${ptWishes(walks.map(r => r.f))} najdalej ${far} ${ptPl(far, 'minutę', 'minuty', 'minut')} pieszo.`) : '')
+    : TX(`${S.met} of ${S.rows.length} fit. Missing: `, `Pasuje ${S.met} z ${S.rows.length}. Brakuje: `) + ptLow(ptWishes(S.rows.filter(r => !r.pass).map(r => r.f))) + '.';
+  top.innerHTML = `<div class="pt-rh"><div><h2>${esc(o.nm)}${d ? ', ' + esc(d) : ''}</h2><p>${sub || (o.street ? TX('This is the street, not one building. Add the house number.', 'To ulica, nie jeden budynek. Dodaj numer domu.') : TX('Type the price and the size to check the price too.', 'Wpisz cenę i metraż, żeby sprawdzić też cenę.'))}</p></div>
+    <div class="pt-acts"><button type="button" class="pt-btn sec${on ? ' on' : ''}" data-act="save" aria-pressed="${on}">${pic('heart')}${on ? TX('Saved', 'Zapisane') : TX('Save', 'Zapisz')}</button><button type="button" class="pt-btn sec" data-act="send">${pic('send')}${TX('Send to family', 'Wyślij rodzinie')}</button><button type="button" class="pt-btn sec" data-act="print">${pic('print')}${TX('Print', 'Drukuj')}</button></div></div>
+    <div class="pt-v2"><div class="pt-vt ${V.ok ? 'ok' : 'no'}"><div class="k">${pic(V.ok ? 'check' : 'info')}${TX('Neighbourhood', 'Okolica')}</div><b>${esc(V.t)}</b><span>${esc(why)}</span></div>${ptGauge(o)}</div>`;
+  rows.innerHTML = `<h3>${ptWho() === 'senior' ? TX('On foot, at a senior’s slower pace', 'Pieszo, wolniejszym krokiem seniora') : TX('On foot from the door', 'Pieszo od drzwi')}</h3><ul>${S.rows.map(r => { const nm = r.f.cat === 'pin' ? '' : r.f.cat === 'bus' || r.f.cat === 'tram' ? stopName(r.name) : r.f.cat === 'quiet' ? trw(r.name || '') : r.f.cat === 'price' ? trw(r.name || '') : r.name;
+    return `<li class="${r.pass ? '' : 'no'}">${sqIcon(r.f)}<span class="nm">${esc(ptWish(r.f))}${nm ? `<small>${esc(nm)}</small>` : ''}</span><span class="mn">${ptVal(r)}<small>${ptLimit(r.f)}</small></span></li>`; }).join('')}</ul>
+    <p class="pt-src">${TX('Walks are estimates, not routed. Screening only: check the place on site.', 'Czasy pieszo to szacunek, nie wyznaczona trasa. To wstępna ocena: sprawdź miejsce osobiście.')}${p.pr ? TX(` Price: median of ${p.pr.n} real flat sales within ${p.pr.radius} m, ${p.pr.from.slice(0, 4)}–${p.pr.to.slice(0, 4)}. Source: Rejestr Cen Nieruchomości (GUGiK).`, ` Cena: mediana z ${p.pr.n} prawdziwych transakcji w promieniu ${p.pr.radius} m, ${p.pr.from.slice(0, 4)}–${p.pr.to.slice(0, 4)}. Źródło: Rejestr Cen Nieruchomości (GUGiK).`) : ''}</p>`;
+  const dr = doorReport(o); if (dr.html) door.innerHTML = `<details class="pt-door" data-stay><summary>${TX('More near the door', 'Co jeszcze jest blisko')}</summary>${dr.html}</details>`;
+  ptRoutes(o, S.rows);
+}
+function ptRoutes(o, rows) {
+  gAddr.clearLayers(); const pts = [[o.lat, o.lon]];
+  rows.forEach(r => {
+    if (!r.p) return; const line = [[o.lat, o.lon]].concat(r.vp ? [[r.vp[1], r.vp[0]]] : [], [[r.p[1], r.p[0]]]); pts.push(...line.slice(1));
+    L.polyline(line, { color: '#fff', weight: 10, opacity: .92, lineCap: 'round', interactive: false }).addTo(gAddr);
+    L.polyline(line, { color: r.f.color || CATS[r.f.cat].color, weight: 6, dashArray: '.1 11', lineCap: 'round', interactive: false }).addTo(gAddr);
+    L.circleMarker(line[line.length - 1], { radius: 7, color: '#fff', weight: 3, fillColor: r.f.color || CATS[r.f.cat].color, fillOpacity: 1, interactive: false }).addTo(gAddr);
+  });
+  L.marker([o.lat, o.lon], { keyboard: false, title: o.nm, zIndexOffset: 900, icon: L.divIcon({ className: 'pt-pinic', html: PT_PIN, iconSize: [42, 54], iconAnchor: [21, 52] }) }).addTo(gAddr);
+  try { map.invalidateSize({ animate: false, pan: false }); map.fitBounds(pts, { padding: [46, 46], maxZoom: 17, animate: false }); } catch (e) { /* ignore */ }
+}
+
+/* ---------- board I: saved flats side by side ---------- */
+const ptList = () => pt.shared || pt.saved;
+function ptToggle(o) {
+  const i = pt.saved.findIndex(s => ptId(s) === ptId(o));
+  if (i >= 0) { pt.saved.splice(i, 1); ptToast(TX('Removed from saved.', 'Usunięto z zapisanych.')); }
+  else if (pt.saved.length >= PT_MAX) { ptToast(TX(`You can save up to ${PT_MAX}. Remove one first.`, `Możesz zapisać najwyżej ${PT_MAX}. Najpierw usuń jedno.`)); return; }
+  else { pt.saved.push(ptClean(o)); ptToast(TX('Saved on this computer.', 'Zapisano na tym komputerze.')); }
+  ptStore();
+}
+function ptCompare() {
+  const box = $('#ptSaves'), list = ptList(), n = list.length;
+  if (!n) { box.innerHTML = `<div class="pt-empty card"><h2>${TX('Nothing saved yet', 'Nie masz jeszcze zapisanych')}</h2><p>${TX('Tap the heart on an area or save a flat you checked. Here you will see them side by side.', 'Kliknij serce przy okolicy albo zapisz sprawdzone mieszkanie. Tutaj zobaczysz je obok siebie.')}</p><div class="pt-acts"><button type="button" class="pt-btn pri" data-go="check">${TX('Check a listing', 'Sprawdź ogłoszenie')}</button><button type="button" class="pt-btn sec" data-go="find">${TX('Where to look', 'Gdzie szukać')}</button></div></div>`; return; }
+  const C = list.map(o => ({ o, S: scoreAddress(o), P: ptPrice(o), d: districtOf(o.lat, o.lon) }));
+  let best = -1;
+  if (n > 1 && state.filters.length) {
+    const r = C.map((c, i) => ({ i, m: c.S.met, s: c.S.score, d: c.P.diff == null ? 0 : c.P.diff })).sort((a, b) => b.m - a.m || (Math.abs(b.s - a.s) >= 2 ? b.s - a.s : a.d - b.d));
+    if (r[0].m !== r[1].m || Math.abs(r[0].s - r[1].s) >= 2 || r[0].d !== r[1].d) best = r[0].i;
+  }
+  const col = (i) => i === best ? ' col' : '', cell = (i, h, c) => `<div role="cell" class="cell${col(i)}${c ? ' ' + c : ''}">${h}</div>`, lb = (t) => `<div role="rowheader" class="lb">${esc(t)}</div>`, row = (t, cells) => `<div role="row">${lb(t)}${cells.join('')}</div>`;
+  const win = (vals) => { const ok = vals.filter(v => v != null); if (n < 2 || ok.length < 2) return () => false; const m = Math.min(...ok); return ok.every(v => v === m) ? () => false : (v) => v === m; };
+  const head = C.map(({ o, d }, i) => { const typ = o.k === 'a' ? priceAt(o.lat, o.lon) : null, m2 = o.m2 || pt.size, price = o.k === 'a' ? (typ ? typ.pm2 * m2 : null) : o.price;
+    return `<div role="columnheader" class="hc${col(i)}">${i === best ? `<span class="best">${pic('star')}${TX('Best fit', 'Najlepiej pasuje')}</span>` : ''}<div class="pt-th" data-th="${ptId(o)}" data-pin="1">${PT_PIN}${pt.shared ? '' : `<button type="button" class="pt-heart" data-del="${i}" aria-label="${esc(TX('Remove: ', 'Usuń: ') + o.nm)}">${pic('x')}</button>`}</div>
+      <b>${o.k === 'a' ? esc(o.nm) : `<button type="button" data-open="${i}">${esc(o.nm)}</button>`}</b><span class="s">${esc([d && d !== o.nm ? d : '', o.k === 'a' ? TX('whole area', 'cała okolica') : '', o.m2 ? String(o.m2).replace('.', TX('.', ',')) + ' m²' : ''].filter(Boolean).join(', '))}</span>
+      <span class="money">${price ? (o.k === 'a' ? '≈ ' + ptMoney(price) : zlFmt(price) + ' zł') : `<small>${TX('no price given', 'nie podano ceny')}</small>`}</span></div>`; }).join('');
+  const wp = win(C.map(c => c.P.diff)), met = C.map(c => ptVerdict(c.S));
+  const R = [
+    row(TX('Price per m²', 'Cena za m²'), C.map((c, i) => { const v = c.P.me || (c.o.k === 'a' && c.P.pr ? c.P.pr.pm2 : null); return cell(i, v ? `<span>${zlFmt(v)} zł</span>${c.P.diff != null ? `<span class="chip ${ptTone(c.P.diff)}">${ptDiff(c.P.diff)}</span>` : ''}` : c.P.pr ? `<span class="mut">${TX('area median', 'mediana okolicy')} ${zlFmt(c.P.pr.pm2)} zł</span>` : '—', c.P.diff != null && c.P.diff < 0 && wp(c.P.diff) ? 'wn' : ''); })),
+    row(TX('Neighbourhood', 'Okolica'), met.map((v, i) => cell(i, esc(v.t), v.ok ? 'wn' : 'bad'))),
+    ...state.filters.map((f, k) => { const rs = C.map(c => c.S.rows[k]), mins = rs.map(r => byMin(f) && r.d != null ? walkMin(Math.round(r.d * DETOUR)) : f.cat === 'quiet' && r.d != null ? -Math.round(r.d) : null), w = win(mins); return row(ptWish(f), rs.map((r, i) => cell(i, ptVal(r), !r.pass ? 'bad' : w(mins[i]) ? 'wn' : ''))); }),
+    row(TX('Listing', 'Ogłoszenie'), C.map(({ o, d }, i) => { if (o.url) { const h = new URL(o.url).hostname.replace(/^www\./, ''); return cell(i, ptA(o.url, TX('Open on ', 'Otwórz na ') + (/otodom/.test(h) ? 'Otodom' : /olx/.test(h) ? 'OLX' : h))); }
+      return cell(i, o.k === 'a' ? ptA(ptLinks(d, o.m2 || pt.size).ot, TX('Listings on Otodom', 'Ogłoszenia na Otodom')) : pt.shared ? '—' : `<button type="button" class="pt-a" data-link="${i}">${pic('plus')}${TX('Add the link', 'Dodaj link')}</button>`); }))
+  ];
+  const who = { senior: TX('For a senior.', 'Dla seniora.'), wheelchair: TX('For a wheelchair user.', 'Dla osoby na wózku.') }[ptWho()] || TX('For your own list.', 'Dla Twojej listy.');
+  box.innerHTML = `${pt.shared ? `<div class="pt-sharebar"><span>${TX('Someone sent you these flats.', 'Ktoś wysłał Ci te mieszkania.')}</span><button type="button" class="pt-btn pri" data-act="keep">${TX('Save them here', 'Zapisz je u siebie')}</button><button type="button" class="pt-btn sec" data-act="mine">${TX('Show my saved', 'Pokaż moje zapisane')}</button></div>` : ''}
+    <div class="pt-ih"><div><h2>${TX('Compare saved flats', 'Porównaj zapisane mieszkania')}</h2><p>${who} ${TX('A green field wins its row. The price is judged against its neighbourhood.', 'Zielone pole wygrywa w swoim wierszu. Cena liczy się względem okolicy.')}</p></div>
+    <div class="pt-acts"><button type="button" class="pt-btn sec" data-act="add">${pic('plus')}${TX('Add a flat', 'Dodaj mieszkanie')}</button><button type="button" class="pt-btn sec" data-act="print">${pic('print')}${TX('Print', 'Drukuj')}</button><button type="button" class="pt-btn sec" data-act="send">${pic('send')}${TX('Send to family', 'Wyślij rodzinie')}</button></div></div>
+    <div class="pt-tblw"><div class="pt-tbl" role="table" style="--n:${n}"><div role="row"><div role="columnheader" class="lb"><span class="sr-only">${TX('Feature', 'Cecha')}</span></div>${head}</div>${R.join('')}</div></div>
+    <p class="pt-src">${TX('Saved only in this browser. Walks are estimates. Prices: Rejestr Cen Nieruchomości (GUGiK). Map: Esri, HERE, Garmin, © OpenStreetMap contributors.', 'Zapisane tylko w tej przeglądarce. Czasy pieszo to szacunek. Ceny: Rejestr Cen Nieruchomości (GUGiK). Mapa: Esri, HERE, Garmin, © autorzy OpenStreetMap.')}</p>`;
+  ptThumbs(box);
+}
+
+/* ---------- send to family: the flats and the list travel in the part after # (no server sees it) ---------- */
+async function ptSend(list) {
+  const base = JSON.parse(decodeURIComponent(stateToHash().slice(3)));
+  base.u = ptWho(); base.h = list.map(o => [+o.lat.toFixed(5), +o.lon.toFixed(5), o.nm, o.price || 0, o.m2 || 0, o.k === 'a' ? 'a' : 'f', o.url || '']);
+  const url = location.href.split(/[?#]/)[0] + '#c=' + encodeURIComponent(JSON.stringify(base));
+  try { await navigator.clipboard.writeText(url); ptToast(TX('Link copied. Paste it into a message to your family.', 'Link skopiowany. Wklej go w wiadomości do rodziny.')); }
+  catch (e) { window.prompt(TX('Copy this link:', 'Skopiuj ten link:'), url); }
+}
+function ptFromLink(o) {
+  if (PERSONAS[o.u]) { state.who = o.u; if (o.u !== 'other') { state.persona = o.u; } setLarge(o.u === 'senior'); renderPersonas(); }
+  const list = (Array.isArray(o.h) ? o.h : []).slice(0, PT_MAX).map(h => Array.isArray(h) ? ptClean({ lat: h[0], lon: h[1], nm: h[2], price: h[3], m2: h[4], k: h[5], url: h[6] }) : null).filter(x => x && districtOf(x.lat, x.lon));   // inside Warsaw; Turf may still be on its way
+  if (!list.length) return;
+  if (ptMQ.matches) {
+    if (list.length === 1 && list[0].k === 'f') { pt.flat = Object.assign({ q: list[0].nm }, list[0]); pt.tab = 'check'; ptInit(); $('#ptAddr').value = list[0].nm; $('#ptPrice').value = list[0].price ? zlFmt(list[0].price) : ''; $('#ptM2').value = list[0].m2 || ''; }
+    else { pt.shared = list; pt.tab = 'saved'; }
+    return;
+  }
+  const as = (x) => ({ lat: x.lat, lon: x.lon, name: [x.nm, districtOf(x.lat, x.lon)].filter(Boolean).join(', ') });
+  state.addr = as(list[0]); $('#addr').value = list[0].nm;
+  if (list[1]) { state.addrB = as(list[1]); $('#addrB').value = list[1].nm; $('#rowB').classList.remove('hidden'); $('#badgeA').classList.remove('hidden'); }
+}
+
+/* ---------- clicks ---------- */
+function ptInit() {
+  const have = document.getElementById('portal'); if (have) return have;
+  const el = ptBuild();
+  $('#ptBrand').onclick = () => showWelcome(true);
+  $('#ptLang').onclick = () => window.__setLang(TX('pl', 'en'));
+  $('#ptTour').onclick = () => { ptPops(null); if (window.__tour) window.__tour.start(); };
+  $('#ptForm').addEventListener('submit', e => { e.preventDefault(); ptCheck(); });
+  $('#ptPrice').addEventListener('blur', e => { const v = ptPriceIn(); if (v) e.target.value = zlFmt(v); });
+  $('#ptSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b && b.dataset.w !== ptWho()) choosePersona(b.dataset.w); });
+  const setV = (id, v) => {
+    if (id === 'ptBud') pt.budget = v >= 50000 ? v : null; if (id === 'ptSize') pt.size = v >= 12 && v <= 400 ? v : pt.size; if (id === 'ptSort') pt.sort = v;
+    pt.shown = 8; ptStore(); ptDraw(); ptPins(); const l = $('#ptList'); if (l) l.scrollTop = 0;
+  };
+  el.addEventListener('click', e => {
+    const t = e.target, q = (s) => t.closest(s); let b;
+    if ((b = q('[data-pop]'))) { ptPops(b.getAttribute('aria-expanded') === 'true' ? null : b.dataset.pop, b); return; }
+    if ((b = q('.pt-pop [data-v]'))) { const id = b.closest('.pt-pop').id, v = b.dataset.v; setV(id, id === 'ptSort' ? v : +v || null); ptPops(null); $(`[data-pop="${id}"]`).focus(); return; }
+    if ((b = q('#ptWho [data-persona]'))) { ptPops(null); $('#ptWhoBtn').focus(); return; }     // app.js picks the person
+    if ((b = q('[data-go]'))) { if (b.dataset.go === 'saved' && pt.shared && pt.tab === 'saved') pt.shared = null; ptGo(b.dataset.go); return; }
+    if ((b = q('[data-save]'))) { const a = pt.areas.find(x => x.id === b.dataset.save); if (a) { ptToggle({ k: 'a', lat: a.lat, lon: a.lon, nm: a.nm, m2: pt.size }); const on = pt.saved.some(s => ptId(s) === a.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); $('#ptSavedBtn span').textContent = TX('Saved', 'Zapisane') + (pt.saved.length ? ' ' + pt.saved.length : ''); $('#ptSavedBtn').classList.toggle('has', pt.saved.length > 0); } return; }
+    if (q('a')) return;
+    if ((b = q('.pt-card'))) { ptSelect(b.dataset.id, true); return; }
+    if (q('#ptMoreA')) { const n = pt.shown; pt.shown += 12; ptDraw(); const c = el.querySelectorAll('.pt-card h3 button')[n]; if (c) c.focus({ preventScroll: true }); return; }
+    if (q('#ptNoBud')) { setV('ptBud', null); return; }
+    if ((b = q('[data-idea2]'))) { const o = bestIdeas()[+b.dataset.idea2]; $('#ptAddr').value = o.text; ptCheck({ lat: o.lat, lon: o.lon, nm: o.text }); return; }
+    if ((b = q('[data-del]'))) { pt.saved.splice(+b.dataset.del, 1); ptStore(); ptDraw(); ptToast(TX('Removed from saved.', 'Usunięto z zapisanych.')); return; }
+    if ((b = q('[data-open]'))) { const o = ptList()[+b.dataset.open]; pt.flat = Object.assign({ q: o.nm }, o); $('#ptAddr').value = o.nm; $('#ptPrice').value = o.price ? zlFmt(o.price) : ''; $('#ptM2').value = o.m2 || ''; ptMsg(''); ptGo('check'); return; }
+    if ((b = q('[data-link]'))) { const i = +b.dataset.link, c = b.parentNode; c.innerHTML = `<form class="pt-lf" novalidate><input type="url" aria-label="${TX('Link to the listing', 'Link do ogłoszenia')}" placeholder="https://"><button class="pt-btn pri" type="submit">OK</button></form>`; const f = c.firstChild, inp = f.firstChild; inp.focus();
+      f.onsubmit = ev => { ev.preventDefault(); let v = inp.value.trim(); if (v && !/^https?:/i.test(v)) v = 'https://' + v; const u = ptUrl(v); if (!u || !/\./.test(new URL(u).hostname)) { ptToast(TX('This is not a link. Copy it from the address bar.', 'To nie jest link. Skopiuj go z paska adresu.')); return; } pt.saved[i].url = u; ptStore(); ptDraw(); }; return; }
+    if ((b = q('[data-act]')) && b.closest('#ptRepTop,#ptSaves')) {
+      const a = b.dataset.act;
+      if (a === 'save') { ptToggle(pt.flat); ptDraw(); }
+      if (a === 'send') ptSend(pt.tab === 'check' ? [pt.flat] : ptList());
+      if (a === 'print') window.print();
+      if (a === 'add') { pt.shared = null; pt.flat = null; ['#ptAddr', '#ptPrice', '#ptM2'].forEach(s => { $(s).value = ''; }); ptMsg(''); ptGo('check'); }
+      if (a === 'keep') { for (const o of pt.shared) if (pt.saved.length < PT_MAX && !pt.saved.some(s => ptId(s) === ptId(o))) pt.saved.push(o); pt.shared = null; ptStore(); ptDraw(); ptToast(TX('Saved on this computer.', 'Zapisano na tym komputerze.')); }
+      if (a === 'mine') { pt.shared = null; ptDraw(); }
+    }
+  });
+  el.addEventListener('change', e => { const p = e.target.closest('#ptBud,#ptSize'); if (p) setV(p.id, ptDigits(e.target.value)); });
+  el.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.closest('#ptBud,#ptSize') && e.target.tagName === 'INPUT') { const id = e.target.closest('.pt-pop').id; setV(id, ptDigits(e.target.value)); ptPops(null); $(`[data-pop="${id}"]`).focus(); } });
+  const cards = $('#ptCards'), lit = (e, on) => { const c = e.target.closest && e.target.closest('.pt-card'); if (!c || (e.relatedTarget && c.contains(e.relatedTarget))) return; const a = pt.areas.find(x => x.id === c.dataset.id); if (on) { if (a && a.p) lightArea(a.p, true); } else lightArea(null); };
+  cards.addEventListener('mouseover', e => lit(e, true)); cards.addEventListener('mouseout', e => lit(e, false));
+  document.addEventListener('click', e => { if (pt.on && e.target.isConnected && !e.target.closest('.pt-pop,[data-pop]')) ptPops(null); });
+  document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !pt.on) return; const b = document.querySelector('#portal [data-pop][aria-expanded=true]'); if (b) { ptPops(null); b.focus(); } });
+  return el;
+}
+let ptDark = false;
+window.addEventListener('beforeprint', () => { const d = document.documentElement.dataset; if (pt.on && d.theme === 'dark') { ptDark = true; d.theme = 'light'; } });
+window.addEventListener('afterprint', () => { if (ptDark) { ptDark = false; document.documentElement.dataset.theme = 'dark'; } });
+if (ptMQ.addEventListener) ptMQ.addEventListener('change', ptSync);
+window.__pt = { on: () => pt.on, go: (t) => ptGo(t), sync: ptSync, state: pt, pop: (id) => { const b = $(`#portal [data-pop="${id}"]`); if (b) ptPops(id, b); } };
+
+
 boot();
+if (state.who && !/[?&]start(=|&|$)/.test(location.search)) { pt.ready = true; ptSync(); }   // v76: somebody who was here before gets the computer page at once
 })();
 </script>
 
@@ -6679,6 +7437,16 @@ boot();
     { box: 'end', sheet: 'mini', h: 'Now choose who will live here',
       p: () => 'You go back to the start screen. Pick who the flat is for and the map adjusts to them.' },
   ];
+  // v76 (Stasiek): the computer page from 1024 px (portal.js) has its own steps; pt: the tab the step opens
+  const PT = [
+    { box: 'map', pt: 'find', h: 'These are the places where everything is close', p: ALL[0].p },
+    { el: () => [$('.pt-card')], pt: 'find', h: 'Areas shown like listings', p: () => 'The price of a flat, the minutes on foot and links to real listings. Click a card and the map shows it.' },
+    { el: () => [$('#ptBar')], pt: 'find', h: 'Budget, size and needs', p: () => 'Set what you can pay, how big the flat is and what must be close. The list and the map update right away.' },
+    { el: () => [$('#ptForm')], pt: 'check', h: 'Check a flat from a listing', p: () => 'Type the address, price and size. You will see if the area fits and if the price is fair.' },
+    { el: () => [$('#ptSavedBtn')], pt: 'check', h: 'Compare saved flats', p: () => 'Save flats and areas with the heart. Here you see them side by side and can send them to your family.' },
+    ALL[ALL.length - 1],
+  ];
+  const ptOn = () => !!(window.__pt && window.__pt.on());
   let STEPS = ALL, N = ALL.length;
   const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
   let ui = null, idx = 0, seq = 0, opener = null, inerted = [], rt = 0, busy = false, fromWelcome = false;
@@ -6696,7 +7464,7 @@ boot();
       const ok = await waitReady(20000); if (ok) await sleep(phone() ? 1300 : 1000);   // the map glides from all of Warsaw into the zone
     } else await waitReady(20000);
     busy = false; if (!ready()) return;
-    STEPS = ALL.filter(s => (!s.only || s.only === (phone() ? 'phone' : 'desk')) && (s.box !== 'end' || fromWelcome)); N = STEPS.length;   // v68; v73 (Stasiek, user): opened from the map, the guide has no 'back to the start screen' step
+    STEPS = (ptOn() ? PT : ALL).filter(s => (!s.only || s.only === (phone() ? 'phone' : 'desk')) && (s.box !== 'end' || fromWelcome)); N = STEPS.length;   // v68; v73 (Stasiek, user): opened from the map, the guide has no 'back to the start screen' step
     build(); go(0, true);
   }
 
@@ -6741,8 +7509,9 @@ boot();
     const txt = v => typeof v === 'function' ? v() : v;
     if (phone() && window.__sheetTo) window.__sheetTo(s.sheet);
     const dv0 = ($('#panel') || {}).dataset?.dv;
-    if (!phone() && window.__dvTo) window.__dvTo(s.dv || 'menu');   // v67: the computer panel is a menu; open the part this step frames
-    if (!phone() && s.el && document.documentElement.classList.contains('panel-off')) { const t = $('#panelTog'); if (t) t.click(); }
+    if (ptOn()) { if (s.pt) window.__pt.go(s.pt); }
+    else if (!phone() && window.__dvTo) window.__dvTo(s.dv || 'menu');   // v67: the computer panel is a menu; open the part this step frames
+    if (!phone() && !ptOn() && s.el && document.documentElement.classList.contains('panel-off')) { const t = $('#panelTog'); if (t) t.click(); }
     c.querySelector('#tourS').textContent = `Step ${i + 1} of ${N}`;
     c.querySelector('#tourH').textContent = txt(s.h);
     c.querySelector('#tourP').textContent = txt(s.p);
@@ -6779,6 +7548,7 @@ boot();
   function mapBox() {
     const W = innerWidth, H = innerHeight;
     if (phone()) { const top = 12, bottom = ui.card.getBoundingClientRect().top - 16; return { x: 12, y: top, w: W - 24, h: Math.max(80, bottom - top) }; }
+    if (ptOn()) { const q = $('#ptMap').getBoundingClientRect(); return { x: q.left + 16, y: q.top + 16, w: q.width - 96, h: q.height - 32 }; }
     const p = $('#panel'), off = document.documentElement.classList.contains('panel-off');
     const left = p && !off ? p.getBoundingClientRect().right + 24 : 24;
     return { x: left, y: 24, w: Math.max(200, W - 88 - left), h: H - 48 };
@@ -6830,7 +7600,8 @@ boot();
   function close() {
     if (!ui) return;
     seq++;
-    if (!phone() && window.__dvTo) window.__dvTo('menu');   // v68: a guide skipped halfway leaves the computer panel on its menu
+    if (ptOn()) window.__pt.go('find');
+    else if (!phone() && window.__dvTo) window.__dvTo('menu');   // v68: a guide skipped halfway leaves the computer panel on its menu
     document.removeEventListener('keydown', onKey, true); window.removeEventListener('resize', onResize); { const pn = $('#panel'); if (pn) pn.removeEventListener('scroll', onResize); }
     Object.values(ui).forEach(el => el.remove()); ui = null;
     inerted.forEach(el => { el.inert = false; }); inerted = [];
@@ -6861,6 +7632,7 @@ boot();
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('.skip'); if (!b) return;
     const to = b.dataset.skip;
+    if (window.__pt && window.__pt.on()) { if (to === 'addr') { window.__pt.go('check'); $('#ptAddr').focus(); } else { window.__pt.go('find'); window.__pt.pop('ptNear'); } return; }   // v76
     if (document.documentElement.classList.contains('panel-off') && $('#panelTog')) $('#panelTog').click();
     if (window.matchMedia('(max-width:767px)').matches && window.__sheetTo) window.__sheetTo(to === 'needs' ? 'full' : 'peek');
     else if (window.__dvTo) window.__dvTo(to === 'needs' ? 'cond' : 'addr');   // v67: the computer panel is a menu; open the part first
