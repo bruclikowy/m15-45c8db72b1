@@ -196,6 +196,7 @@
     'Show fewer areas': 'Pokaż mniej obszarów',
     'no price data': 'brak danych o cenach',
     'Distance': 'Odległość', 'Travel time': 'Czas dojazdu', 'Exactly': 'Dokładnie',
+    'Your own time': 'Własny czas', 'One minute less': 'Minuta mniej', 'One minute more': 'Minuta więcej',
     'walking distance': 'odległość pieszo', 'straight line': 'w linii prostej',
     'walking distance from this place': 'odległość pieszo od tego miejsca',
     'straight line from this place': 'w linii prostej od tego miejsca',
@@ -2384,6 +2385,25 @@
   @media (min-width:768px){.panel[data-dv="addr"] #addrIdeas{display:block}}
   #addrIdeas.on{display:block}
   
+  .leg-min,.leg-ed .leg-min{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;padding:3px;border-radius:14px;background:var(--fill)}
+  .leg-min .chip,.leg-ed .leg-min .chip{min-height:46px;padding:0 2px;border-radius:11px;background:transparent;color:var(--ink);font-weight:650;transition:background-color .25s var(--ease-out),color .2s ease,box-shadow .25s ease,transform .16s var(--ease-out)}
+  .leg-min .chip[aria-pressed=true]{color:var(--tint-ink);background:var(--tint);box-shadow:0 1px 3px rgba(0,0,0,.18);animation:legPick .32s var(--ease-out)}
+  @keyframes legPick{0%{transform:scale(.9)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+  @media (hover:hover) and (pointer:fine){.leg-min .chip:not([aria-pressed=true]):hover{background:var(--sheet)}}
+  .leg-min .chip:active{transform:scale(.94)}
+  .leg-own{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px;padding:5px 5px 5px 14px;border-radius:14px;background:var(--fill);transition:box-shadow .25s ease,background-color .25s ease}
+  .leg-own.on{background:var(--tint-soft);box-shadow:inset 0 0 0 2px var(--tint)}
+  .leg-own-l{font-size:var(--fs);font-weight:600;color:var(--ink);line-height:1.2}
+  .leg-step{display:flex;align-items:center;gap:4px;flex:none}
+  .leg-pm{position:relative;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:var(--sheet);color:var(--tint);box-shadow:0 1px 2px rgba(0,0,0,.14);cursor:pointer;transition:transform .16s var(--ease-out),opacity .2s ease}
+  .leg-pm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
+  .leg-pm:active:not(:disabled){transform:scale(.86)} .leg-pm:disabled{opacity:.35;cursor:default}
+  .leg-own .leg-mbox{width:84px;min-height:44px;padding:0 8px;background:var(--sheet);border-radius:12px}
+  .leg-own.on .leg-mbox input{color:var(--tint)}
+  .leg-own .leg-mbox input{animation:legPick .3s var(--ease-out)}
+  @media (max-width:420px){.leg-own{gap:6px;padding-left:12px} .leg-own .leg-mbox{width:68px;padding:0 4px} .leg-step{gap:3px}}
+  @media (prefers-reduced-motion:reduce){.leg-min .chip,.leg-own,.leg-pm,.leg-own .leg-mbox input{animation:none!important;transition:none!important}}
+  
   #portal[hidden]{display:none}
   html.pt .app>:is(.panel,.panel-tog){display:none!important}
   html.pt{--pw-off:16px}
@@ -2467,13 +2487,13 @@
 
   
   .pt-body{position:relative;min-height:0}
-  .pt-split{position:absolute;inset:0;display:grid;--lw:548px;grid-template-columns:var(--lw) minmax(0,1fr)}
-  html.large .pt-split{--lw:572px}
+  .pt-split{position:absolute;inset:0;display:grid;--lwf:548px;--lw:var(--lwf);grid-template-columns:var(--lw) minmax(0,1fr)}
+  html.large .pt-split{--lwf:572px}
   .folded .pt-split{--lw:0px!important}
   #portal.folded .pt-split .pt-list{display:none} .folded .pt-map{grid-column:1/-1}
   .pt-fold{position:absolute;z-index:3;left:calc(var(--lw) - 1px);top:50%;display:grid;place-items:center;width:34px;height:76px;margin-top:-38px;padding:0;border:1px solid var(--rule);border-left:0;border-radius:0 16px 16px 0;background:var(--sheet);color:var(--ink);box-shadow:6px 2px 16px -6px rgba(20,30,50,.35)}
   .pt-fold::after{content:"";position:absolute;inset:-6px -10px -6px 0}
-  .pt-fold .pi{stroke-width:2.6} .folded .pt-fold .pi{transform:rotate(180deg)}
+  .pt-fold .pi{stroke-width:2.6}
   .pt-backb{margin-bottom:16px}
   #portal:is([data-tab=check],[data-tab=saved]) .pt-split{display:none}
   .pt-list{position:relative;z-index:2;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:22px 24px 28px;background:var(--sheet);box-shadow:1px 0 0 var(--rule),12px 0 30px -18px rgba(20,30,50,.25)}
@@ -2624,13 +2644,141 @@
   .pt-toast.on{opacity:1;transform:translate(-50%,0)} [data-theme=dark] .pt-toast{background:#f4f5f7;color:#15171c}
 
   @media (max-width:1279px){
-    .pt-split,html.large .pt-split{--lw:440px}
+    .pt-split,html.large .pt-split{--lwf:440px}
     .pt-card{grid-template-columns:150px minmax(0,1fr);gap:14px}
     .pt-nav,.pt-fbar{padding:0 20px} .pt-brand{margin-right:10px} .pt-tab{padding:0 10px} .pt-tab[aria-current]::after{left:10px;right:10px}
     #portal[data-tab=check] .pt-check{grid-template-columns:330px minmax(0,1fr)}
     .pt-v2,.pt-low{grid-template-columns:minmax(0,1fr)}
   }
   @media (prefers-reduced-motion:reduce){.pt-toast{transition:none}}
+
+  
+  #portal{--spring:cubic-bezier(.34,1.56,.64,1)}
+  @keyframes ptRise{from{opacity:0;transform:translateY(14px)}}
+  @keyframes ptFade{from{opacity:0}}
+  @keyframes ptPop{from{opacity:0;transform:translateY(-8px) scale(.96)}}
+  @keyframes ptUl{from{transform:scaleX(0)}}
+  @keyframes ptBeat{0%{transform:scale(1)}35%{transform:scale(1.35)}65%{transform:scale(.9)}100%{transform:scale(1)}}
+  @keyframes ptRing{from{opacity:.75;transform:scale(.55)}to{opacity:0;transform:scale(1.55)}}
+  @keyframes ptPin{from{opacity:0;translate:0 12px;scale:.8}}
+  @keyframes ptPinOn{0%{scale:1}40%{scale:1.14}100%{scale:1}}
+  @keyframes ptWipe{from{clip-path:inset(-60px 100% -60px 0)}to{clip-path:inset(-60px 0 -60px 0)}}
+  @keyframes ptDot{from{opacity:0;scale:.2}}
+  @keyframes ptBump{0%{transform:scale(1)}40%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+  
+  #portal.fold-anim .pt-split{overflow:hidden}
+  #portal:not([data-tab=swap]).folded.fold-anim #ptList,#portal[data-tab=swap].folded.fold-anim #ptSwap{display:block;position:absolute;top:0;bottom:0;left:0;width:var(--lwf);transition:transform .52s var(--ease-drawer),opacity .52s ease}
+  #portal:not([data-tab=swap]).fold-anim.fold-out #ptList,#portal[data-tab=swap].fold-anim.fold-out #ptSwap{transform:translateX(-100%);opacity:.6}
+  #portal.fold-anim .pt-fold{left:calc(var(--lwf) - 1px);transition:transform .52s var(--ease-drawer)}
+  #portal.fold-anim.fold-out .pt-fold{transform:translateX(calc(-1 * var(--lwf)))}
+  #portal.fold-set :is(.pt-fold,.pt-list){transition:none!important}
+  .pt-fold .pi{transition:transform .5s var(--ease-drawer)} .folded .pt-fold .pi{transform:none} .pt-fold[aria-expanded=false] .pi{transform:rotate(180deg)}
+  @media (hover:hover) and (pointer:fine){.pt-fold{transition:width .2s var(--ease-out)} .pt-fold:hover{width:40px} .pt-fold:hover .pi{translate:-2px 0} .pt-fold[aria-expanded=false]:hover .pi{translate:2px 0}}
+
+  
+  .pt-times{gap:8px 16px}
+  .pt-time{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;font-size:15px} .pt-time>span:first-child{min-width:0;line-height:1.15}
+  .pt-time:last-child{animation:ptRise .35s var(--ease-out) backwards}
+  .pt-step{display:flex;align-items:center;flex:none;gap:2px;padding:3px;border-radius:22px;background:var(--fill)}
+  .pt-step button{position:relative;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:var(--sheet);color:var(--tint);box-shadow:0 1px 2px rgba(0,0,0,.14);transition:transform .16s var(--ease-out),opacity .2s}
+  .pt-step button::after{content:"";position:absolute;inset:-4px}
+  .pt-step button:active:not(:disabled){transform:scale(.86)} .pt-step button:disabled{opacity:.35;cursor:default}
+  .pt-step .pi{width:16px;height:16px;stroke-width:2.8}
+  .pt-step label{display:flex;align-items:baseline;gap:3px;padding:0 4px}
+  #portal .pt-step input{width:30px;height:34px;min-height:0;padding:0;border:0;border-radius:8px;background:none;box-shadow:none;color:var(--ink);font-family:inherit;font-size:18px;font-weight:750;text-align:center;-moz-appearance:textfield}
+  #portal .pt-step input:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
+  .pt-step input::-webkit-inner-spin-button,.pt-step input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+  .pt-step i{font-style:normal;font-size:14px;color:var(--ink-2)}
+  .pt-step.bump input{animation:ptBump .3s var(--ease-out)}
+  html.large .pt-step button{width:40px;height:40px} html.large #portal .pt-step input{width:34px;font-size:19px}
+  @media (max-height:820px){.pt-step button{width:32px;height:32px} #portal .pt-step input{height:30px}}
+
+  #portal .leg-min .chip{min-height:46px;height:auto;padding:0 2px;border-radius:11px;background:transparent;color:var(--ink);font-size:16px;font-weight:650;justify-content:center}
+  #portal .leg-min .chip[aria-pressed=true]{background:var(--tint);color:var(--tint-ink)}
+  html.large #portal .leg-min .chip{font-size:17px;min-height:50px}
+  @media (hover:hover) and (pointer:fine){#portal .leg-min .chip:not([aria-pressed=true]):hover{background:var(--sheet)}}
+
+  
+  #ptWho.open{display:flex;flex-direction:column}
+  .pt-whonote{order:2;margin-top:12px!important;font-size:15px;line-height:1.45;color:var(--ink-2)} html.large .pt-whonote{font-size:16.5px}
+
+  
+  .pt-clr{position:relative;display:grid;place-items:center;flex:none;width:32px;height:32px;margin-right:-6px;padding:0;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);transition:transform .25s var(--spring),opacity .2s,visibility .2s}
+  .pt-clr::after{content:"";position:absolute;inset:-6px}
+  .pt-clr .pi{width:15px;height:15px;stroke-width:2.8}
+  .pt-box input:placeholder-shown+.pt-clr{opacity:0;visibility:hidden;transform:scale(.5)}
+  @media (hover:hover) and (pointer:fine){.pt-clr:hover{background:var(--fill-2,var(--rule-2));color:var(--ink)}}
+
+  
+  
+  .pt-pop.open{animation:ptPop .26s var(--ease-out);transform-origin:top left} .pt-pop.right.open{transform-origin:top right}
+  .pt-pill,.pt-saved,.pt-btn,.pt-chips button,.pt-wish button,.pt-seg button,.pt-ideas button,.pt-opts button,.pt-ic,.pt-lang{transition:transform .16s var(--ease-out),background-color .2s ease,box-shadow .2s ease,color .2s ease}
+  .pt-pill:not(#ptWhoBtn)>.pi:last-child{transition:transform .3s var(--ease-out)} .pt-pill:not(#ptWhoBtn)[aria-expanded=true]>.pi:last-child,.pt-sort[aria-expanded=true] .pi{transform:rotate(180deg)}
+  .pt-sort .pi{transition:transform .3s var(--ease-out)}
+  .pt-fbar>*{animation:ptRise .45s var(--ease-out) backwards} .pt-fbar>:nth-child(2){animation-delay:.05s} .pt-fbar>:nth-child(3){animation-delay:.1s} .pt-fbar>:nth-child(4){animation-delay:.15s}
+  .pt-tab::after{transform-origin:center} .pt-tab[aria-current]::after{animation:ptUl .38s var(--ease-out)}
+  .pt-tab{transition:color .2s ease}
+  .pt-brand .logo-ic{transition:transform .6s var(--spring)}
+  @media (hover:hover) and (pointer:fine){
+    .pt-pill:not(#ptWhoBtn):hover{background:var(--paper)} [data-theme=dark] .pt-pill:not(#ptWhoBtn):hover{background:var(--sunk)}
+    #ptWhoBtn:hover{transform:translateY(-1px);box-shadow:0 6px 14px -6px rgba(20,30,50,.45)}
+    .pt-btn.pri:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 8px 20px -8px color-mix(in srgb,var(--tint) 70%,transparent)}
+    .pt-brand:hover .logo-ic{transform:rotate(-10deg) scale(1.08)}
+    .pt-saved:hover{background:var(--fill)}
+    .pt-ideas button:hover{transform:translateY(-2px);box-shadow:0 8px 18px -10px rgba(20,30,50,.35)}
+    .pt-chips button:not([aria-pressed=true]):hover,.pt-wish button:not([aria-pressed=true]):hover{background:var(--fill-2,var(--paper))}
+  }
+  .pt-chips button[aria-pressed=true],.pt-opts button[aria-pressed=true] .pi{animation:ptBump .32s var(--ease-out)}
+  .pt-wish button[aria-pressed=true] i{animation:ptBeat .42s var(--ease-out)}
+  .pt-wish i{transition:transform .2s var(--ease-out)}
+  
+  .pt-seg{position:relative;isolation:isolate}
+  .pt-seg::before{content:"";position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 16px) / 3);border-radius:11px;background:var(--sheet);box-shadow:0 1px 3px rgba(0,0,0,.16);transition:transform .38s var(--spring);opacity:0}
+  .pt-seg:has([aria-pressed=true])::before{opacity:1}
+  .pt-seg:has(button:nth-child(2)[aria-pressed=true])::before{transform:translateX(calc(100% + 4px))}
+  .pt-seg:has(button:nth-child(3)[aria-pressed=true])::before{transform:translateX(calc(200% + 8px))}
+  .pt-seg:has([aria-pressed=true]) button[aria-pressed=true]{background:none;box-shadow:none}
+  [data-theme=dark] .pt-seg::before{background:var(--fill-2,#3a3a3c)}
+
+  
+  #ptHead h2,#ptHead p{animation:ptFade .4s ease backwards} #ptHead p{animation-delay:.08s}
+  #ptCards>.pt-card,#ptCards>.pt-start{animation:ptRise .5s var(--ease-out) backwards}
+  #ptCards>.pt-card:nth-child(2){animation-delay:.05s} #ptCards>.pt-card:nth-child(3){animation-delay:.1s} #ptCards>.pt-card:nth-child(4){animation-delay:.15s}
+  #ptCards>.pt-card:nth-child(5){animation-delay:.2s} #ptCards>.pt-card:nth-child(6){animation-delay:.25s} #ptCards>.pt-card:nth-child(n+7){animation-delay:.3s}
+  .pt-card{transition:background-color .2s ease,box-shadow .25s ease}
+  .pt-tm{transition:transform .7s var(--ease-out)}
+  @media (hover:hover) and (pointer:fine){.pt-card:hover .pt-tm{transform:scale(1.06)} .pt-heart:hover{transform:scale(1.08)}}
+  .pt-heart{transition:transform .2s var(--spring)}
+  .pt-heart.on .pi,.pt-btn.on .pi,.pt-saved.bump .pi{animation:ptBeat .48s var(--ease-out)}
+  .pt-heart.on::after{content:"";position:absolute;inset:7px;border-radius:50%;border:2px solid #e0245e;opacity:0;animation:ptRing .55s ease-out}
+  .pt-none,.pt-empty,#ptRes{animation:ptFade .4s ease backwards}
+
+  
+  .pt-ppin.new>span,.pt-ppin.new>i{animation:ptPin .42s var(--ease-out) backwards}
+  .pt-ppin.new:nth-child(3n+2)>*{animation-delay:.05s} .pt-ppin.new:nth-child(3n)>*{animation-delay:.1s}
+  .pt-ppin.on>span,.pt-ppin.on>i{animation:ptPinOn .42s var(--ease-out)}
+  .pt-ppin>span{transition:translate .2s var(--ease-out),box-shadow .2s ease,background-color .2s ease} .pt-ppin>i{transition:translate .2s var(--ease-out),background-color .2s ease}
+  @media (hover:hover) and (pointer:fine){.pt-ppin:hover>span,.pt-ppin:hover>i{translate:0 -3px} .pt-ppin:hover>span{box-shadow:0 2px 4px rgba(0,0,0,.12),0 14px 24px -8px rgba(20,30,50,.45)}}
+  html.pt .leaflet-control-zoom a{transition:transform .15s var(--ease-out),background-color .2s} html.pt .leaflet-control-zoom a:active{transform:scale(.9)}
+
+  
+  #portal[data-tab=check] .pt-check>*,#portal[data-tab=saved] .pt-saves>*{animation:ptRise .5s var(--ease-out) backwards}
+  #portal[data-tab=check] .pt-check>.pt-rep{animation-delay:.07s}
+  #ptRepTop>*{animation:ptRise .5s var(--ease-out) backwards}
+  .pt-v2>*{animation:ptRise .5s var(--ease-out) .08s backwards} .pt-v2>:nth-child(2){animation-delay:.16s}
+  .pt-gauge .track{animation:ptWipe 1s var(--ease-out) .3s backwards}
+  .track .me{animation:ptDot .55s var(--spring) 1.05s backwards}
+  #ptRows li{animation:ptRise .45s var(--ease-out) backwards}
+  #ptRows li:nth-child(2){animation-delay:.06s} #ptRows li:nth-child(3){animation-delay:.12s} #ptRows li:nth-child(4){animation-delay:.18s} #ptRows li:nth-child(5){animation-delay:.24s} #ptRows li:nth-child(n+6){animation-delay:.3s}
+  .pt-tbl>div{animation:ptFade .45s ease backwards} .pt-tbl>div:nth-child(2){animation-delay:.05s} .pt-tbl>div:nth-child(3){animation-delay:.1s} .pt-tbl>div:nth-child(n+4){animation-delay:.15s}
+  .pt-tbl .best{animation:ptDot .5s var(--spring) .45s backwards}
+  .pt-note{animation:ptRise .3s var(--ease-out)}
+  .pt-toast{transition:opacity .25s ease,transform .5s var(--spring)}
+
+  @media (prefers-reduced-motion:reduce){
+    #portal *,#portal *::before,#portal *::after,.pt-ppin>*,html.pt .leaflet-control-zoom a{animation:none!important;transition:none!important}
+  }
 
   
   @media print{
@@ -3147,6 +3295,31 @@ let sheetState = 'peek';                            // phone bottom sheet: 'mini
 
 /* ---------- map + basemap with automatic fallback ---------- */
 const map = L.map('map', AREA ? { preferCanvas: true, maxBoundsViscosity: 0, zoomSnap: 0, zoomDelta: 0.5, wheelPxPerZoomLevel: 80, wheelDebounceTime: 20 } : { preferCanvas: true, zoomSnap: 0.25 });
+if (AREA) (function smoothWheel() {
+  map.scrollWheelZoom.disable();
+  const calm = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  let goal = null, at = null, raf = 0, idle = 0, moving = false;
+  const end = () => { idle = 0; if (raf) return; goal = null; if (moving) { moving = false; map._moveEnd(true); } };
+  const step = () => {
+    raf = 0; if (goal == null || !at) return;
+    const z = map.getZoom(), d = goal - z, nz = Math.abs(d) < 0.004 || calm.matches ? goal : z + d * 0.22;
+    const ll = map.containerPointToLatLng(at), c = map.unproject(map.project(ll, nz).subtract(at.subtract(map.getSize().divideBy(2))), nz);
+    if (!moving) { map._moveStart(true, false); moving = true; }
+    map._move(c, nz);
+    if (nz !== goal) raf = requestAnimationFrame(step); else if (!idle) idle = setTimeout(end, 140);
+  };
+  map.getContainer().addEventListener('wheel', (e) => {
+    if (!map._loaded || e.target.closest('.leaflet-control,.spot-card,.leaflet-popup')) return;
+    e.preventDefault();
+    const px = e.deltaY * (e.deltaMode === 1 ? 20 : e.deltaMode === 2 ? 400 : 1);
+    const dz = Math.max(-1, Math.min(1, -px * (e.ctrlKey ? 0.012 : 0.0045)));   // a pinch (ctrl + wheel) sends small steps
+    if (goal == null) { map.stop(); goal = map.getZoom(); }
+    goal = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), goal + dz));
+    at = map.mouseEventToContainerPoint(e);
+    clearTimeout(idle); idle = 0;
+    if (!raf) raf = requestAnimationFrame(step);
+  }, { passive: false });
+})();
 function snapFit(bounds, pad) {
   const tl = L.point(pad.paddingTopLeft || [0, 0]), br = L.point(pad.paddingBottomRight || [0, 0]);
   let z = Math.floor(map.getBoundsZoom(bounds, false, tl.add(br)) * 4) / 4; z = Math.min(map.getMaxZoom(), Math.max(map.getMinZoom(), z));
@@ -5985,7 +6158,7 @@ function valText(f) {
   if (!isPin && state.walk) return `<span>${walkMin(f.radius)} min</span><small>walk, ${fmtM(f.radius)}</small>`;   // v45: the row says 7 min
   return fmtM(f.radius);
 }
-const MIN_CHOICES = [5, 10, 15];
+const MIN_CHOICES = [5, 10, 15, 20];   // v80 (Emil): four quick choices, and below them your own time with − and +
 const shownMin = new Map();                          // v46: the minutes each wish row showed last, so a change counts up or down
 function countMin(el, from, to) {
   if (!el || from === to || calmMQ.matches) return;
@@ -6003,9 +6176,10 @@ function setMinutes(f, m) {
   f.radius = state.walk ? m * pace() : Math.round(m * pace() / DETOUR);
 }
 function minPicker(f, name) {
-  const cur = minutesOf(f);
-  return `<div class="leg-min" role="group" aria-label="${esc(name)}: how many minutes on foot">${MIN_CHOICES.map(m =>
-    `<button type="button" class="chip" data-act="min" data-m="${m}" aria-pressed="${cur === m}">${m} min</button>`).join('')}<label class="leg-mbox"><input type="number" inputmode="numeric" min="1" max="${minMax()}" step="1" value="${cur}" data-act="mins" aria-label="${esc(name)}: exact minutes on foot"><span>min</span></label></div>`;
+  const cur = minutesOf(f), top = minMax(), own = !MIN_CHOICES.includes(cur);
+  return `<div class="leg-min" role="group" aria-label="${esc(name)}: how many minutes on foot">${MIN_CHOICES.filter(m => m <= top).map(m =>
+    `<button type="button" class="chip" data-act="min" data-m="${m}" aria-pressed="${cur === m}">${m} min</button>`).join('')}</div>
+    <div class="leg-own${own ? ' on' : ''}"><span class="leg-own-l">Your own time</span><div class="leg-step"><button type="button" class="leg-pm" data-act="step" data-d="-1" aria-label="One minute less"${cur <= 1 ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button><label class="leg-mbox"><input type="number" inputmode="numeric" min="1" max="${top}" step="1" value="${cur}" data-act="mins" aria-label="${esc(name)}: exact minutes on foot"><span>min</span></label><button type="button" class="leg-pm" data-act="step" data-d="1" aria-label="One minute more"${cur >= top ? ' disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg></button></div></div>`;
 }
 function capText(f) {
   const isPin = f.cat === 'pin';
@@ -6516,7 +6690,7 @@ function initUI() {
   setPlanGrid(state.planGrid);
   renderPersonas(); renderFilters();
 
-  $('#personas').addEventListener('click', e => { const b = e.target.closest('[data-persona]'); if (b) { choosePersona(b.dataset.persona); whoMenu(false); } });
+  $('#personas').addEventListener('click', e => { const b = e.target.closest('[data-persona]'); if (b) { if (pt.on) ptPerson(b.dataset.persona); else choosePersona(b.dataset.persona); whoMenu(false); } });   // v80: on the computer the person keeps the list (portal.js ptPerson)
   const whoMenu = (on) => { $('#panel').classList.toggle('who-open', on); $('#whoPill').setAttribute('aria-expanded', String(on)); };
   $('#whoPill').onclick = () => whoMenu(!$('#panel').classList.contains('who-open'));
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#panel').classList.contains('who-open')) { whoMenu(false); $('#whoPill').focus(); } });
@@ -6633,6 +6807,10 @@ function initUI() {
     if (btn.dataset.act === 'tog') { const on = !row.classList.contains('open'); row.classList.toggle('open', on); btn.setAttribute('aria-expanded', String(on)); if (on) openWish.add(+row.dataset.id); else openWish.delete(+row.dataset.id); return; }
     if (btn.dataset.act === 'del' && f) removeFilter(f);
     if (btn.dataset.act === 'min' && f) { setMinutes(f, +btn.dataset.m); touched(); renderFilters(); schedule(); }
+    if (btn.dataset.act === 'step' && f) {   // v80 (Emil): − and + one minute; the focus stays on the same button for the next press
+      setMinutes(f, minutesOf(f) + +btn.dataset.d); touched(); renderFilters(); schedule();
+      const nb = document.querySelector(`.leg[data-id="${f.id}"] [data-act=step][data-d="${btn.dataset.d}"]`); if (nb) (nb.disabled ? nb.parentNode.querySelector('input') : nb).focus({ preventScroll: true });
+    }
   });
 
   $('#pois').addEventListener('click', e => {
@@ -6697,7 +6875,7 @@ const PI = {
   ext: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>', search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.6-4.6"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/>', send: '<path d="M12 15V3.5M7.5 8L12 3.5 16.5 8"/><path d="M5 12.5v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',
   print: '<path d="M7 8V3.5h10V8"/><rect x="3.5" y="8" width="17" height="9" rx="2"/><path d="M7 14h10v6.5H7z"/>', plus: '<path d="M12 5v14M5 12h14"/>',
-  star: '<path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  minus: '<path d="M5 12h14"/>', star: '<path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/>', check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
   more: '<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>', play: '<circle cx="12" cy="12" r="9"/><path d="M10 8.6v6.8l5.6-3.4z"/>',
   senior: '<circle cx="11" cy="4.3" r="2"/><path d="M11 7.5v6l-2.6 7M11 13.5l2.6 7M8 11.2l3-2.2 3.2 2.6M17.2 10.3v10.4"/>', wheelchair: '<circle cx="10" cy="4.2" r="1.8"/><path d="M10 7.5v6h5.5l2.5 5.5M10 10h5"/><path d="M7.5 11.2a5 5 0 1 0 6.6 6.4"/>',
   other: '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'
@@ -6765,7 +6943,7 @@ function ptBuild() {
       <form class="pt-form" id="ptForm" autocomplete="off" novalidate translate="no">
         <h2>${TX('Check a listing', 'Sprawdź ogłoszenie')}</h2>
         <p>${TX('Copy the details from the listing. Only the address goes to the OpenStreetMap search; the rest is worked out in your browser.', 'Przepisz dane z ogłoszenia. Do wyszukiwarki OpenStreetMap idzie tylko adres, reszta liczy się w przeglądarce.')}</p>
-        <label class="pt-in">${TX('Address', 'Adres')}<span class="pt-box">${pic('search')}<input id="ptAddr" type="text" maxlength="120" enterkeyhint="search" placeholder="${TX('e.g. Puławska 15', 'np. Puławska 15')}"></span></label>
+        <label class="pt-in">${TX('Address', 'Adres')}<span class="pt-box">${pic('search')}<input id="ptAddr" type="text" maxlength="120" enterkeyhint="search" placeholder="${TX('e.g. Puławska 15', 'np. Puławska 15')}"><button type="button" class="pt-clr" id="ptAddrX" aria-label="${TX('Clear the address', 'Wyczyść adres')}" title="${TX('Clear the address', 'Wyczyść adres')}">${pic('x')}</button></span></label>
         <div class="pt-in2"><label class="pt-in">${TX('Price', 'Cena')}<span class="pt-box"><input id="ptPrice" type="text" inputmode="numeric" maxlength="12" placeholder="899 000"><i>zł</i></span></label>
         <label class="pt-in">${TX('Size', 'Metraż')}<span class="pt-box"><input id="ptM2" type="text" inputmode="decimal" maxlength="6" placeholder="52"><i>m²</i></span></label></div>
         <div class="pt-in" role="group" aria-labelledby="ptForL"><span id="ptForL">${TX('For whom', 'Dla kogo')}</span><div class="pt-seg" id="ptSeg">${[['senior', 'Senior'], ['wheelchair', TX('Wheelchair', 'Na wózku')], ['other', TX('Other', 'Inne')]].map(([k, t]) => `<button type="button" data-w="${k}">${t}</button>`).join('')}</div></div>
@@ -6777,7 +6955,7 @@ function ptBuild() {
     </section>
     <section class="pt-page pt-saves" id="ptSaves" translate="no" aria-label="${TX('Saved', 'Zapisane')}"></section>
   </div>
-  <div class="pt-pop" id="ptWho"></div>
+  <div class="pt-pop" id="ptWho"><p class="pt-whonote" translate="no">${TX('Your list of places stays. Senior: larger text and buttons, a slower walk. Wheelchair: only places with a step-free entrance.', 'Lista miejsc zostaje. Senior: większy tekst i przyciski, wolniejszy krok. Na wózku: tylko miejsca bez schodów.')}</p></div>
   <div class="pt-pop" id="ptBud" translate="no"></div>
   <div class="pt-pop" id="ptSize" translate="no"></div>
   <div class="pt-pop wide" id="ptNear"></div>
@@ -6808,12 +6986,30 @@ function ptSync() {
 }
 
 /* ---------- tabs, popovers, toast ---------- */
+let ptFoldT = 0;
 function ptFold(off) {
   const el = $('#portal'), b = $('#ptFold'); if (!el) return;
-  pt.off = off; el.classList.toggle('folded', off); ptStore();
+  const anim = pt.on && el.classList.contains('folded') !== off && !calmMQ.matches;
+  pt.off = off; ptStore();
   const t = off ? TX('Show the list', 'Pokaż listę') : TX('Hide the list', 'Schowaj listę');
   b.setAttribute('aria-expanded', String(!off)); b.setAttribute('aria-label', t); b.title = t;
-  if (pt.on) { try { map.invalidateSize({ animate: false, pan: true }); } catch (e) { /* ignore */ } ptPins(); }
+  clearTimeout(ptFoldT); el.classList.remove('fold-anim', 'fold-out');
+  const still = (fn) => {   // change the layout, then put the city back where it was on the screen
+    const m = $('#map'), x0 = m ? m.getBoundingClientRect().left : 0; fn(); if (!pt.on || !m) return;
+    try { map.invalidateSize({ animate: false, pan: false }); const dx = Math.round(m.getBoundingClientRect().left - x0); if (dx) map.panBy([dx, 0], { animate: false }); } catch (e) { /* ignore */ }
+  };
+  const flush = () => void el.offsetWidth;                   // the start position is drawn before the class that moves the list
+  if (!anim) still(() => el.classList.toggle('folded', off));
+  else if (off) {
+    still(() => el.classList.add('folded', 'fold-anim'));   // full-width map now; the list still lies over its left part
+    flush(); el.classList.add('fold-out');
+    ptFoldT = setTimeout(() => { el.classList.remove('fold-anim', 'fold-out'); ptPins(); }, 560);
+  } else {
+    el.classList.add('fold-anim', 'fold-out', 'fold-set');   // the list and the button wait behind the left edge, over the full-width map
+    flush(); el.classList.remove('fold-out', 'fold-set');
+    ptFoldT = setTimeout(() => { still(() => el.classList.remove('folded', 'fold-anim')); ptPins(); }, 560);
+  }
+  if (pt.on) ptPins();
 }
 function ptGo(t, quiet) {
   if (!['find', 'check', 'swap', 'saved'].includes(t)) t = 'find';
@@ -6915,13 +7111,17 @@ function ptStart(box) {
     <div class="pt-in2"><label class="pt-in">${TX('Price up to', 'Cena do')}<span class="pt-box"><input name="b" type="text" inputmode="numeric" maxlength="12" value="${esc(d.b)}" placeholder="${TX('any', 'dowolna')}"><i>zł</i></span></label><label class="pt-in">${TX('Size', 'Metraż')}<span class="pt-box"><input name="m" type="text" inputmode="numeric" maxlength="3" value="${esc(d.m)}"><i>m²</i></span></label></div>
     <div class="pt-go"><div role="status" aria-live="polite"></div><button class="pt-btn pri" type="submit">${TX('Show the areas', 'Pokaż okolice')}</button></div></form>`;
   const f = box.firstElementChild, say = (s) => { f.querySelector('[role=status]').innerHTML = s ? `<div class="pt-note">${s}</div>` : ''; };
-  const times = () => { const w = d.c.filter(c => c !== 'quiet'); f.querySelector('.pt-times').innerHTML = w.length ? w.map(c => `<label><span>${esc(nm[c])}</span><select data-t="${c}">${[3, 5, 7, 10, 12, 15, 20, 25].map(v => `<option value="${v}"${v === (d.t[c] || 10) ? ' selected' : ''}>${v} min</option>`).join('')}</select></label>`).join('') : `<p>${TX('Choose places above, then set the minutes for each one.', 'Zaznacz miejsca wyżej, a tu ustawisz minuty dla każdego.')}</p>`; };
-  times(); f.onchange = (e) => { if (e.target.dataset.t) d.t[e.target.dataset.t] = +e.target.value; };
+  const top = () => Math.min(30, minMax()), fit = (v) => Math.max(1, Math.min(top(), Math.round(+v) || 10));
+  const stepper = (c) => { const v = d.t[c] || 10, n = esc(nm[c]); return `<div class="pt-time"><span>${n}</span><span class="pt-step"><button type="button" data-ts="${c}" data-d="-1" aria-label="${TX('One minute less', 'Minuta mniej')}: ${n}"${v <= 1 ? ' disabled' : ''}>${pic('minus')}</button><label><input type="number" inputmode="numeric" min="1" max="${top()}" step="1" value="${v}" data-t="${c}" aria-label="${n}: ${TX('minutes on foot', 'minuty pieszo')}"><i>min</i></label><button type="button" data-ts="${c}" data-d="1" aria-label="${TX('One minute more', 'Minuta więcej')}: ${n}"${v >= top() ? ' disabled' : ''}>${pic('plus')}</button></span></div>`; };
+  const times = () => { const w = d.c.filter(c => c !== 'quiet'); f.querySelector('.pt-times').innerHTML = w.length ? w.map(stepper).join('') : `<p>${TX('Choose places above, then set the minutes for each one.', 'Zaznacz miejsca wyżej, a tu ustawisz minuty dla każdego.')}</p>`; };
+  const setT = (c, v) => { v = fit(v); d.t[c] = v; const i = f.querySelector(`input[data-t="${c}"]`); if (!i) return; i.value = v; const s = i.closest('.pt-step'); s.querySelector('[data-d="-1"]').disabled = v <= 1; s.querySelector('[data-d="1"]').disabled = v >= top(); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); };
+  times(); f.onchange = (e) => { if (e.target.dataset.t) setT(e.target.dataset.t, e.target.value); };
   f.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.ts) { setT(b.dataset.ts, (d.t[b.dataset.ts] || 10) + +b.dataset.d); if (b.disabled) b.parentNode.querySelector('input').focus({ preventScroll: true }); return; }
     if (b.dataset.w) { const i = d.c.indexOf(b.dataset.w); if (i < 0) d.c.push(b.dataset.w); else d.c.splice(i, 1); b.setAttribute('aria-pressed', String(i < 0)); times(); say(''); }
   };
-  f.oninput = (e) => { if (e.target.name) d[e.target.name] = e.target.value; };
+  f.oninput = (e) => { if (e.target.name) d[e.target.name] = e.target.value; if (e.target.dataset.t && e.target.value !== '') d.t[e.target.dataset.t] = fit(e.target.value); };
   f.onsubmit = (e) => {
     e.preventDefault(); const b = ptZl(d.b), m = ptDigits(d.m);
     if (!d.c.length) { say(TX('Choose at least one thing that must be close.', 'Wybierz przynajmniej jedną rzecz, która ma być blisko.')); return; }
@@ -6932,6 +7132,19 @@ function ptStart(box) {
     state.filters = d.c.map(c => newFilter(c, c === 'quiet' ? DEFAULT_R.quiet : r(c)));
     touched(); renderFilters(); clearResultsNow(); schedule(0); ptDraw(); $('#ptList').scrollTop = 0;
   };
+}
+function ptPerson(k) {
+  const p = PERSONAS[k]; if (!p) return;
+  if (!state.filters.length) { choosePersona(k); ptDraw(); return; }
+  const mins = state.filters.map(f => byMin(f) ? minutesOf(f) : null);
+  state.who = k; state.persona = k; setLarge(k === 'senior'); savePrefs();
+  state.wheel = p.wheel; syncOptions();
+  state.filters.forEach((f, i) => { if (mins[i] != null) setMinutes(f, mins[i]); });
+  renderPersonas(); renderFilters(); clearResultsNow(); schedule(0); ptDraw();
+  if (document.querySelector('#ptWho.open')) { ptPops(null); $('#ptWhoBtn').focus(); }   // the list of persons was drawn again under the click
+  ptToast({ senior: TX('Senior: larger text and buttons, a slower walk. Your list stays.', 'Senior: większy tekst i przyciski, wolniejszy krok. Lista miejsc zostaje.'),
+    wheelchair: TX('Wheelchair: only places with a step-free entrance. Your list stays.', 'Na wózku: tylko miejsca bez schodów. Lista miejsc zostaje.'),
+    other: TX('Own choice: usual text, every place. Your list stays.', 'Własny wybór: zwykły tekst, wszystkie miejsca. Lista miejsc zostaje.') }[k]);
 }
 function ptFind() {
   const head = $('#ptHead'), box = $('#ptCards'), res = $('#ptRes'), form = !state.filters.length;
@@ -6964,20 +7177,23 @@ function ptSelect(id, fly) {
 /* price pills on the map: the chosen area first, then the cards, then the largest; a pill that would cover another one waits for a closer zoom */
 map.createPane('price').style.zIndex = 640;
 const gPrice = L.layerGroup().addTo(map);
+let ptSeen = new Set();
 function ptPins() {
   gPrice.clearLayers(); if (!pt.on || pt.tab !== 'find' || !pt.areas.length) return;
   const list = ptFiltered().filter(a => a.pm2), big = new Set(list.slice().sort((a, b) => b.a - a.a).slice(0, 3).map(a => a.id));
   const order = list.map((a, i) => ({ a, w: a.id === pt.sel ? -2 : big.has(a.id) ? -1 : i < 8 ? 0 : 1, i })).sort((x, y) => x.w - y.w || y.a.a - x.a.a);
-  const used = [], size = map.getSize();
+  const used = [], size = map.getSize(), now = new Set();   // v80: a pill that was not there before rises in (portal.css .pt-ppin.new)
   for (const { a } of order) {
     const lg = big.has(a.id) || a.id === pt.sel, w = lg ? 128 : 78, h = lg ? 48 : 40, q = map.latLngToContainerPoint([a.lat, a.lon]);
     if (q.x < -w || q.y < 0 || q.x > size.x + w || q.y > size.y + h) continue;
     const r = [q.x - w / 2 - 4, q.y - h - 4, q.x + w / 2 + 4, q.y + 4];
     if (used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) continue;
     used.push(r); if (used.length > 24) break;
+    now.add(a.id);
     L.marker([a.lat, a.lon], { pane: 'price', keyboard: false, zIndexOffset: a.id === pt.sel ? 900 : 0, bubblingMouseEvents: false, title: a.nm,
-      icon: L.divIcon({ className: 'pt-ppin' + (lg ? '' : ' sm') + (a.id === pt.sel ? ' on' : ''), iconSize: null, html: `<span>${lg ? zlFmt(a.pm2) + ' zł/m²' : ptK(a.pm2)}</span><i></i>` }) }).on('click', () => ptSelect(a.id, true)).addTo(gPrice);
+      icon: L.divIcon({ className: 'pt-ppin' + (lg ? '' : ' sm') + (a.id === pt.sel ? ' on' : '') + (ptSeen.has(a.id) ? '' : ' new'), iconSize: null, html: `<span>${lg ? zlFmt(a.pm2) + ' zł/m²' : ptK(a.pm2)}</span><i></i>` }) }).on('click', () => ptSelect(a.id, true)).addTo(gPrice);
   }
+  ptSeen = now;
 }
 map.on('moveend zoomend resize', () => { if (pt.on) ptPins(); });
 
@@ -7167,7 +7383,8 @@ function ptInit() {
   $('#ptTour').onclick = () => { ptPops(null); if (window.__tour) window.__tour.start(); };
   $('#ptForm').addEventListener('submit', e => { e.preventDefault(); ptCheck(); });
   $('#ptPrice').addEventListener('blur', e => { const v = ptPriceIn(); if (v) e.target.value = zlFmt(v); });
-  $('#ptSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b && b.dataset.w !== ptWho()) choosePersona(b.dataset.w); });
+  $('#ptSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b && b.dataset.w !== ptWho()) ptPerson(b.dataset.w); });
+  $('#ptAddrX').onclick = () => { const i = $('#ptAddr'); i.value = ''; ptMsg(''); i.focus(); };   // v80 (user): the x empties the address
   const setV = (id, v) => {
     if (id === 'ptBud') pt.budget = v >= 50000 ? v : null; if (id === 'ptSize') pt.size = v >= 12 && v <= 400 ? v : pt.size; if (id === 'ptSort') pt.sort = v;
     pt.shown = 8; ptStore(); ptDraw(); ptPins(); const l = $('#ptList'); if (l) l.scrollTop = 0;
@@ -7180,7 +7397,7 @@ function ptInit() {
     if ((b = q('[data-go]'))) { 
       if (b.dataset.go === 'saved' && pt.tab === 'saved') { if (pt.shared) { pt.shared = null; ptDraw(); } else ptGo(pt.back || 'find'); return; }   // v77: the Saved button also closes Saved
       ptGo(b.dataset.go); return; }
-    if ((b = q('[data-save]'))) { const a = pt.areas.find(x => x.id === b.dataset.save); if (a) { ptToggle({ k: 'a', lat: a.lat, lon: a.lon, nm: a.nm, m2: pt.size }); const on = pt.saved.some(s => ptId(s) === a.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); $('#ptSavedBtn span').textContent = TX('Saved', 'Zapisane') + (pt.saved.length ? ' ' + pt.saved.length : ''); $('#ptSavedBtn').classList.toggle('has', pt.saved.length > 0); } return; }
+    if ((b = q('[data-save]'))) { const a = pt.areas.find(x => x.id === b.dataset.save); if (a) { ptToggle({ k: 'a', lat: a.lat, lon: a.lon, nm: a.nm, m2: pt.size }); const on = pt.saved.some(s => ptId(s) === a.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); $('#ptSavedBtn span').textContent = TX('Saved', 'Zapisane') + (pt.saved.length ? ' ' + pt.saved.length : ''); const sb = $('#ptSavedBtn'); sb.classList.toggle('has', pt.saved.length > 0); sb.classList.remove('bump'); void sb.offsetWidth; sb.classList.add('bump'); } return; }
     if (q('a')) return;
     if ((b = q('.pt-card'))) { ptSelect(b.dataset.id, true); return; }
     if (q('#ptMoreA')) { const n = pt.shown; pt.shown += 12; ptDraw(); const c = el.querySelectorAll('.pt-card h3 button')[n]; if (c) c.focus({ preventScroll: true }); return; }
