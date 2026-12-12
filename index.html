@@ -249,7 +249,10 @@
     'Met': 'Spełnione', 'Not met': 'Niespełnione', 'Missing': 'Brakuje', 'Missing:': 'Brakuje:',
     '(no price known here)': '(brak ceny w tym miejscu)', '(none in the data)': '(brak w danych)',
     'on foot': 'pieszo', 'sales nearby': 'transakcji w pobliżu', 'at least': 'co najmniej',
-    'This spot': 'To miejsce', 'Close': 'Zamknij', 'Address': 'Adres', 'dismiss': 'zamknij',   // v81 (Emil): the error bar's button was still English
+    'This spot': 'To miejsce', 'Close': 'Zamknij', 'Check this spot': 'Sprawdź to miejsce', 'Save': 'Zapisz', 'Show where I am': 'Pokaż, gdzie jestem',   // v82
+    'This browser cannot share your location.': 'Ta przeglądarka nie podaje położenia.', 'You are outside the area this map covers.': 'Jesteś poza obszarem, który obejmuje ta mapa.',
+    'Location is blocked for this page. You can allow it in the browser settings.': 'Położenie jest zablokowane dla tej strony. Możesz je włączyć w ustawieniach przeglądarki.',
+    'Your location could not be found. Try again in a moment.': 'Nie udało się ustalić położenia. Spróbuj za chwilę.', 'Address': 'Adres', 'dismiss': 'zamknij',   // v81 (Emil): the error bar's button was still English
     'The verdict uses exact distances; the drawn zone is made of tiles, so spots right at its border can differ by one tile.': 'Ocena używa dokładnych odległości; narysowany obszar składa się z kafelków, więc miejsca tuż przy granicy mogą się różnić o jeden kafelek.',
     'This spot is within one tile of the zone border, so the map and this exact check can disagree.': 'To miejsce leży o jeden kafelek od granicy obszaru, więc mapa i ta dokładna ocena mogą się różnić.',
     'Distances are exact, taken from the OpenStreetMap places loaded in this page.': 'Odległości są dokładne, liczone do miejsc z OpenStreetMap wczytanych na tej stronie.',
@@ -2424,6 +2427,46 @@
   .spot-x:active{transform:scale(.92)}
   @media (prefers-reduced-motion:reduce){.wcard::after,.spot-x{transition:none}}
   
+
+  
+  
+  .spot-card .sp-t{margin:2px 0 2px;padding:0;font-size:clamp(22px,calc(var(--fs-big) + 2px),27px);font-weight:750;line-height:1.15;letter-spacing:-.012em;color:var(--ink);text-wrap:balance;text-transform:none;border:0}
+  .spot-card .sp-d{margin:0;font-size:15.5px;line-height:1.35;color:var(--ink-2)}
+  .spot-card .sp-v{margin:6px 0 0;font-size:17px;font-weight:650;line-height:1.3}
+  .spot-card .sp-v i{margin-top:4px}
+  .sp-acts{clear:right;display:flex;gap:8px;margin:14px 0 8px}
+  .sp-a{flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border:0;border-radius:23px;font:inherit;font-size:16px;font-weight:650;line-height:1.15;color:var(--tint);background:var(--tint-soft);cursor:pointer;transition:transform .16s var(--ease-out),filter .2s ease}
+  .sp-a.pri{flex:1 0 auto;color:var(--tint-ink);background:var(--tint)}
+  .sp-a{flex:none;gap:7px;padding:0 14px;font-size:15.5px;white-space:nowrap}
+  .sp-a svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+  .sp-a.on{color:#e0245e;background:color-mix(in srgb,#e0245e 12%,transparent)} .sp-a.on svg{fill:currentColor}
+  .sp-a:active{transform:scale(.96)}
+  @media (hover:hover) and (pointer:fine){.sp-a:hover{filter:brightness(.96)} [data-theme=dark] .sp-a:hover{filter:brightness(1.12)}}
+  .spot-card .spot-x{font-size:23px;font-weight:500;color:var(--ink-2);background:radial-gradient(circle,var(--fill-2) 15px,transparent 15.5px)!important;border:0!important;box-shadow:none!important}
+  @media (hover:hover) and (pointer:fine){.spot-card .spot-x:hover{color:var(--ink);background:radial-gradient(circle,var(--fill-2) 17px,transparent 17.5px)!important}}
+  @media (max-width:767px){
+    .spot-card{top:auto;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-height:min(64dvh,calc(100dvh - 130px));padding:24px 18px 12px;border:0;border-radius:28px!important;
+               box-shadow:0 0 0 1px var(--rule),0 -6px 34px -8px rgba(17,18,20,.3);animation:sheet-up 380ms var(--ease-out) both;transition:transform 240ms var(--ease-out)}
+    .spot-card::before{content:"";position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--rule-2)}
+    .spot-card .spot-x{width:44px;height:44px;margin:-10px -8px 0 6px;padding:0 0 2px}
+  }
+  @keyframes sheet-up{from{transform:translateY(calc(100% + 24px))}}
+  @media (prefers-reduced-motion:reduce){.spot-card{animation:fade-in 160ms ease both!important} .sp-a{transition:none}}
+  
+  .leaflet-tooltip.zone-label{padding:2px 6px!important;font-size:15px;font-weight:700;letter-spacing:-.005em;color:var(--ink);background:none!important;border:0!important;box-shadow:none!important;
+    text-shadow:0 0 1px var(--sheet),0 0 2px var(--sheet),0 0 3px var(--sheet),0 0 6px var(--sheet),0 0 10px var(--sheet)}
+  @media (max-width:767px){.leaflet-tooltip.zone-label{font-size:13.5px;padding:1px 4px!important}}
+  
+  #locBtn svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+  #locBtn[aria-pressed=true]{color:#0a84ff} #locBtn[aria-pressed=true] svg{fill:currentColor}
+  #locBtn.busy svg{animation:loc-pulse 1s ease-in-out infinite}
+  @keyframes loc-pulse{50%{opacity:.35}}
+  .min-scale{display:flex;align-items:center;gap:8px;margin:0 12px 6px 0!important;padding:5px 11px;font-size:13px;font-weight:650;line-height:1;color:var(--ink);font-variant-numeric:tabular-nums;
+             background:color-mix(in srgb,var(--sheet) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.6);backdrop-filter:blur(14px) saturate(1.6);border-radius:999px;box-shadow:0 0 0 1px var(--rule);pointer-events:none}
+  .min-scale[hidden]{display:none}
+  .min-scale i{display:block;height:7px;border:2px solid currentColor;border-top:0;border-radius:0 0 2px 2px;transition:width .3s var(--ease-out)}
+  @media (prefers-reduced-motion:reduce){#locBtn.busy svg{animation:none} .min-scale i{transition:none}}
+  
   
   #portal[hidden]{display:none}
   html.pt .app>:is(.panel,.panel-tog){display:none!important}
@@ -2938,6 +2981,29 @@
   #portal .pt-box input,#portal #swapForm input{font-variant-numeric:tabular-nums}
   .pt-pop:not(.open){pointer-events:none}   
 
+  
+  #portal,#portal:not([data-tab=find]){grid-template-rows:auto minmax(0,1fr)}
+  .pt-split{display:block;--lo:12px}
+  #portal.folded .pt-split{--lo:0px}
+  .pt-split>.pt-map{position:absolute;inset:0}
+  .pt-split>.pt-list{position:absolute;z-index:2;top:var(--lo);left:var(--lo);bottom:var(--lo);width:var(--lw);padding-top:0;border-radius:22px;
+    background:color-mix(in srgb,var(--sheet) 95%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);
+    box-shadow:0 0 0 1px var(--rule),0 22px 50px -18px rgba(20,30,50,.34)}
+  [data-theme=dark] .pt-split>.pt-list{box-shadow:0 0 0 1px var(--rule),0 22px 50px -14px rgba(0,0,0,.7)}
+  #ptList>.pt-fbar{position:sticky;top:0;z-index:3;height:auto;flex-wrap:wrap;justify-content:flex-start;gap:8px;margin:0 -24px 18px;padding:16px 24px 14px;
+    background:color-mix(in srgb,var(--sheet) 92%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-bottom:1px solid var(--rule)}
+  #ptList>.pt-fbar .pt-pill{height:42px}
+  #ptSwap{padding-top:22px}
+  .pt-fold{left:calc(var(--lo) + var(--lw) - 1px)}
+  #portal.fold-anim .pt-split>.pt-list{top:12px!important;bottom:12px!important;left:12px!important}
+  #portal.fold-anim .pt-fold{left:calc(var(--lwf) + 11px)}
+  #portal.fold-anim.fold-out .pt-fold{transform:translateX(calc(-1 * var(--lwf) - 12px))}
+  html.pt .spot-card{top:80px;max-height:calc(100dvh - 96px)}
+  @media (max-width:1279px){.pt-split,html.large .pt-split{--lwf:476px} #ptList>.pt-fbar{gap:7px;margin-inline:-20px;padding-inline:20px} #ptList>.pt-fbar .pt-pill{padding:0 12px;font-size:15px} .pt-split>.pt-list{padding-inline:20px}}
+  @media (max-height:720px){.pt-split{--lo:8px} #portal.folded .pt-split{--lo:0px} #ptList>.pt-fbar{padding-top:10px;padding-bottom:10px;margin-bottom:8px} #ptList>.pt-fbar .pt-pill{height:38px} .pt-split>.pt-list{padding-bottom:10px}}
+  @media (prefers-reduced-transparency:reduce){.pt-split>.pt-list,#ptList>.pt-fbar{background:var(--sheet);-webkit-backdrop-filter:none;backdrop-filter:none}}
+  
+
 </style>
 </head>
 <body>
@@ -2950,7 +3016,7 @@
     <div id="map" role="region" aria-label="Map of Warsaw"></div>
     <div id="banner" class="overlay hidden"></div>
     <div class="maptools">   
-      <div class="mt-group"><button id="poiBtn" class="mt-btn" type="button" aria-pressed="false" title="Hide all place markers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 3.2l13.6 13.6M8.3 4.8a7.7 7.7 0 0 1 1.7-.2c5 0 8 5.4 8 5.4a13.5 13.5 0 0 1-2.3 3M5.5 6.4A13 13 0 0 0 2 10s3 5.4 8 5.4a7.4 7.4 0 0 0 3.5-.85"/><path d="M8.4 8.4a2.3 2.3 0 0 0 3.2 3.2"/></svg><span>Hide places</span></button><button id="zoomIn" class="mt-btn" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zoomOut" class="mt-btn" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
+      <div class="mt-group"><button id="poiBtn" class="mt-btn" type="button" aria-pressed="false" title="Hide all place markers"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.2 3.2l13.6 13.6M8.3 4.8a7.7 7.7 0 0 1 1.7-.2c5 0 8 5.4 8 5.4a13.5 13.5 0 0 1-2.3 3M5.5 6.4A13 13 0 0 0 2 10s3 5.4 8 5.4a7.4 7.4 0 0 0 3.5-.85"/><path d="M8.4 8.4a2.3 2.3 0 0 0 3.2 3.2"/></svg><span>Hide places</span></button><button id="zoomIn" class="mt-btn" type="button" aria-label="Zoom in" title="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zoomOut" class="mt-btn" type="button" aria-label="Zoom out" title="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button id="locBtn" class="mt-btn" type="button" aria-pressed="false" aria-label="Show where I am" title="Show where I am"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l7.2 2.2 2.2 7.2z"/></svg></button></div>
       <button id="moreBtn" class="mt-btn mt-more" type="button" aria-label="More: swap your flat, places, map look, share" title="More" aria-expanded="false" aria-controls="panel"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg></button>
     </div>
     <div class="dock">
@@ -3476,7 +3542,11 @@ function snapFit(bounds, pad) {
 }
 function glideTo(target, dur = 1.2) {
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
-  if (Array.isArray(target)) calm ? map.setView(target, 15) : map.flyTo(target, 15, { duration: dur });
+  if (Array.isArray(target)) {
+    let c = L.latLng(target);
+    if (document.documentElement.classList.contains('pt')) { const p = mapPad(0), d = L.point((p.paddingTopLeft[0] - p.paddingBottomRight[0]) / 2, 0); c = map.unproject(map.project(c, 15).subtract(d), 15); }   // v82: the middle of the map you can see, beside the floating list
+    calm ? map.setView(c, 15) : map.flyTo(c, 15, { duration: dur });
+  }
   else {   // v72: a quarter-step zoom, as before zoomSnap 0 (only a wheel or pinch zooms freely)
     const t = snapFit(L.latLngBounds(target), mapPad(30)), z = t.zoom;
     calm ? map.setView(t.center, z) : map.flyTo(t.center, z, { duration: dur });
@@ -5471,12 +5541,40 @@ function evalConditions(lat, lon, usePolygons) {
 
 let spotMk = null;
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('spotCard')) closeSpot(); });
+let locMk = null;
+function locateMe() {
+  const b = $('#locBtn');
+  if (!navigator.geolocation) { banner('This browser cannot share your location.', true); return; }
+  b.classList.add('busy');
+  navigator.geolocation.getCurrentPosition((p) => {
+    b.classList.remove('busy');
+    const ll = L.latLng(p.coords.latitude, p.coords.longitude);
+    if (AREA && !turf.booleanPointInPolygon(turf.point([ll.lng, ll.lat]), AREA)) { banner('You are outside the area this map covers.', true); return; }
+    if (locMk) map.removeLayer(locMk);
+    locMk = L.layerGroup([L.circle(ll, { radius: Math.min(p.coords.accuracy || 0, 300), stroke: false, fillColor: '#0a84ff', fillOpacity: 0.14, interactive: false }),
+      L.circleMarker(ll, { radius: 8, color: '#fff', weight: 3, fillColor: '#0a84ff', fillOpacity: 1, interactive: false })]).addTo(map);
+    b.setAttribute('aria-pressed', 'true'); glideTo([ll.lat, ll.lng]);
+  }, (e) => { b.classList.remove('busy'); banner(e && e.code === 1 ? 'Location is blocked for this page. You can allow it in the browser settings.' : 'Your location could not be found. Try again in a moment.', true); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+}
+const MinScale = L.Control.extend({
+  options: { position: 'bottomright' },
+  onAdd() { const d = L.DomUtil.create('div', 'min-scale'); d.setAttribute('aria-hidden', 'true'); this._d = d; map.on('zoomend moveend', this._up, this); setTimeout(() => this._up(), 0); return d; },
+  _up() {
+    const y = map.getSize().y / 2, mpp = map.containerPointToLatLng([0, y]).distanceTo(map.containerPointToLatLng([100, y])) / 100;
+    if (!(mpp > 0)) return;
+    const per = pace() / DETOUR / mpp;                 // pixels per walking minute
+    const m = [1, 2, 5, 10, 15, 20, 30, 45, 60].filter(v => v * per <= 130).pop();
+    if (!m) { this._d.hidden = true; return; }
+    this._d.hidden = false; this._d.innerHTML = `<i style="width:${Math.round(m * per)}px"></i><span>${m} min walk</span>`;
+  }
+});
 function closeSpot() { const c = document.getElementById('spotCard'); if (c) c.remove(); if (spotMk) { map.removeLayer(spotMk); spotMk = null; } if (spotHid) { spotHid = false; panelOff(false); } }
 let spotHid = false;
 function spotFocus(ll, card) {
   if (!document.documentElement.classList.contains('panel-off')) { panelOff(true); spotHid = true; }
   const m = map.getContainer().getBoundingClientRect(), right = card.getBoundingClientRect().left - 16;
-  const q = map.latLngToContainerPoint(ll), tx = Math.max(80, right - m.left) / 2, ty = m.height / 2;
+  const lp = document.documentElement.classList.contains('pt') ? mapPad(0).paddingTopLeft[0] : 0;   // v82: on the portal the list floats over the left of the map
+  const q = map.latLngToContainerPoint(ll), tx = (lp + Math.max(lp + 80, right - m.left)) / 2, ty = m.height / 2;
   map.panBy([q.x - tx, q.y - ty], { animate: !calmMQ.matches, duration: 0.6 });
 }
 function openSpot(ll, html, w, tone) {
@@ -5491,9 +5589,26 @@ function openSpot(ll, html, w, tone) {
   c.innerHTML = '<button type="button" class="spot-x" aria-label="Close">×</button><div class="spot-in">' + html + '</div>';
   c.querySelector('.spot-x').onclick = closeSpot;
   document.body.appendChild(c);
+  c.addEventListener('click', (e) => { const b = e.target.closest('[data-spa]'); if (b) spotAct(b.dataset.spa, ll, b.dataset.nm || '', b); });
   if (desk) { spotFocus(ll, c); c.querySelector('.spot-x').focus({ preventScroll: true }); return; }
-  const pt = map.latLngToContainerPoint(ll), top = c.getBoundingClientRect().bottom + 16;   // the dot must not hide under the card
-  if (pt.y < top) map.panBy([0, pt.y - top - 30], { animate: true });
+  const pt = map.latLngToContainerPoint(ll), top = c.offsetTop, mw = map.getContainer().clientWidth;
+  if (pt.y > top - 56 || pt.y < 72) map.panBy([pt.x - mw / 2, pt.y - top / 2], { animate: !calmMQ.matches });
+  spotSwipe(c);
+}
+function spotSwipe(c) {
+  let y0 = null, dy = 0;
+  c.addEventListener('touchstart', (e) => { y0 = c.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
+  c.addEventListener('touchmove', (e) => { if (y0 === null) return; dy = Math.max(0, e.touches[0].clientY - y0); c.style.transition = 'none'; c.style.transform = dy ? `translateY(${dy}px)` : ''; }, { passive: true });
+  c.addEventListener('touchend', () => { if (y0 === null) return; y0 = null; c.style.transition = ''; if (dy > 90) closeSpot(); else c.style.transform = ''; });
+}
+function spotPortal() { return document.documentElement.classList.contains('pt') && !!pt.on; }
+function spotSaved(o) { return pt.saved.some(s => ptId(s) === ptId(o)); }
+function spotAct(k, ll, nm, b) {
+  const o = { lat: ll.lat, lon: ll.lng }, pton = spotPortal();
+  if (k === 'save') { ptToggle({ k: 'a', lat: o.lat, lon: o.lon, nm, m2: pt.size }); const on = pt.saved.some(s => ptId(s) === ptId(o)); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); ptSavedLbl(); $('#ptSavedBtn').classList.toggle('has', pt.saved.length > 0); return; }
+  closeSpot();
+  if (pton) { ptGo('check', true); $('#ptAddr').value = nm; ptCheck({ lat: o.lat, lon: o.lon, nm, street: '' }); return; }
+  state.addr = { lat: o.lat, lon: o.lon, name: nm }; state.addrB = null; gAddr.clearLayers(); showAddress(); revealAddr();
 }
 const SVG_TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const SVG_CROSS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 7.5l9 9M16.5 7.5l-9 9"/></svg>';
@@ -5564,7 +5679,10 @@ function probe(ll) {
       rows.push(`<div class="pp-row"><span class="st ${r.pass ? 'ok' : 'no'}">${r.pass ? 'Met' : 'Not met'}</span><span><b>${esc(label)}</b>: ${detail} <span class="muted">(limit ${esc(r.limit)})</span></span></div>`);
     }
     const n = state.filters.length;
-    const head = ok === n ? '<p class="sp-v all"><i aria-hidden="true"></i>Everything on your list is close</p>' : `<p class="sp-v"><i aria-hidden="true"></i>${ok} of ${n} wishes are close</p>`;
+    const verdict = ok === n ? '<p class="sp-v all"><i aria-hidden="true"></i>Everything on your list is close</p>' : `<p class="sp-v"><i aria-hidden="true"></i>${ok} of ${n} wishes are close</p>`;
+    const nm = placeName(ll.lat, ll.lng), ds = districtOf(ll.lat, ll.lng), title = nm || ds || 'This spot';
+    const pton = spotPortal(), sv = pton && spotSaved({ lat: ll.lat, lon: ll.lng });   // (pt is the clicked point in this function, so the portal state is read through helpers)
+    const head = `<h2 class="sp-t">${esc(title)}</h2>${nm && ds && ds !== nm ? `<p class="sp-d">${esc(ds)}</p>` : ''}${verdict}<div class="sp-acts"><button type="button" class="sp-a pri" data-spa="check" data-nm="${esc(title)}">${pic('search')}<span>Check this spot</span></button>${pton ? `<button type="button" class="sp-a${sv ? ' on' : ''}" data-spa="save" data-nm="${esc(title)}" aria-pressed="${!!sv}">${pic('heart')}<span>Save</span></button>` : ''}</div>`;
     openSpot(ll, `${head}<ul class="wrs">${wr.join('')}</ul><details class="sp-more"><summary>Exact distances</summary>${rows.join('')}<div class="pp-note">${state.walk ? `“On foot” is an estimate (straight-line × ${DETOUR}), not a routed walk.` : 'Straight-line distances, not walking routes.'}${state.shape === 'grid' ? ' The verdict uses exact distances; the drawn zone is made of tiles, so spots right at its border can differ by one tile.' : ''}</div></details>${priceBlock(ll.lat, ll.lng)}`, 320, ok === n ? 'ok' : 'no');
   } catch (e) { console.error('probe failed', e); }
 }
@@ -6590,6 +6708,8 @@ function centerIn(ll, z) {
 }
 function mapPad(px) {
   if (!isSheet()) {   // v43: on a computer the panel floats over the map, so the map's useful part starts right of it
+    const pl = document.documentElement.classList.contains('pt') && [...document.querySelectorAll('#ptSplit>.pt-list')].find(e => e.offsetWidth);   // v82: the portal's list floats over the map
+    if (pl) { const l = Math.max(0, Math.round(pl.getBoundingClientRect().right - map.getContainer().getBoundingClientRect().left)); return { paddingTopLeft: [l + px, px], paddingBottomRight: [px, px] }; }
     const r = $('#panel').getBoundingClientRect(), l = r.width && r.width < window.innerWidth * 0.6 ? Math.max(0, Math.round(r.right)) : 0;   // v53: 0 while the panel is slid out
     return { paddingTopLeft: [l + px, px], paddingBottomRight: [px, px] };
   }
@@ -6865,6 +6985,7 @@ function initUI() {
   }, true);
   if (map.zoomControl) map.zoomControl.remove();
   $('#zoomIn').onclick = () => map.zoomIn(); $('#zoomOut').onclick = () => map.zoomOut();
+  $('#locBtn').onclick = locateMe; new MinScale().addTo(map);   // v82 (Emil, like Apple Maps): where am I, and a scale in walking minutes
   const af = $('#addrForm');
   $('#addr').addEventListener('focus', () => { if (isSheet()) { $('#addrIdeas').classList.add('on'); showIdeas(); } });   // phone: the ideas come when the field is tapped
   $('#addr').addEventListener('input', () => af.classList.add('typing'));
@@ -7078,12 +7199,9 @@ function ptBuild() {
     <button type="button" class="pt-lang" id="ptLang" lang="${TX('pl', 'en')}" aria-label="${TX('Zmień język na polski', 'Switch the language to English')}">${TX('PL', 'EN')}</button>
     <button type="button" class="pt-ic" id="ptMoreBtn" data-pop="ptMore" aria-expanded="false" aria-controls="ptMore" aria-label="${TX('More', 'Więcej')}" title="${TX('More', 'Więcej')}">${pic('more')}</button>
   </header>
-  <div class="pt-fbar" id="ptBar" translate="no">
-    ${pill('ptNearBtn', 'ptNear')}${pill('ptBudBtn', 'ptBud')}${pill('ptSizeBtn', 'ptSize')}${pill('ptWhoBtn', 'ptWho')}
-  </div>
   <div class="pt-body">
     <section class="pt-split" id="ptSplit">
-      <div class="pt-list" id="ptList"><div id="ptHead" translate="no"></div><div class="pt-srow" translate="no"><button type="button" class="pt-sort" id="ptSortBtn" data-pop="ptSort" aria-expanded="false" aria-controls="ptSort"></button></div><div id="ptRes"></div><div id="ptCards" translate="no"></div></div>
+      <div class="pt-list" id="ptList"><div class="pt-fbar" id="ptBar" translate="no">${pill('ptNearBtn', 'ptNear')}${pill('ptBudBtn', 'ptBud')}${pill('ptSizeBtn', 'ptSize')}${pill('ptWhoBtn', 'ptWho')}</div><div id="ptHead" translate="no"></div><div class="pt-srow" translate="no"><button type="button" class="pt-sort" id="ptSortBtn" data-pop="ptSort" aria-expanded="false" aria-controls="ptSort"></button></div><div id="ptRes"></div><div id="ptCards" translate="no"></div></div>
       <div class="pt-list pt-swap" id="ptSwap"></div>
       <div class="pt-map" id="ptMap"></div>
       <button type="button" class="pt-fold" id="ptFold" translate="no">${pic('left')}</button>
