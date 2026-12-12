@@ -2239,7 +2239,7 @@
   [data-theme=dark] .tour-hole{box-shadow:0 0 0 200vmax rgba(0,0,0,.66);outline-color:#d9dce3}
   .tour-tap{position:fixed;z-index:5002;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:3px solid #fff;background:rgba(255,255,255,.22);pointer-events:none;animation:tour-tap 1.6s var(--ease-out) infinite}
   @keyframes tour-tap{0%{box-shadow:0 0 0 0 rgba(255,255,255,.5)}70%,100%{box-shadow:0 0 0 22px rgba(255,255,255,0)}}
-  .tour-card{position:fixed;z-index:5003;width:380px;box-sizing:border-box;padding:22px 24px 20px;border-radius:24px;background:var(--sheet);color:var(--ink);
+  .tour-card{position:fixed;z-index:5003;width:400px;box-sizing:border-box;padding:22px 24px 20px;border-radius:24px;background:var(--sheet);color:var(--ink);
              box-shadow:0 2px 6px rgba(0,0,0,.08),0 18px 48px rgba(0,0,0,.24);font-size:19px;line-height:1.4;animation:tour-in .26s var(--ease-out)}
   @keyframes tour-in{from{opacity:0;transform:translateY(6px)}}
   .tour-card:focus{outline:none}
@@ -2248,13 +2248,13 @@
   .tour-card p{margin:0;color:var(--ink-2);text-wrap:pretty}
   .tour-x{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:var(--fill);color:var(--ink-2);cursor:pointer}
   .tour-x svg{width:20px;height:20px}
-  .tour-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
-  .tour-dots{display:flex;gap:7px}
-  .tour-dots i{width:8px;height:8px;border-radius:4px;background:var(--rule-2);transition:width .25s var(--ease-out),background-color .25s}
-  .tour-dots i.on{width:22px;background:var(--tint)}
-  .tour-btns{display:flex;gap:4px}
+  .tour-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+  .tour-dots{display:flex;gap:5px;flex:none}
+  .tour-dots i{width:7px;height:7px;border-radius:4px;background:var(--rule-2);transition:width .25s var(--ease-out),background-color .25s}
+  .tour-dots i.on{width:18px;background:var(--tint)}
+  .tour-btns{display:flex;gap:4px;margin-left:auto}
   .tour-back,.tour-next{min-height:48px;border:0;border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
-  .tour-back{padding:0 14px;background:none;color:var(--tint)}
+  .tour-back{padding:0 10px;background:none;color:var(--tint)}
   .tour-next{padding:0 24px;background:var(--tint);color:#fff}
   [data-theme=dark] .tour-next{color:#0e0f11}
   @media (hover:hover) and (pointer:fine){.tour-back:hover{background:var(--fill)}.tour-next:hover{filter:brightness(1.08)}}
@@ -6771,7 +6771,7 @@ boot();
       const ok = await waitReady(20000); if (ok) await sleep(phone() ? 1300 : 1000);   // the map glides from all of Warsaw into the zone
     } else await waitReady(20000);
     busy = false; if (!ready()) return;
-    STEPS = ALL.filter(s => !s.only || s.only === (phone() ? 'phone' : 'desk')); N = STEPS.length;   // v68
+    STEPS = ALL.filter(s => (!s.only || s.only === (phone() ? 'phone' : 'desk')) && (s.box !== 'end' || fromWelcome)); N = STEPS.length;   // v68; v73 (Stasiek, user): opened from the map, the guide has no 'back to the start screen' step
     build(); go(0, true);
   }
 
@@ -6823,7 +6823,7 @@ boot();
     c.querySelector('#tourP').textContent = txt(s.p);
     c.querySelectorAll('.tour-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     c.querySelector('.tour-back').hidden = i === 0;
-    c.querySelector('.tour-next').textContent = i === N - 1 ? 'Choose' : 'Next';
+    c.querySelector('.tour-next').textContent = i === N - 1 ? (fromWelcome ? 'Choose' : 'Done') : 'Next';
     const live = c.querySelectorAll('.tour-live span');
     live[0].textContent = `Step ${i + 1} of ${N}`; live[1].textContent = txt(s.h); live[2].textContent = txt(s.p);
     if (s.el) { const es = s.el().filter(Boolean); if (es.length > 1) es[es.length - 1].scrollIntoView({ block: 'nearest' }); if (es[0]) es[0].scrollIntoView({ block: 'nearest' }); }   // the whole part in view, its top first
@@ -6914,9 +6914,9 @@ boot();
     if (back) back.focus({ preventScroll: true });
   }
 
-  function finish() {   // v63: back to the start screen to choose who the flat is for
+  function finish() {   // v63: back to the start screen to choose who the flat is for; v73: only when the guide was opened there
     close();
-    if (window.__showWelcome) { window.__showWelcome(true); setTimeout(() => { const c = $('#welcomeList .wcard'); if (c) c.focus({ preventScroll: true }); }, 60); }
+    if (fromWelcome && window.__showWelcome) { window.__showWelcome(true); setTimeout(() => { const c = $('#welcomeList .wcard'); if (c) c.focus({ preventScroll: true }); }, 60); }
   }
 
   function skip() { if (fromWelcome) finish(); else close(); }   // v64: leaving early ends where finishing would (the choice of who)
