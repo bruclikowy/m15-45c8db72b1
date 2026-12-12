@@ -2504,6 +2504,22 @@
   .pt-mins li{display:flex;align-items:center;gap:6px;font-size:var(--fs-s);font-weight:600;color:var(--ink-2)}
   .pt-mins i{width:10px;height:10px;border-radius:50%}
   .pt-lnk{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:6px}
+  
+  .pt-list.starting .pt-srow{display:none}
+  .pt-start h2{font-size:25px;line-height:1.15;font-weight:750;letter-spacing:-.02em}
+  .pt-start fieldset{min-width:0;margin:14px 0 0;padding:0;border:0} .pt-start legend{padding:0;font-size:15px;font-weight:650}
+  .pt-wish{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .pt-wish button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 8px;border:0;border-radius:22px;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--rule-2);color:var(--ink);font-size:16px;font-weight:600}
+  .pt-wish button[aria-pressed=true]{background:var(--tint-soft);box-shadow:inset 0 0 0 2.5px var(--tint)}
+  .pt-wish i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;font-style:normal;font-size:14px;font-weight:700} .pt-wish svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+  .pt-seg.four{grid-template-columns:repeat(4,1fr)} .pt-start .pt-in2{margin-top:14px} .pt-start .pt-in{margin:0}
+  .pt-go{position:sticky;bottom:-28px;margin:0 -24px -28px;padding:14px 24px 18px;background:var(--sheet)} .pt-go .pri{width:100%;min-height:54px;border-radius:27px;font-size:18px} .pt-go .pt-note{margin:0 0 12px}
+  @media (max-height:820px){
+    .pt-list.starting{padding-top:14px} .pt-start h2{font-size:21px} .pt-start fieldset,.pt-start .pt-in2{margin-top:8px}
+    .pt-wish{gap:6px;margin-top:5px} .pt-wish button{min-height:36px;gap:6px;padding:0 11px 0 6px;font-size:15px} .pt-wish i{width:24px;height:24px} .pt-wish svg{width:15px;height:15px}
+    .pt-start .pt-seg{margin-top:4px;padding:3px} .pt-start .pt-seg button{min-height:36px} .pt-start .pt-box{height:42px;margin-top:4px}
+    .pt-go{padding:10px 24px 12px} .pt-go .pri{min-height:46px}
+  }
   .pt-morea{width:100%;margin-top:10px}
   .pt-none{padding:28px 0} .pt-none b{font-size:20px} .pt-none p{margin:4px 0 16px;color:var(--ink-2)}
   .pt-map{position:relative;min-width:0;isolation:isolate}
@@ -6886,8 +6902,37 @@ function ptCard(a) {
       <ul class="pt-mins">${rows.map(r => `<li title="${esc(ptWish(r.f))}"><i style="background:${r.f.color || CATS[r.f.cat].color}"></i><span class="sr-only">${esc(ptWish(r.f))}: </span>${ptVal(r)}</li>`).join('')}</ul>
       <div class="pt-lnk">${ptA(lk.ot, TX('Listings on Otodom', 'Ogłoszenia na Otodom'), a.district)}${ptA(lk.olx, TX('on OLX', 'na OLX'), a.district)}</div></div></article>`;
 }
+const PT_NM = () => ({ pharmacy: TX('Pharmacy', 'Apteka'), clinic: TX('Doctor', 'Lekarz'), park: TX('Green space', 'Zieleń'), shop: TX('Groceries', 'Sklep'), bus: TX('Bus stop', 'Autobus'), tram: TX('Tram', 'Tramwaj'), metro: 'Metro', train: TX('Train', 'Pociąg'),
+  school_primary: TX('Primary school', 'Szkoła podstawowa'), school_secondary: TX('Secondary school', 'Liceum, technikum'), university: TX('University', 'Uczelnia'), library: TX('Library', 'Biblioteka'), quiet: TX('Quiet street', 'Cicha okolica'), gym: TX('Gym', 'Siłownia'), bikeshare: TX('City bike', 'Rower miejski'), bike: TX('Bike path', 'Droga rowerowa') });
+function ptStart(box) {
+  const d = pt.draft = pt.draft || { c: [], min: 10, b: pt.budget ? zlFmt(pt.budget) : '', m: String(pt.size) }, nm = PT_NM();
+  box.innerHTML = `<form class="pt-start" id="ptStart" autocomplete="off" novalidate><h2>${TX('What are you looking for?', 'Czego szukasz?')}</h2>
+    <fieldset><legend>${TX('What must be close', 'Co ma być blisko')}</legend><div class="pt-wish">${Object.keys(nm).map(c => `<button type="button" data-w="${c}" aria-pressed="${d.c.includes(c)}"><i style="background:${CATS[c].color}">${CICON[c] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${CICON[c]}</svg>` : esc(CATS[c].glyph || '')}</i>${esc(nm[c])}</button>`).join('')}</div></fieldset>
+    <fieldset><legend>${TX('At most this far on foot', 'Najdalej tyle pieszo')}</legend><div class="pt-seg four">${[5, 10, 15, 20].map(v => `<button type="button" data-min="${v}" aria-pressed="${v === d.min}">${v} min</button>`).join('')}</div></fieldset>
+    <div class="pt-in2"><label class="pt-in">${TX('Price up to', 'Cena do')}<span class="pt-box"><input name="b" type="text" inputmode="numeric" maxlength="12" value="${esc(d.b)}" placeholder="${TX('any', 'dowolna')}"><i>zł</i></span></label><label class="pt-in">${TX('Size', 'Metraż')}<span class="pt-box"><input name="m" type="text" inputmode="numeric" maxlength="3" value="${esc(d.m)}"><i>m²</i></span></label></div>
+    <div class="pt-go"><div role="status" aria-live="polite"></div><button class="pt-btn pri" type="submit">${TX('Show the areas', 'Pokaż okolice')}</button></div></form>`;
+  const f = box.firstElementChild, say = (s) => { f.querySelector('[role=status]').innerHTML = s ? `<div class="pt-note">${s}</div>` : ''; };
+  f.onclick = (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.w) { const i = d.c.indexOf(b.dataset.w); if (i < 0) d.c.push(b.dataset.w); else d.c.splice(i, 1); b.setAttribute('aria-pressed', String(i < 0)); say(''); }
+    if (b.dataset.min) { d.min = +b.dataset.min; f.querySelectorAll('[data-min]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); }
+  };
+  f.oninput = (e) => { d[e.target.name] = e.target.value; };
+  f.onsubmit = (e) => {
+    e.preventDefault(); const b = ptZl(d.b), m = ptDigits(d.m);
+    if (!d.c.length) { say(TX('Choose at least one thing that must be close.', 'Wybierz przynajmniej jedną rzecz, która ma być blisko.')); return; }
+    if (d.b.trim() && !(b >= 50000)) { say(TX('Type the price in zł, for example 800 000.', 'Wpisz cenę w zł, na przykład 800 000.')); f.b.focus(); return; }
+    if (!(m >= 12 && m <= 400)) { say(TX('Type a size from 12 to 400 m².', 'Wpisz metraż od 12 do 400 m².')); f.m.focus(); return; }
+    pt.budget = b; pt.size = m; pt.shown = 8; pt.draft = null; ptStore();
+    const r = Math.round(d.min * pace() / (state.walk ? 1 : DETOUR));
+    state.filters = d.c.map(c => newFilter(c, c === 'quiet' ? DEFAULT_R.quiet : r));
+    touched(); renderFilters(); clearResultsNow(); schedule(0); ptDraw(); $('#ptList').scrollTop = 0;
+  };
+}
 function ptFind() {
-  const head = $('#ptHead'), box = $('#ptCards'), res = $('#ptRes');
+  const head = $('#ptHead'), box = $('#ptCards'), res = $('#ptRes'), form = !state.filters.length;
+  $('#ptList').classList.toggle('starting', form);
+  if (form) { lightArea(null); res.hidden = true; head.innerHTML = ''; ptStart(box); return; }
   const wait = !state.lastRes, none = !wait && !pt.areas.length;
   res.hidden = !(wait || none); $('#ptList').classList.toggle('empty', wait || none);
   if (wait || none) { head.innerHTML = ''; box.innerHTML = ''; return; }
@@ -6952,8 +6997,9 @@ function ptThumb(el) {
 
 /* ---------- board H: check a listing ---------- */
 const ptDigits = (s) => { const v = parseInt(String(s).replace(/[^\d]/g, ''), 10); return isFinite(v) ? v : null; };
-function ptPriceIn() {                                  // "899 000", "899000 zł", "1,2 mln"
-  const s = $('#ptPrice').value.toLowerCase(), m = /(\d+(?:[.,]\d+)?)\s*(?:mln|m\b)/.exec(s);
+function ptPriceIn() { return ptZl($('#ptPrice').value); }
+function ptZl(v0) {                                     // "899 000", "899000 zł", "1,2 mln"
+  const s = v0.toLowerCase(), m = /(\d+(?:[.,]\d+)?)\s*(?:mln|m\b)/.exec(s);
   const v = m ? Math.round(parseFloat(m[1].replace(',', '.')) * 1e6) : ptDigits(s.replace(/[,.]\d{2}\s*(zł)?$/, '')); return v >= 10000 && v <= 1e8 ? v : null;
 }
 function ptM2In() { const v = parseFloat(String($('#ptM2').value).replace(',', '.')); return v >= 8 && v <= 1000 ? Math.round(v * 10) / 10 : null; }
