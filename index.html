@@ -2988,7 +2988,21 @@
   .pt-mins .sq{width:20px;height:20px} .pt-mins .sq svg{width:12px;height:12px}
   html.large .pt-mins .sq{width:22px;height:22px}
   #portal .leg-exact:not([open]){display:inline-block}
-  html.large .pt-mins{display:grid;grid-template-columns:repeat(2,max-content);gap:6px 18px}   
+  /* v85 (Emil): one line of ranges; "min" once at the end */
+  .pt-mins{gap:4px 10px} .pt-mins li{gap:4px;white-space:nowrap} .pt-mins small{font-size:inherit;font-weight:500;color:var(--ink-3,var(--ink-2))}
+  .pt-mins .sq{width:18px;height:18px} .pt-mins .sq svg{width:11px;height:11px}
+  html.large .pt-mins .sq{width:20px;height:20px}
+  /* v85 (Emil): who will live here, as the first row of the filter bar */
+  .pt-mwho{margin:0 0 14px} .pt-mwho h3{margin:0 0 8px} .pt-whoseg{margin:0;padding:3px;border-radius:13px}
+  .pt-whoseg button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;min-width:0;padding:0 4px;font-size:14.5px}
+  .pt-whoseg button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pt-whoseg .pi{width:16px;height:16px;stroke-width:2.2}
+  .pt-whoseg::before{top:3px;bottom:3px;left:3px;width:calc((100% - 14px) / 3)}
+  .pt-whoseg:has(button:nth-child(2)[aria-pressed=true])::before{transform:translateX(calc(100% + 4px))}
+  .pt-whoseg:has(button:nth-child(3)[aria-pressed=true])::before{transform:translateX(calc(200% + 8px))}
+  html.large .pt-whoseg button{min-height:44px;font-size:16px}
+  .pt-pill .pt-n{display:inline-grid;place-items:center;min-width:22px;height:22px;margin-left:7px;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--sheet);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+  @media (prefers-reduced-motion:reduce){.pt-seg::before{transition:none}}
   
   #portal ::selection{background:color-mix(in srgb,var(--tint) 24%,transparent)}
   .pt-list,.pt-page,.pt-pop{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink-2) 45%,transparent) transparent}
@@ -7327,6 +7341,13 @@ function ptLinks(dist, m2) {
 }
 const ptA = (href, txt, title) => `<a class="pt-a" href="${esc(href)}" target="_blank" rel="noopener noreferrer"${title ? ` title="${esc(title)}"` : ''}>${pic('ext')}${esc(txt)}</a>`;
 
+/* v85 (Emil): who will live here is a setting chosen once, so it sits at the top of the "…" menu; the filter bar keeps only the filters */
+const ptWhoSeg = () => `<div class="pt-seg pt-whoseg" id="ptWhoSeg" role="group" aria-label="${TX('Who will live here?', 'Kto tu zamieszka?')}">${[
+  ['senior', 'Senior', TX('Larger text and buttons, a slower walk', 'Większy tekst i przyciski, wolniejszy krok')],
+  ['wheelchair', TX('Wheelchair', 'Na wózku'), TX('Only places with a step-free entrance', 'Tylko miejsca bez schodów')],
+  ['other', TX('Own choice', 'Własny wybór'), TX('Usual text, every place', 'Zwykły tekst, wszystkie miejsca')]
+].map(([k, t, h]) => `<button type="button" data-p="${k}" aria-pressed="false" title="${esc(h)}">${pic(k)}<span>${t}</span></button>`).join('')}</div>`;
+
 /* ---------- the page ---------- */
 function ptBuild() {
   const el = document.createElement('div'); el.id = 'portal'; el.hidden = true;
@@ -7344,7 +7365,7 @@ function ptBuild() {
   </header>
   <div class="pt-body">
     <section class="pt-split" id="ptSplit">
-      <div class="pt-list" id="ptList"><div class="pt-fbar" id="ptBar" translate="no">${pill('ptNearBtn', 'ptNear')}${pill('ptFlatBtn', 'ptFlat')}${pill('ptWhoBtn', 'ptWho')}</div><div id="ptHead" translate="no"></div><div class="pt-srow" translate="no"><button type="button" class="pt-sort" id="ptSortBtn" data-pop="ptSort" aria-expanded="false" aria-controls="ptSort"></button></div><div id="ptRes"></div><div id="ptCards" translate="no"></div></div>
+      <div class="pt-list" id="ptList"><div class="pt-fbar" id="ptBar" translate="no">${pill('ptNearBtn', 'ptNear')}${pill('ptFlatBtn', 'ptFlat')}</div><div id="ptHead" translate="no"></div><div class="pt-srow" translate="no"><button type="button" class="pt-sort" id="ptSortBtn" data-pop="ptSort" aria-expanded="false" aria-controls="ptSort"></button></div><div id="ptRes"></div><div id="ptCards" translate="no"></div></div>
       <div class="pt-list pt-swap" id="ptSwap"></div>
       <div class="pt-map" id="ptMap"></div>
       <button type="button" class="pt-fold" id="ptFold" translate="no">${pic('left')}</button>
@@ -7369,7 +7390,7 @@ function ptBuild() {
   <div class="pt-pop" id="ptFlat" translate="no"></div>
   <div class="pt-pop wide" id="ptNear"></div>
   <div class="pt-pop" id="ptSort" translate="no"></div>
-  <div class="pt-pop right wide" id="ptMore"><div class="pt-mrow" translate="no"><button type="button" class="pt-btn sec" data-go="swap" id="ptSwapGo">${pic('swap')}${TX('Flat swap', 'Zamiana mieszkania')}</button><button type="button" class="pt-btn sec" id="ptTour">${pic('play')}${TX('How it works', 'Jak to działa?')}</button><span id="ptTheme"></span></div></div>
+  <div class="pt-pop right wide" id="ptMore"><div class="pt-mwho" translate="no"><h3>${TX('Who will live here?', 'Kto tu zamieszka?')}</h3>${ptWhoSeg()}</div><div class="pt-mrow" translate="no"><button type="button" class="pt-btn sec" data-go="swap" id="ptSwapGo">${pic('swap')}${TX('Flat swap', 'Zamiana mieszkania')}</button><button type="button" class="pt-btn sec" id="ptTour">${pic('play')}${TX('How it works', 'Jak to działa?')}</button><span id="ptTheme"></span></div></div>
   <div class="pt-toast" id="ptToast" role="status" aria-live="polite" translate="no"></div>`;
   document.querySelector('.app').appendChild(el);
   return el;
@@ -7497,23 +7518,58 @@ function ptDraw() {
 }
 function ptBar() {
   const w = ptWho(), d = pic('down'), fs = state.filters;
-  $('#ptWhoBtn').innerHTML = pic(w) + esc(ptWhoName());
   $('#ptFlatBtn').innerHTML = `<span>${TX('Flat: ', 'Mieszkanie: ')}${pt.size} m², ${pt.budget ? TX('up to ', 'do ') + ptMoney(pt.budget).replace(/ ?zł$/, '') : TX('any price', 'dowolna cena')}</span>` + d;
   $('#ptFlatBtn').classList.toggle('set', !!pt.budget || pt.size !== 50);
-  $('#ptNearBtn').innerHTML = `<span>${TX('Close: ', 'Blisko: ')}${esc(fs.length ? fs.slice(0, 5).map(f => f.cat === 'pin' ? f.name : ptLow(ptWish(f))).join(', ') + (fs.length > 5 ? ' +' + (fs.length - 5) : '') : TX('choose', 'wybierz'))}</span>` + d;
+  // v85 (Emil): a short name and a count; the whole list is in the tooltip and is read out by screen readers
+  const all = fs.map(f => f.cat === 'pin' ? f.name : ptLow(ptWish(f))).join(', '), nb = $('#ptNearBtn');
+  nb.innerHTML = fs.length ? `<span>${TX('Close', 'Blisko')}</span><b class="pt-n" aria-hidden="true">${fs.length}</b>` + d : `<span>${TX('Close: choose', 'Blisko: wybierz')}</span>` + d;
+  nb.title = fs.length ? TX('Close: ', 'Blisko: ') + all : ''; if (fs.length) nb.setAttribute('aria-label', TX('Close: ', 'Blisko: ') + all); else nb.removeAttribute('aria-label');
+  document.querySelectorAll('#ptWhoSeg [data-p]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === w)));
   $('#ptSortBtn').innerHTML = TX('Sort: ', 'Sortuj: ') + `<b>${PT_SORT().find(s => s[0] === pt.sort)[1]}</b>` + d;
   document.querySelectorAll('#ptSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.w === w)));
 }
 
+/* v85 (Emil): an area is not one point. Measure the minutes at up to 9 points spread over it (the middle plus a 4x4 grid
+   inside its outline) and show the range, e.g. 2–5 min, instead of one number that looked true for the whole area. */
+const ptSpreadC = new Map();
+function ptSpread(a) {
+  const key = a.id + '|' + state.walk + '|' + state.wheel + '|' + pace() + '|' + state.filters.map(f => f.id + ':' + f.radius + ':' + (f.minutes || '')).join(',');
+  if (ptSpreadC.has(key)) return ptSpreadC.get(key);
+  const pts = [[a.lat, a.lon]];
+  if (a.p && a.bb) {
+    const [w, s, e, n] = a.bb;
+    for (let i = 0; i < 4 && pts.length < 9; i++) for (let j = 0; j < 4 && pts.length < 9; j++) {
+      const lon = w + (e - w) * (i + .5) / 4, lat = s + (n - s) * (j + .5) / 4;
+      if (pointInZoneLL(a.p, lon, lat)) pts.push([lat, lon]);
+    }
+  }
+  const all = pts.map(([lat, lon]) => evalConditions(lat, lon, false));
+  const out = all[0].map((r, i) => {
+    const timed = r.f.cat !== 'quiet' && r.f.cat !== 'price' && !(r.f.cat === 'pin' && r.f.mode === 'time');
+    const m = timed ? all.map(rs => rs[i].d).filter(d => d != null).map(d => walkMin(Math.round(d * DETOUR))) : [];
+    return { r, lo: m.length ? Math.min(...m) : null, hi: m.length ? Math.max(...m) : null };
+  });
+  if (ptSpreadC.size > 400) ptSpreadC.clear();
+  ptSpreadC.set(key, out);
+  return out;
+}
+function ptMins(a) {
+  const sp = ptSpread(a), tm = sp.filter(x => x.lo != null), rest = sp.filter(x => x.lo == null);
+  const rng = (x) => x.lo === x.hi ? String(x.lo) : x.lo + '–' + x.hi;
+  return `<ul class="pt-mins" title="${TX('Minutes on foot: from the nearest to the farthest point of the area', 'Minuty pieszo: od najbliższego do najdalszego punktu okolicy')}">`
+    + tm.map((x, k) => `<li title="${esc(ptWish(x.r.f))}: ${rng(x)} min">${sqIcon(x.r.f)}<span class="sr-only">${esc(ptWish(x.r.f))}: </span>${rng(x)}${k === tm.length - 1 ? '<small> min</small>' : '<span class="sr-only"> min</span>'}</li>`).join('')
+    + rest.map(x => `<li title="${esc(ptWish(x.r.f))}">${sqIcon(x.r.f)}<span class="sr-only">${esc(ptWish(x.r.f))}: </span>${ptVal(x.r)}</li>`).join('') + '</ul>';
+}
+
 /* ---------- board G: where to look ---------- */
 function ptCard(a) {
-  const rows = evalConditions(a.lat, a.lon, false), tot = a.pm2 ? a.pm2 * pt.size : null, on = pt.saved.some(s => ptId(s) === a.id), lk = ptLinks(a.district, pt.size);
+  const tot = a.pm2 ? a.pm2 * pt.size : null, on = pt.saved.some(s => ptId(s) === a.id), lk = ptLinks(a.district, pt.size);
   return `<article class="pt-card${pt.sel === a.id ? ' on' : ''}" data-id="${a.id}">
     <div class="pt-th" data-th="${a.id}"><button type="button" class="pt-heart${on ? ' on' : ''}" data-save="${a.id}" aria-pressed="${on}" aria-label="${esc(TX('Save: ', 'Zapisz: ') + a.nm)}">${pic('heart')}</button></div>
     <div class="pt-ct"><div class="pt-pr">${tot ? `<b>${ptMoney(tot)}</b><span>${TX('for', 'za')} ${pt.size} m²</span>` : `<b class="na">${TX('Too few sales', 'Za mało transakcji')}</b>`}</div>
       <div class="pt-m2">${a.pm2 ? zlFmt(a.pm2) + ' zł/m²' : TX('no fair price here', 'brak rzetelnej ceny')}</div>
       <h3><button type="button" data-sel="${a.id}">${esc(a.nm)}</button>${a.dist ? ` <small>${esc(a.dist)}</small>` : ''}</h3>
-      <ul class="pt-mins">${rows.map(r => `<li title="${esc(ptWish(r.f))}">${sqIcon(r.f)}<span class="sr-only">${esc(ptWish(r.f))}: </span>${ptVal(r)}</li>`).join('')}</ul>
+      ${ptMins(a)}
       <details class="pt-lnk"><summary>${TX('Listings', 'Ogłoszenia')}<span aria-hidden="true">▾</span></summary><div class="pt-lnkm">${ptA(lk.ot, 'Otodom', TX('Listings on Otodom: ', 'Ogłoszenia na Otodom: ') + a.district)}${ptA(lk.olx, 'OLX', TX('Listings on OLX: ', 'Ogłoszenia na OLX: ') + a.district)}</div></details></div></article>`;
 }
 const PT_NM = () => ({ pharmacy: TX('Pharmacy', 'Apteka'), clinic: TX('Doctor', 'Lekarz'), park: TX('Green space', 'Zieleń'), shop: TX('Groceries', 'Sklep'), bus: TX('Bus stop', 'Autobus'), tram: TX('Tram', 'Tramwaj'), metro: 'Metro', train: TX('Train', 'Pociąg'),
@@ -7556,7 +7612,6 @@ function ptPerson(k) {
   state.wheel = p.wheel; syncOptions();
   state.filters.forEach((f, i) => { if (mins[i] != null) setMinutes(f, mins[i]); });
   renderPersonas(); renderFilters(); clearResultsNow(); schedule(AUTO_MS); ptDraw();   // v84: like every other choice, 400 ms later
-  if (document.querySelector('#ptWho.open')) { ptPops(null); $('#ptWhoBtn').focus(); }   // the list of persons was drawn again under the click
   ptToast({ senior: TX('Senior: larger text and buttons, a slower walk. Your list stays.', 'Senior: większy tekst i przyciski, wolniejszy krok. Lista miejsc zostaje.'),
     wheelchair: TX('Wheelchair: only places with a step-free entrance. Your list stays.', 'Na wózku: tylko miejsca bez schodów. Lista miejsc zostaje.'),
     other: TX('Own choice: usual text, every place. Your list stays.', 'Własny wybór: zwykły tekst, wszystkie miejsca. Lista miejsc zostaje.') }[k]);
@@ -7572,12 +7627,12 @@ function ptFind() {
   const total = state.lastRes.grid ? state.lastRes.grid.areaM2 : 0, pct = total && cityArea() ? Math.round(total / cityArea() * 100) : 0;
   const one = state.filters.length === 1;
   head.innerHTML = `<h2>${n} ${TX(n === 1 ? 'area' : 'areas', ptPl(n, 'okolica', 'okolice', 'okolic'))}${TX(one ? ' with your wish close' : ' with everything close', one ? ', gdzie to masz blisko' : ', gdzie wszystko masz blisko')}</h2>
-    <p>${TX(`Prices for a ${pt.size} m² flat.`, `Ceny dla mieszkania ${pt.size} m².`)} ${pt.budget && n < all ? TX(`${all - n} more are over your budget.`, `${all - n} ${ptPl(all - n, 'kolejna jest', 'kolejne są', 'kolejnych jest')} ponad budżet.`) : pct >= 1 ? TX(`That is ${pct}% of the city's area.`, `To ${pct}% powierzchni miasta.`) : ''}</p>`;
+    <p>${TX(`Prices for a ${pt.size} m² flat.`, `Ceny dla mieszkania ${pt.size} m².`)} ${pt.budget && n < all ? TX(`${all - n} more are over your budget.`, `${all - n} ${ptPl(all - n, 'kolejna jest', 'kolejne są', 'kolejnych jest')} ponad budżet.`) : pct >= 1 ? TX(`That is ${pct}% of the city's area.`, `To ${pct}% powierzchni miasta.`) : ''} ${TX('Minutes: range within the area.', 'Minuty: zakres w okolicy.')}</p>`;
   const flip = pt.flip && !calmMQ.matches && box.animate, was = new Map(); pt.flip = false;   // v84: after a new sort the cards slide to their new places (FLIP)
   if (flip) box.querySelectorAll('.pt-card').forEach(c => was.set(c.dataset.id, c.getBoundingClientRect().top));
   box.innerHTML = (n ? list.slice(0, pt.shown).map(ptCard).join('') : `<div class="pt-none"><b>${TX('Nothing within this budget', 'Nic w tym budżecie')}</b><p>${TX('Choose a smaller flat or a bigger budget.', 'Wybierz mniejszy metraż albo większy budżet.')}</p><button type="button" class="pt-btn sec" id="ptNoBud">${TX('Remove the budget', 'Usuń budżet')}</button></div>`)
     + (n > pt.shown ? `<button type="button" class="pt-btn sec pt-morea" id="ptMoreA">${TX('Show more areas', 'Pokaż więcej okolic')} (${n - pt.shown})</button>` : '')
-    + (n ? `<p class="pt-src">${TX('Prices: medians of real flat sales, not offers. Rejestr Cen Nieruchomości (GUGiK), 2024–2026. Minutes on foot are estimates from the middle of the area.', 'Ceny: mediany prawdziwych transakcji, nie ofert. Rejestr Cen Nieruchomości (GUGiK), 2024–2026. Minuty pieszo to szacunek od środka okolicy.')}</p>` : '');
+    + (n ? `<p class="pt-src">${TX('Prices: medians of real flat sales, not offers. Rejestr Cen Nieruchomości (GUGiK), 2024–2026. Minutes on foot are estimates from up to 9 points spread over the area: the range runs from the nearest point to the farthest.', 'Ceny: mediany prawdziwych transakcji, nie ofert. Rejestr Cen Nieruchomości (GUGiK), 2024–2026. Minuty pieszo to szacunek z maksymalnie 9 punktów rozłożonych po okolicy: zakres od najbliższego do najdalszego punktu.')}</p>` : '');
   const key = list.slice(0, pt.shown).map(a => a.id).join(); box.classList.toggle('calm', key === pt.lastKey || (flip && was.size > 0)); pt.lastKey = key;
   if (flip && was.size) {
     const lim = innerHeight + 200;
@@ -7881,6 +7936,7 @@ function ptInit() {
   $('#ptForm').addEventListener('submit', e => { e.preventDefault(); ptCheck(); });
   $('#ptPrice').addEventListener('blur', e => { const v = ptPriceIn(); if (v) e.target.value = zlFmt(v); });
   $('#ptSeg').addEventListener('click', e => { const b = e.target.closest('[data-w]'); if (b && b.dataset.w !== ptWho()) ptPerson(b.dataset.w); });
+  $('#ptWhoSeg').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b && b.dataset.p !== ptWho()) ptPerson(b.dataset.p); });
   $('#ptAddrX').onclick = () => { const i = $('#ptAddr'); i.value = ''; ptMsg(''); i.focus(); };   // v80 (user): the x empties the address
   const setV = (id, v) => {
     const sort0 = pt.sort;
@@ -7899,7 +7955,7 @@ function ptInit() {
       if (sec) { const nb = [...document.querySelectorAll(`#ptFlat [data-set="${id}"] [data-v]`)].find(x => x.textContent === k); if (nb) nb.focus({ preventScroll: true }); return; }
       ptPops(null); $(`[data-pop="${id}"]`).focus(); return; }
     if ((b = q('#ptUndo,#ptRedo'))) { ptUndo(b.id === 'ptUndo' ? -1 : 1); return; }
-    if ((b = q('#ptWho [data-persona]'))) { ptPops(null); $('#ptWhoBtn').focus(); return; }     // app.js picks the person
+    if ((b = q('#ptWho [data-persona]'))) { ptPops(null); return; }     // app.js picks the person (v85: the #ptWho menu has no button now)
     if ((b = q('[data-go]'))) { 
       if (b.dataset.go === 'saved' && pt.tab === 'saved') { if (pt.shared) { pt.shared = null; ptDraw(); } else ptGo(pt.back || 'find'); return; }   // v77: the Saved button also closes Saved
       ptGo(b.dataset.go); return; }
