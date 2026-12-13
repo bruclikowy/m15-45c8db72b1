@@ -404,6 +404,7 @@
     'Walking minutes assume 4.5 km/h; for a Senior 3.3 km/h (about 0.9 m/s, a usual pace after 75). A walking distance becomes a straight-line radius divided by 1.3, a rule of thumb rather than a routed path. The Vistula is a barrier: a place on the other bank counts only via one of the 10 bridges you can walk over (to the bridge and on from it). Railway lines and expressways are not barriers in this model. Metro is measured from subway entrances. Parks are measured from their outline; private parks and outlines under 0.5 ha are ignored. “Quiet” keeps a straight-line distance from busy roads (motorway, expressway, primary and secondary streets), railway lines and Chopin airport runways (always at least 3 km); roads and tracks in tunnels are ignored. It is a proxy, not a measured noise map. Timetables are not used. The highlighted area is built from hexagonal tiles, so its area and border are exact to about one tile. This is a screening tool, not medical, legal or housing advice: check accessibility on site.': 'Minuty pieszo zakładają 4,5 km/h, a dla Seniora 3,3 km/h (ok. 0,9 m/s, typowe tempo po 75. roku życia). Odległość pieszo zamieniamy na promień w linii prostej podzielony przez 1,3: to reguła kciuka, nie wyznaczona trasa. Wisła jest barierą: miejsce na drugim brzegu liczy się tylko przez jeden z 10 mostów dla pieszych (do mostu i dalej od niego). Tory i trasy szybkiego ruchu nie są w tym modelu barierami. Metro liczymy od wejść do stacji. Parki liczymy od ich granicy; parki prywatne i tereny poniżej 0,5 ha pomijamy. „Cisza” to odległość w linii prostej od ruchliwych ulic (autostrady, drogi ekspresowe, ulice główne i zbiorcze), linii kolejowych i pasów lotniska Chopina (zawsze co najmniej 3 km); drogi i tory w tunelach pomijamy. To przybliżenie, nie zmierzona mapa hałasu. Rozkłady jazdy nie są używane. Podświetlony obszar składa się z sześciokątnych kafelków, więc jego powierzchnia i granica są dokładne do około jednego kafelka. To narzędzie do wstępnego wyboru, nie porada medyczna, prawna ani mieszkaniowa: dostępność sprawdź na miejscu.',
     'Data © OpenStreetMap contributors (ODbL) · geometry: Turf.js · map: Leaflet · optional isochrones: OpenRouteService.': 'Dane © autorzy OpenStreetMap (ODbL) · geometria: Turf.js · mapa: Leaflet · opcjonalne izochrony: OpenRouteService.',
     'Start over': 'Zacznij od nowa',
+  'Hold to start over': 'Przytrzymaj, by zacząć od nowa', 'Tap again to start over': 'Kliknij jeszcze raz, by zacząć od nowa', 'Your wishes and addresses will be cleared.': 'Twoje warunki i adresy zostaną usunięte.',
     'Start over? Your wishes and addresses will be cleared.': 'Zacząć od nowa?\n\nTwoje warunki i adresy zostaną usunięte.',
 
     // ---------- data, map tiles ----------
@@ -3333,6 +3334,34 @@
 /* v93 (Emil): the gradients left in the app all do a job and stay: range-slider fill (x2), the price gauge track
    (light + dark), the select chevron, the skeleton shimmer (x2) and the fade at the bottom of a scrolling list.
    None is decorative, so none was replaced by a flat colour. */
+</style>
+<style id="v95css">
+/* v95 (Emil): stage 2 of the 30-point plan */
+/* 10: hold to start over - the button fills from the left */
+.start-over{position:relative;isolation:isolate;overflow:hidden;color:var(--danger,#d70015)!important;text-wrap:balance}
+.start-over::before{content:'';position:absolute;inset:0;z-index:-1;background:color-mix(in srgb,var(--danger,#d70015) 22%,transparent);transform:scaleX(0);transform-origin:left;transition:transform 200ms cubic-bezier(.65,0,.35,1)}
+.start-over.holding::before,.start-over.done::before{transform:scaleX(1);transition:transform 1200ms linear}
+.start-over.armed{font-weight:700}
+/* 7: the live line under price and size */
+.pt-live{margin:-6px 2px 4px;font-size:15px;line-height:1.35;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pt-live.bad{color:var(--danger,#d70015)}
+#portal .pt-box:has(input[aria-invalid=true]){box-shadow:inset 0 0 0 2px var(--danger,#d70015)}
+/* 6: grey cards take exactly the size of a real card, so nothing jumps when the real ones arrive */
+.pt-skc{box-sizing:border-box;grid-template-columns:200px minmax(0,1fr);gap:18px;margin:0 -12px 6px;padding:12px;min-height:var(--pt-cardh,293px)}
+.pt-skc>i{height:auto;min-height:160px}
+@media (max-width:1279px){.pt-skc{grid-template-columns:150px minmax(0,1fr);gap:14px}}
+#ptCards>.pt-card{animation:v95In 200ms cubic-bezier(.32,.72,0,1) backwards}
+@keyframes v95In{from{opacity:0}}
+/* 5: guide dots: done steps stay lit, the current one is a capsule */
+.tour-dots i{transition:width 220ms cubic-bezier(.32,.72,0,1),background-color 220ms}
+.tour-dots i:has(~ i.on){background:color-mix(in srgb,var(--tint) 45%,transparent)}
+/* 12: one small bounce of the headline */
+.v95-cel{animation:v95Cel 360ms cubic-bezier(.34,1.56,.64,1);transform-origin:left center}
+@keyframes v95Cel{50%{scale:1.035}}
+/* 21: one press state everywhere: things you tap give a little under the finger */
+:is(button,.btn,.pt-card,.pt-a,[role=menuitem],[role=option],summary):active:not(:disabled){scale:.97}
+.leaflet-container :is(button,a):active,.pt-pop :is(input,label):active{scale:none}
+@media (prefers-reduced-motion:reduce){#ptCards>.pt-card,.v95-cel{animation:none}:is(button,.btn,.pt-card,.pt-a,[role=menuitem],[role=option],summary):active{scale:none}.start-over::before{transition:none}}
 </style>
 </head>
 <body>
@@ -7352,11 +7381,34 @@ function initTabs() {
   if (back) back.onclick = () => { showTab('main', true); requestAnimationFrame(() => more && more.focus()); };
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && state.tab === 'more' && !document.querySelector('.spot-card:not(.hidden)')) back && back.click(); });
   const so = $('#startOver');
-  if (so) so.onclick = () => {
-    if (!window.confirm((window.__tr || String)('Start over?\n\nYour wishes and addresses will be cleared.'))) return;   // v48: Polish via i18n.js
+  if (so) {
+    /* v95 (Emil): no browser confirm box any more. Holding the button for 1.2 s fills it and starts over;
+       letting go earlier cancels. A click without a hold (keyboard, screen reader, reduced motion) asks once
+       more on the button itself, so nobody is locked out and nothing is cleared by one stray tap. */
+    const tr = window.__tr || String, HOLD = 1200;
+    const lbl = document.createElement('span'); lbl.className = 'so-lbl';
+    [...so.childNodes].forEach(n => { if (n.nodeType === 3 && n.textContent.trim()) n.remove(); });
+    so.appendChild(lbl);
+    const say = t => { lbl.textContent = tr(t); };
+    say('Hold to start over'); so.setAttribute('aria-describedby', 'soHint');
+    const hint = document.createElement('span'); hint.id = 'soHint'; hint.className = 'sr-only'; hint.textContent = tr('Your wishes and addresses will be cleared.'); so.after(hint);
+    const go = () => {
     try { const p = JSON.parse(localStorage.getItem(PREF_KEY) || 'null'); if (p) { delete p.who; localStorage.setItem(PREF_KEY, JSON.stringify(p)); } } catch (e) { /* ignore */ }
-    location.replace(location.pathname + '?start');
-  };
+      location.replace(location.pathname + '?start');
+    };
+    let t = null, ptr = false, armed = null;
+    const stop = () => { clearTimeout(t); t = null; so.classList.remove('holding'); };
+    const start = () => { if (calmMQ.matches) return; so.classList.add('holding'); t = setTimeout(() => { so.classList.add('done'); go(); }, HOLD); };
+    so.addEventListener('pointerdown', e => { if (e.button === 0) { ptr = true; start(); } });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => so.addEventListener(k, () => { if (t) stop(); }));
+    so.addEventListener('contextmenu', e => e.preventDefault());
+    so.onclick = () => {
+      if (ptr && !calmMQ.matches) { ptr = false; return; }   // the pointer path already decided
+      if (armed) { clearTimeout(armed); armed = null; go(); return; }
+      so.classList.add('armed'); say('Tap again to start over');
+      armed = setTimeout(() => { armed = null; so.classList.remove('armed'); say('Hold to start over'); }, 4000);
+    };
+  }
 }
 function initSheet() {
   const p = $('#panel'), grab = $('#grab'), handleZone = $('#sheetPeek');
@@ -8673,6 +8725,60 @@ ptCheck = async function () {
   const r = (v92Get().recent || []).filter(x => !(Math.abs(x.lat - f.lat) < 1e-5 && Math.abs(x.lon - f.lon) < 1e-5));
   r.unshift({ lat: f.lat, lon: f.lon, nm: f.nm || f.q || '', price: f.price || null, m2: f.m2 || null, d: districtOf(f.lat, f.lon) || '' }); v92Set('recent', r.slice(0, 3));
 };
+/* v95 (Emil): stage 2 of the 30-point plan, the interactions from the video */
+/* 7: the listing form answers while you type: price per m² and range checks under the fields, not after Check */
+function v95Live() {
+  const row = document.querySelector('#ptForm .pt-in2'); if (!row) return;
+  let o = document.getElementById('ptLive');
+  if (!o) { o = document.createElement('p'); o.id = 'ptLive'; o.className = 'pt-live'; o.setAttribute('aria-live', 'polite'); row.after(o); }
+  const pr = ptPriceIn(), raw = ($('#ptPrice').value || '').replace(/\D/g, ''), m2s = ($('#ptM2').value || '').replace(',', '.').trim(), m2 = parseFloat(m2s);
+  let t = '', bad = false;
+  if (raw && raw.length >= 2 && +raw < 50000) { t = TX('The price looks incomplete: type it in full, e.g. 899 000.', 'Cena wygląda na niepełną: wpisz ją w całości, np. 899 000.'); bad = true; }
+  else if (m2s && !(m2 >= 12 && m2 <= 400)) { t = TX('Size: from 12 to 400 m².', 'Metraż: od 12 do 400 m².'); bad = true; }
+  else if (pr && m2 >= 12 && m2 <= 400) t = TX('≈ ', '≈ ') + zlFmt(Math.round(pr / m2)) + TX(' zł per m²', ' zł za m²');
+  o.textContent = t; o.classList.toggle('bad', bad); o.hidden = !t;
+  ['ptPrice', 'ptM2'].forEach(id => { const i = $('#' + id); if (i) i.setAttribute('aria-invalid', bad && ((id === 'ptPrice' && +raw < 50000 && raw) || (id === 'ptM2' && m2s && !(m2 >= 12 && m2 <= 400))) ? 'true' : 'false'); });
+}
+let v95LiveT = 0;
+document.addEventListener('input', e => { const id = e.target && e.target.id; if (id === 'ptPrice' || id === 'ptM2') { clearTimeout(v95LiveT); v95LiveT = setTimeout(v95Live, 150); } });
+/* 6, 14, 12: wrap the list render */
+const _v95Find = ptFind;
+ptFind = function () {
+  const box = $('#ptCards'), res = $('#ptRes'), h0 = box ? box.offsetHeight : 0, had = !!(box && box.querySelector('.pt-card'));
+  _v95Find.apply(this, arguments);
+  if (!box) return;
+  const c = box.querySelector('.pt-card');
+  if (c && c.offsetHeight > 120) { document.documentElement.style.setProperty('--pt-cardh', c.offsetHeight + 'px'); try { localStorage.setItem('m15-cardh', c.offsetHeight); } catch (e) { /* ignore */ } }
+  if (calmMQ.matches || !box.animate) return;
+  /* 14: the last cards fold away (200 ms), then the empty state rises into their place (220 ms) */
+  const empty = box.querySelector('.pt-none') || (res && !res.hidden && res.textContent.trim() ? res : null);
+  if (had && empty) {
+    box.animate([{ height: h0 + 'px', overflow: 'hidden' }, { height: box.offsetHeight + 'px', overflow: 'hidden' }], { duration: 200, easing: 'cubic-bezier(.65,0,.35,1)' });
+    empty.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 220, delay: 200, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'backwards' });
+  }
+  /* 12: the first time in a visit that every wish is met somewhere, the headline gives one small bounce */
+  const h = $('#ptHead h2');
+  if (h && c && state.filters.length >= 2 && !sessionStorage.getItem('m15-cel')) {
+    try { sessionStorage.setItem('m15-cel', '1'); } catch (e) { /* ignore */ }
+    h.classList.add('v95-cel'); h.addEventListener('animationend', () => h.classList.remove('v95-cel'), { once: true });
+  }
+};
+try { const ch = +localStorage.getItem('m15-cardh'); if (ch > 120) document.documentElement.style.setProperty('--pt-cardh', ch + 'px'); } catch (e) { /* ignore */ }
+/* 8: on a mouse or trackpad the end of the list gives a little and springs back, like a list on iOS.
+   iOS Safari does this itself, so it is not added on touch screens. */
+(function () {
+  if (!window.matchMedia || !matchMedia('(pointer:fine)').matches || calmMQ.matches) return;
+  let off = 0, t = 0, el = null;
+  document.addEventListener('wheel', e => {
+    const l = e.target.closest && e.target.closest('#ptList'); if (!l) return;
+    const atEnd = l.scrollTop + l.clientHeight >= l.scrollHeight - 1, atTop = l.scrollTop <= 0;
+    if (!(atEnd && e.deltaY > 0) && !(atTop && e.deltaY < 0 && off)) return;
+    el = l.querySelector('#ptCards'); if (!el) return;
+    off = Math.max(-60, Math.min(0, off - e.deltaY * 0.3));
+    el.style.transition = 'none'; el.style.transform = `translateY(${off}px)`;
+    clearTimeout(t); t = setTimeout(() => { if (!el) return; el.style.transition = 'transform 350ms cubic-bezier(.34,1.56,.64,1)'; el.style.transform = ''; off = 0; setTimeout(() => { if (el) el.style.transition = ''; }, 360); }, 120);
+  }, { passive: true });
+})();
 const _ptReport = ptReport;
 ptReport = function () {
   _ptReport.apply(this, arguments);
