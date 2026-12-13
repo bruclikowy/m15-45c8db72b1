@@ -4,7 +4,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fafafa">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>closer · Find your ideal place to live in Warsaw</title>
 <meta name="description" content="A free map of Warsaw that shows where a pharmacy, a doctor, green space and a bus stop are all a short walk from home. For yourself, an older parent or a wheelchair user.">
 <meta property="og:type" content="website">
@@ -3379,6 +3379,24 @@ html.vt-circle::view-transition-old(root){z-index:1}html.vt-circle::view-transit
 /* 29: the map dims under a rising phone sheet */
 @media (max-width:767px){#map::after{content:"";position:absolute;inset:0;z-index:450;background:#000;opacity:var(--sheet-dim,0);pointer-events:none;transition:opacity var(--sheet-dur,300ms)}}
 @media (prefers-reduced-motion:reduce){#map::after{transition:none}#ptCards .pt-card[data-swipe]::after{scale:1}}
+</style>
+<style id="v97css">
+/* v97 (Emil): the remembered choice on the start screen is marked in blue */
+#welcomeList .wcard.ws-last{border-color:var(--tint,#0a64ff)!important;box-shadow:inset 0 0 0 1px var(--tint,#0a64ff),0 0 0 4px color-mix(in srgb,var(--tint,#0a64ff) 14%,transparent);background:color-mix(in srgb,var(--tint,#0a64ff) 6%,var(--sheet,#fff))}
+#welcomeList .wcard.ws-last .wc-ic{background:var(--tint,#0a64ff);color:#fff}
+#welcomeList .wcard.ws-last b{color:var(--tint,#0a64ff)}
+[data-theme=dark] #welcomeList .wcard.ws-last b{color:color-mix(in srgb,var(--tint) 60%,#fff)}
+/* 19: on touch screens every control is at least 44 pt tall (Apple HIG); mouse sizes stay as they are */
+@media (pointer:coarse){
+  #portal :is(.pt-pill,.pt-cmpb,.pt-prn,.pt-lnk>summary,.pt-sort,#ptLang,#ptCmpGo,#ptCmpClr,.pt-unhide),.tour-go,#wsLang,.ws-more{min-height:44px}
+  #portal .pt-heart{min-width:44px;min-height:44px}
+}
+/* 24: with "reduce transparency" every frosted surface becomes solid */
+@media (prefers-reduced-transparency:reduce){
+  *,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  :root,html.lite{--glass:var(--sheet)!important}
+  .pt-cmpb{background:#fff}
+}
 </style>
 </head>
 <body>
@@ -8734,9 +8752,21 @@ function v92ThemeInit() {
   });
   v92ThemeUi();
 }
-const _setTheme = setTheme; setTheme = function () { _setTheme.apply(this, arguments); v92ThemeUi(); };
+const _setTheme = setTheme; setTheme = function () { _setTheme.apply(this, arguments); v92ThemeUi(); v97Bar(); };
+/* v97 (Emil): "12 min", "50 m²", "20 510 zł" never break apart at a line end in the portal */
+(function v97Nbsp() {
+  const U = /(\d)[ \u202f](?=(?:min|m²|zł|tys\.|mln|km²|m)(?![a-ząćęłńóśźż]))/gi, K = /(\d) (?=\d{3}(?!\d))/g;
+  const fix = r => { if (r && r.nodeType === 3) r = r.parentNode; if (!r || r.nodeType !== 1) return; const cards = r.matches('.pt-card') ? [r] : r.closest('.pt-card') ? [r] : r.querySelectorAll('.pt-card'); for (const c of cards) fixIn(c); };
+  const fixIn = r => { const w = document.createTreeWalker(r, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) { const v = n.nodeValue; if (!/\d /.test(v)) continue; const x = v.replace(U, '$1\u00a0').replace(K, '$1\u00a0'); if (x !== v) n.nodeValue = x; } };
+  const go = () => { const p = document.getElementById('portal'); if (!p) return setTimeout(go, 400); fix(p);
+    new MutationObserver(ms => { for (const m of ms) m.addedNodes.forEach(fix); }).observe(p, { childList: true, subtree: true }); };
+  go();
+})();
+/* v97 (Emil): the phone's status bar takes the colour of the theme in use, also when it was picked by hand */
+function v97Bar() { const d = document.documentElement.dataset.theme === 'dark', c = d ? '#000000' : '#f2f2f7'; document.querySelectorAll('meta[name="theme-color"]').forEach(m => { m.setAttribute('content', c); }); }
 const _ptMoreSync = ptMoreSync; ptMoreSync = function () { _ptMoreSync.apply(this, arguments); v92ThemeInit(); v92StartBtn(); };
-function v92StartBtn() {   // a way back to the start screen (a returning visitor skips it), where "Back as ..." waits
+function v92StartBtn() {   // a way back to the start screen (a returning visitor skips it), where the last choice is marked
   const row = document.querySelector('#ptMore .pt-mrow'); if (!row || row.querySelector('#ptStartBtn')) return;
   row.insertAdjacentHTML('beforeend', `<button type="button" class="pt-btn sec" id="ptStartBtn" translate="no">${TX('Start screen', 'Ekran startu')}</button>`);
 }
@@ -8746,13 +8776,17 @@ const _showWelcome2 = showWelcome;
 showWelcome = function (on) {
   const r = _showWelcome2.apply(this, arguments);
   if (on) {
-    const l = document.getElementById('welcomeList'), old = document.getElementById('wsBack'); if (old) old.remove();
-    const w = state.who, nm = { senior: 'Senior', wheelchair: TX('Wheelchair', 'Na wózku'), other: TX('Own choice', 'Własny wybór') }[w];
-    if (l && nm && PERSONAS[w]) l.insertAdjacentHTML('beforebegin', `<button type="button" class="ws-back" id="wsBack" data-who-back="${w}" translate="no">${TX('Back as ', 'Wróć jako ')}${nm}</button>`);
+    /* v97 (Emil): no separate "Back as ..." button above the cards any more. The card you chose last time
+       is marked in blue instead, so the same three cards stay the only choice and the way back is still one tap. */
+    const l = document.getElementById('welcomeList'), w = state.who;
+    if (l) l.querySelectorAll('.wcard').forEach(c => {
+      const on = !!(w && PERSONAS[w] && c.dataset.who === w);
+      c.classList.toggle('ws-last', on);
+      if (on) c.setAttribute('aria-description', TX('Your last choice', 'Twój ostatni wybór')); else c.removeAttribute('aria-description');
+    });
   }
   return r;
 };
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('#wsBack'); if (b) { e.preventDefault(); choosePersona(b.dataset.whoBack); } });
 /* 1: the last three listings you checked */
 const _ptCheck = ptCheck;
 ptCheck = async function () {
