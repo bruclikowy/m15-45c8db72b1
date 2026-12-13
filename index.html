@@ -43,8 +43,15 @@
   window.__tr = function (s) { return s; };
   // the language button in More (shell.html #langBtn): names the other language in that language
   document.addEventListener('DOMContentLoaded', function () {
-    var b = document.getElementById('langBtn'); if (!b) return;
     var to = lang === 'pl' ? 'en' : 'pl';
+    var w = document.getElementById('wsLang');   // v86 (Emil): the language switch on the start screen (PL | EN, the current one is lit)
+    if (w) {
+      [].forEach.call(w.querySelectorAll('span'), function (x) { x.className = x.textContent.toLowerCase() === lang ? 'on' : ''; });
+      w.setAttribute('lang', to);
+      w.setAttribute('aria-label', to === 'pl' ? 'Zmień język na polski' : 'Switch the language to English');
+      w.onclick = function () { window.__setLang(to); };
+    }
+    var b = document.getElementById('langBtn'); if (!b) return;
     b.textContent = to === 'pl' ? 'Polski' : 'English';
     b.setAttribute('lang', to);
     b.setAttribute('aria-label', to === 'pl' ? 'Zmień język na polski' : 'Switch the language to English');
@@ -2992,6 +2999,42 @@
   .pt-mins{gap:4px 10px} .pt-mins li{gap:4px;white-space:nowrap} .pt-mins small{font-size:inherit;font-weight:500;color:var(--ink-3,var(--ink-2))}
   .pt-mins .sq{width:18px;height:18px} .pt-mins .sq svg{width:11px;height:11px}
   html.large .pt-mins .sq{width:20px;height:20px}
+  /* v86 (Emil): the language switch on the start screen */
+  .ws-lang{display:inline-flex;align-items:center;gap:2px;height:44px;padding:3px;border:0;border-radius:22px;background:var(--fill);font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ws-lang span{display:grid;place-items:center;min-width:40px;height:38px;padding:0 8px;border-radius:19px;font-size:15px;font-weight:700;letter-spacing:0;color:var(--ink-2);transition:background-color .2s,color .2s}
+  .ws-lang span.on{background:var(--sheet);color:var(--ink);box-shadow:0 1px 3px rgba(17,18,20,.16)}
+  .ws-lang:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  /* v86 (Emil): "Add something nearby": a button and our own menu (iOS pull-down) instead of the system select */
+  #addCat{display:none!important}
+  .addcat-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;margin-top:10px;padding:0 16px 0 14px;border:0;border-radius:14px;background:var(--tint-soft);color:var(--tint);font-family:inherit;font-size:17px;font-weight:700;text-align:left;cursor:pointer;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--tint) 40%,transparent);transition:transform .16s var(--ease-out),background-color .2s ease;-webkit-tap-highlight-color:transparent}
+  .addcat-btn svg{width:24px;height:24px;flex:none}
+  .addcat-btn[aria-expanded=true]{background:color-mix(in srgb,var(--tint) 18%,var(--sheet))}
+  .addcat-btn:active{transform:scale(.985)}
+  .addcat-btn:focus-visible{outline:3px solid var(--tint);outline-offset:2px}
+  @media (hover:hover) and (pointer:fine){.addcat-btn:hover{background:color-mix(in srgb,var(--tint) 18%,var(--sheet))}}
+  .addmenu-scrim{position:fixed;inset:0;z-index:1290;background:transparent}
+  .addmenu-scrim.sheet{background:rgba(0,0,0,.34);opacity:0;transition:opacity .25s ease}
+  .addmenu-scrim.sheet.on{opacity:1}
+  .addmenu{position:fixed;z-index:1300;overflow-y:auto;overscroll-behavior:contain;padding:6px;border-radius:18px;background:color-mix(in srgb,var(--sheet) 86%,transparent);-webkit-backdrop-filter:blur(30px) saturate(1.8);backdrop-filter:blur(30px) saturate(1.8);
+    box-shadow:0 0 0 .5px var(--rule-2),0 22px 56px -14px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.08);scrollbar-width:thin;opacity:0;transform:scale(.95);transition:opacity .16s ease,transform .3s var(--spring,cubic-bezier(.34,1.56,.64,1))}
+  .addmenu.on{opacity:1;transform:none}
+  .addmenu.sheet{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto;width:auto;max-height:72vh;padding:8px 8px 10px;border-radius:24px;transform:translateY(40px);transform-origin:bottom center}
+  .addmenu.sheet.on{transform:none}
+  .addmenu h4{margin:12px 12px 4px;font-size:12.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  .am-g+.am-g{margin-top:6px;border-top:.5px solid var(--rule)}
+  .am-i{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:4px 12px 4px 10px;border:0;border-radius:12px;background:none;color:var(--ink);font-family:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background-color .12s}
+  .am-i .sq{width:32px;height:32px;border-radius:50%;font-size:13px}
+  .am-i .sq svg{width:18px;height:18px}
+  .am-t{display:flex;flex-direction:column;min-width:0}
+  .am-t b{font-size:17px;font-weight:500;line-height:1.25}
+  .am-t small{font-size:13px;line-height:1.25;color:var(--ink-2)}
+  .am-ck{width:20px;height:20px;margin-left:auto;flex:none;fill:none;stroke:var(--tint);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+  .am-i[aria-disabled=true]{cursor:default}
+  .am-i[aria-disabled=true] .sq{opacity:.4} .am-i[aria-disabled=true] .am-t{color:var(--ink-2)}
+  .am-i:not([aria-disabled=true]):hover,.am-i:focus-visible{background:var(--fill)}
+  .am-i:not([aria-disabled=true]):active{background:var(--fill-2)}
+  .am-i:focus-visible{outline:2px solid var(--tint);outline-offset:-2px}
+  @media (prefers-reduced-motion:reduce){.addmenu,.addmenu-scrim,.addcat-btn,.am-i{transition:none}}
   /* v85 (Emil): who will live here, as the first row of the filter bar */
   .pt-mwho{margin:0 0 14px} .pt-mwho h3{margin:0 0 8px} .pt-whoseg{margin:0;padding:3px;border-radius:13px}
   .pt-whoseg button{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;min-width:0;padding:0 4px;font-size:14.5px}
@@ -3045,7 +3088,7 @@
     background:var(--tint-soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%230a64ff'/%3E%3Cpath d='M12 7v10M7 12h10' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat 14px center/22px 22px}
   [data-theme=dark] #portal #addCat{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%233d8bff'/%3E%3Cpath d='M12 7v10M7 12h10' stroke='%230e0f11' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")}
   @media (hover:hover) and (pointer:fine){#portal #addCat:hover{background-color:color-mix(in srgb,var(--tint) 18%,var(--sheet));box-shadow:inset 0 0 0 2px var(--tint)}}
-  @media (prefers-reduced-motion:no-preference){#portal #ptNear.open #addCat{animation:ptAddHint 1.6s var(--ease-out) .35s 1}}
+  @media (prefers-reduced-motion:no-preference){#portal #ptNear.open #addCatBtn{animation:ptAddHint 1.6s var(--ease-out) .35s 1}}
   @keyframes ptAddHint{40%{box-shadow:inset 0 0 0 2px var(--tint),0 0 0 6px color-mix(in srgb,var(--tint) 18%,transparent)}}
   
   
@@ -3136,7 +3179,7 @@
         
         <div class="ws-scr ws-hero">
           <div class="ws-copy">
-            <p class="ws-brand"><span class="logo"><i class="logo-ic" aria-hidden="true"></i><span class="logo-t"><span>closer</span> <small>Warsaw</small></span></span><button class="tour-go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg><span>How it works</span></button></p>
+            <p class="ws-brand"><span class="logo"><i class="logo-ic" aria-hidden="true"></i><span class="logo-t"><span>closer</span> <small>Warsaw</small></span></span><button class="tour-go" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor" stroke-linejoin="round"/></svg><span>How it works</span></button><button class="ws-lang" id="wsLang" type="button" translate="no"><span>PL</span><span>EN</span></button></p>
             <script>/* v63 (Stasiek): the page is 4 MB, so the pill shows before the guide's script at the end is read; a click that early is kept and the guide starts once it can */ document.addEventListener('click', function (e) { if (!window.__tour && e.target.closest && e.target.closest('.tour-go')) window.__tourWant = true; });</script>
             <h2 id="hWelcome" class="ws-title">Everything you need, a short walk from home</h2>
             <p class="ws-lead">A free map for choosing a flat in Warsaw for yourself, an older parent or a wheelchair user. For a senior, only <b>about 14% of the city</b> has a pharmacy, a doctor, green space and a bus stop all within a short walk.</p>
@@ -3289,7 +3332,8 @@
       <div class="legend-card">
         <ol id="filters" class="legend-list"></ol>
         <div class="legend-foot">
-          <select id="addCat" aria-label="Add something that must be nearby"></select>
+          <button type="button" id="addCatBtn" class="addcat-btn" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M12 7v10M7 12h10" stroke="var(--tint-ink,#fff)" stroke-width="2.4" stroke-linecap="round"/></svg><span>Add something nearby…</span></button>
+          <select id="addCat" aria-label="Add something that must be nearby" hidden tabindex="-1"></select>
         </div>
         <details class="place-fold"><summary>Add work or another place</summary>
         <form id="placeForm" class="legend-foot" autocomplete="off" novalidate>
@@ -3528,7 +3572,7 @@ const CATS = {
   train:    { label: 'Train station (PKP / SKM / WKD)', color: '#332288', wc: true },
   shop:     { label: 'Grocery / supermarket', color: '#999933', wc: true },
   bike:     { label: 'Bike path',           color: '#8C510A', wc: false },
-  bikeshare: { label: 'Bike-share station (Veturilo)', color: '#AA4499', wc: false, glyph: 'V' },   // OSM amenity=bicycle_rental (Veturilo docks in Warsaw); letter so colour is not the only channel
+  bikeshare: { label: 'Bike-share station (Veturilo)', color: '#AA4499', wc: false },   // OSM amenity=bicycle_rental (Veturilo docks in Warsaw); v86 (Emil): a plain dot, the lettered squares (hundreds of them) covered the map
   school_primary:   { label: 'Primary school',                        color: '#882255', wc: true, glyph: 'P', assumed: true },
   school_secondary: { label: 'Secondary school (liceum, technikum)',  color: '#4A1030', wc: true, glyph: 'L', assumed: true },
   university:       { label: 'University / college',                  color: '#C6959C', wc: true, glyph: 'U', assumed: true },   // lighter than the suggested #C2578A: the dark letter reaches 6.5:1 there, a white one only 4.2:1
@@ -6558,6 +6602,64 @@ function renderAddOptions() {
   if (cur && ADDABLE.includes(cur) && !act.has(cur)) sel.value = cur;
 }
 
+/* v86 (Emil): the list of things to add is our own menu. The system's list (a plain blue box) cannot be styled, so the
+   select stays hidden as the place where the choice is kept, and this menu sets it. Same look as an iOS pull-down menu:
+   rounded, blurred, grouped, round coloured icons, a tick for what is already on the list; a sheet from the bottom on a phone. */
+const ADD_GROUPS = () => [
+  [TX('Every day', 'Na co dzień'), [['pharmacy', 'Pharmacy', 'Apteka'], ['clinic', 'Doctor or clinic', 'Przychodnia, lekarz'], ['shop', 'Groceries', 'Sklep spożywczy'], ['gym', 'Gym', 'Siłownia'], ['library', 'Library', 'Biblioteka']]],
+  [TX('Getting around', 'Dojazd'), [['metro', 'Metro station', 'Stacja metra'], ['train', 'Train station', 'Stacja kolejowa', 'PKP · SKM · WKD', 'PKP · SKM · WKD'], ['tram', 'Tram stop', 'Przystanek tramwajowy'], ['bus', 'Bus stop', 'Przystanek autobusowy'], ['bike', 'Bike path', 'Droga rowerowa'], ['bikeshare', 'City bike', 'Rower miejski', 'Veturilo', 'Veturilo']]],
+  [TX('Learning', 'Nauka'), [['school_primary', 'Primary school', 'Szkoła podstawowa'], ['school_secondary', 'Secondary school', 'Szkoła średnia', 'Liceum, technikum', 'Liceum, technikum'], ['university', 'University', 'Uczelnia']]],
+  [TX('Surroundings', 'Okolica'), [['park', 'Green space', 'Teren zielony'], ['quiet', 'Quiet', 'Cisza', 'Away from busy streets', 'Z dala od ruchliwych ulic'], ['price', 'Flat price', 'Cena mieszkania', 'Median per m²', 'Mediana za m²']]]
+];
+let addMenu = null;
+function addMenuClose(back) {
+  if (!addMenu) return;
+  const { m, s, ac } = addMenu; addMenu = null; ac.abort();
+  const btn = $('#addCatBtn'); if (btn) btn.setAttribute('aria-expanded', 'false');
+  m.classList.remove('on'); s.classList.remove('on'); m.style.pointerEvents = s.style.pointerEvents = 'none';
+  const gone = () => { m.remove(); s.remove(); };
+  if (window.matchMedia('(prefers-reduced-motion:reduce)').matches) gone(); else setTimeout(gone, 220);
+  if (back && btn) btn.focus({ preventScroll: true });
+}
+function addMenuOpen() {
+  if (addMenu) { addMenuClose(true); return; }
+  const btn = $('#addCatBtn'); if (!btn) return;
+  const act = new Set(state.filters.map(f => f.cat)), tick = '<svg class="am-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const sc = document.createElement('div'); sc.className = 'addmenu-scrim';
+  const m = document.createElement('div'); m.className = 'addmenu'; m.id = 'addMenu'; m.setAttribute('role', 'listbox'); m.setAttribute('translate', 'no');
+  m.setAttribute('aria-label', TX('Add something nearby', 'Dodaj coś w pobliżu'));
+  m.innerHTML = ADD_GROUPS().map(([t, items]) => `<div class="am-g" role="group" aria-label="${esc(t)}"><h4 aria-hidden="true">${esc(t)}</h4>${items.map(([c, en, pl, se, sp]) => {
+    const on = act.has(c), sub = se ? TX(se, sp) : '';
+    return `<button type="button" role="option" class="am-i" data-c="${c}" tabindex="-1" aria-selected="${on}"${on ? ' aria-disabled="true"' : ''}>${sqIcon({ cat: c })}<span class="am-t"><b>${esc(TX(en, pl))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span>${on ? tick : ''}</button>`;
+  }).join('')}</div>`).join('');
+  document.body.append(sc, m);
+  const r = btn.getBoundingClientRect(), W = innerWidth, H = innerHeight, sheet = W < 600;
+  sc.classList.toggle('sheet', sheet); m.classList.toggle('sheet', sheet);
+  if (!sheet) {
+    const w = Math.min(360, W - 24), below = H - r.bottom - 16, above = r.top - 16, down = below >= 340 || below >= above;
+    m.style.width = w + 'px'; m.style.left = Math.max(12, Math.min(r.left, W - w - 12)) + 'px';
+    m.style.maxHeight = Math.max(200, Math.min(540, down ? below : above) - 8) + 'px';
+    if (down) { m.style.top = r.bottom + 8 + 'px'; m.style.transformOrigin = 'top left'; } else { m.style.bottom = H - r.top + 8 + 'px'; m.style.transformOrigin = 'bottom left'; }
+  }
+  const ac = new AbortController(); addMenu = { m, s: sc, ac };
+  btn.setAttribute('aria-expanded', 'true');
+  sc.addEventListener('click', e => { e.stopPropagation(); addMenuClose(true); });
+  m.addEventListener('click', e => {
+    e.stopPropagation(); const b = e.target.closest('.am-i'); if (!b || b.getAttribute('aria-disabled') === 'true') return;
+    const sel = $('#addCat'); sel.value = b.dataset.c; addMenuClose(true); if (sel.onchange) sel.onchange();
+  });
+  m.addEventListener('keydown', e => {
+    const its = [...m.querySelectorAll('.am-i:not([aria-disabled=true])')], i = its.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); addMenuClose(true); return; }
+    if (e.key === 'Tab') { e.preventDefault(); addMenuClose(true); return; }
+    const to = e.key === 'ArrowDown' ? its[(i + 1) % its.length] : e.key === 'ArrowUp' ? its[(i - 1 + its.length) % its.length] : e.key === 'Home' ? its[0] : e.key === 'End' ? its[its.length - 1] : null;
+    if (to) { e.preventDefault(); to.focus({ preventScroll: false }); }
+  });
+  window.addEventListener('resize', () => addMenuClose(false), { signal: ac.signal });
+  document.addEventListener('scroll', e => { if (!m.contains(e.target)) addMenuClose(false); }, { capture: true, signal: ac.signal });
+  requestAnimationFrame(() => { sc.classList.add('on'); m.classList.add('on'); const f = m.querySelector('.am-i:not([aria-disabled=true])'); if (f) f.focus({ preventScroll: true }); });
+}
+
 /* ---------- the legend: one entry per condition (swatch, name, distance, slider) ---------- */
 function rangeOf(f) {
   const isPin = f.cat === 'pin', time = isPin && f.mode === 'time';
@@ -7170,6 +7272,7 @@ function initUI() {
     renderFilters(); clearResultsNow(); schedule();
   });
   $('#legend').onclick = () => { legendOpen = !legendOpen; renderLegend(); };   // v40: the whole key folds, not only its title (the button's click bubbles here)
+  { const ab = $('#addCatBtn'); ab.addEventListener('click', addMenuOpen); ab.addEventListener('keydown', e => { if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !addMenu) { e.preventDefault(); addMenuOpen(); } }); }   // v86 (Emil)
   $('#addCat').onchange = () => {
     const c = $('#addCat').value; if (!ADDABLE.includes(c)) return;
     if (state.filters.some(f => f.cat === c)) return;
@@ -7355,7 +7458,7 @@ function ptBuild() {
   const pill = (id, pop) => `<button type="button" class="pt-pill" id="${id}" data-pop="${pop}" aria-expanded="false" aria-controls="${pop}"></button>`;
   el.innerHTML = `
   <header class="pt-nav" translate="no">
-    <button type="button" class="pt-brand" id="ptBrand" title="${TX('Start screen', 'Ekran startowy')}"><span class="logo"><i class="logo-ic" aria-hidden="true"></i><span class="logo-t"><span>closer</span> <small>${TX('Warsaw', 'Warszawa')}</small></span></span></button>
+    <button type="button" class="pt-brand" id="ptBrand" title="${TX('Home page', 'Strona główna')}"><span class="logo"><i class="logo-ic" aria-hidden="true"></i><span class="logo-t"><span>closer</span> <small>${TX('Warsaw', 'Warszawa')}</small></span></span></button>
     <nav aria-label="${TX('Main menu', 'Menu główne')}">${tab('find', TX('Where to look', 'Gdzie szukać'))}${tab('check', TX('Check a listing', 'Sprawdź ogłoszenie'))}</nav>
     <span class="pt-sp"></span>
     <span class="pt-hist" role="group" aria-label="${TX('History of changes', 'Historia zmian')}"><button type="button" class="pt-ic" id="ptUndo" disabled aria-label="${TX('Undo', 'Cofnij')}" title="${TX('Undo (Ctrl+Z)', 'Cofnij (Ctrl+Z)')}">${pic('undo')}</button><button type="button" class="pt-ic" id="ptRedo" disabled aria-label="${TX('Redo', 'Ponów')}" title="${TX('Redo (Ctrl+Shift+Z)', 'Ponów (Ctrl+Shift+Z)')}">${pic('redo')}</button></span>
@@ -7930,7 +8033,8 @@ function ptInit() {
   const have = document.getElementById('portal'); if (have) return have;
   const el = ptBuild();
   ptFold(pt.off); $('#ptFold').onclick = () => ptFold(!pt.off);
-  $('#ptBrand').onclick = () => showWelcome(true);
+  // v86 (Emil): the logo goes to the page itself (Where to look, the top of the list), not back to the start screen
+  $('#ptBrand').onclick = () => { ptPops(null); pt.sel = null; ptGo('find'); const l = $('#ptList'); if (l) l.scrollTop = 0; homeView(); };
   $('#ptLang').onclick = () => window.__setLang(TX('pl', 'en'));
   $('#ptTour').onclick = () => { ptPops(null); if (window.__tour) window.__tour.start(); };
   $('#ptForm').addEventListener('submit', e => { e.preventDefault(); ptCheck(); });
@@ -8371,7 +8475,7 @@ if (state.who && !/[?&]start(=|&|$)/.test(location.search)) { pt.ready = true; p
       const ok = await waitReady(20000); if (ok) await sleep(phone() ? 1300 : 1000);   // the map glides from all of Warsaw into the zone
     } else await waitReady(20000);
     busy = false; if (!ready()) return;
-    STEPS = (ptOn() ? PT : ALL).filter(s => (!s.only || s.only === (phone() ? 'phone' : 'desk')) && (s.box !== 'end' || fromWelcome)); N = STEPS.length;   // v68; v73 (Stasiek, user): opened from the map, the guide has no 'back to the start screen' step
+    STEPS = (ptOn() ? PT : ALL).filter(s => (!s.only || s.only === (phone() ? 'phone' : 'desk')) && s.box !== 'end'); N = STEPS.length;   // v86 (Emil): the guide never ends on the start screen, so there is no "choose who" step   // v68; v73 (Stasiek, user): opened from the map, the guide has no 'back to the start screen' step
     build(); go(0, true);
   }
 
@@ -8424,7 +8528,7 @@ if (state.who && !/[?&]start(=|&|$)/.test(location.search)) { pt.ready = true; p
     c.querySelector('#tourP').textContent = txt(s.p);
     c.querySelectorAll('.tour-dots i').forEach((d, k) => d.classList.toggle('on', k === i));
     c.querySelector('.tour-back').hidden = i === 0;
-    c.querySelector('.tour-next').textContent = i === N - 1 ? (fromWelcome ? 'Choose' : 'Done') : 'Next';
+    c.querySelector('.tour-next').textContent = i === N - 1 ? 'Done' : 'Next';
     const live = c.querySelectorAll('.tour-live span');
     live[0].textContent = `Step ${i + 1} of ${N}`; live[1].textContent = txt(s.h); live[2].textContent = txt(s.p);
     if (s.el) { const es = s.el().filter(Boolean); if (es.length > 1) es[es.length - 1].scrollIntoView({ block: 'nearest' }); if (es[0]) es[0].scrollIntoView({ block: 'nearest' }); }   // the whole part in view, its top first
@@ -8517,12 +8621,9 @@ if (state.who && !/[?&]start(=|&|$)/.test(location.search)) { pt.ready = true; p
     if (back) back.focus({ preventScroll: true });
   }
 
-  function finish() {   // v63: back to the start screen to choose who the flat is for; v73: only when the guide was opened there
-    close();
-    if (fromWelcome && window.__showWelcome) { window.__showWelcome(true); setTimeout(() => { const c = $('#welcomeList .wcard'); if (c) c.focus({ preventScroll: true }); }, 60); }
-  }
+  function finish() { close(); }   // v86 (Emil): was: back to the start screen. Now the guide ends on the page (the person it picked for the tour stays; it can be changed in the "…" menu)
 
-  function skip() { if (fromWelcome) finish(); else close(); }   // v64: leaving early ends where finishing would (the choice of who)
+  function skip() { close(); }
 
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.tour-go'); if (b) { e.preventDefault(); start(b); } });
   let q = null; try { q = new URLSearchParams(location.search); } catch (e) { /* old browser */ }
