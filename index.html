@@ -3363,6 +3363,23 @@
 .leaflet-container :is(button,a):active,.pt-pop :is(input,label):active{scale:none}
 @media (prefers-reduced-motion:reduce){#ptCards>.pt-card,.v95-cel{animation:none}:is(button,.btn,.pt-card,.pt-a,[role=menuitem],[role=option],summary):active{scale:none}.start-over::before{transition:none}}
 </style>
+<style id="v96css">
+/* v96 (Emil): stage 3 of the 30-point plan */
+/* 4: the circle reveal replaces the full-screen fade when the theme is switched by a tap */
+html.vt-circle::view-transition-old(root),html.vt-circle::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.vt-circle::view-transition-old(root){z-index:1}html.vt-circle::view-transition-new(root){z-index:2}
+/* 9: while a card is dragged sideways the action grows with the drag */
+#ptCards .pt-card[data-swipe]{background:color-mix(in srgb,var(--sw-c) calc(var(--sw-p,0) * 18%),var(--sheet))}
+#ptCards .pt-card[data-swipe=save]{--sw-c:#34c759}#ptCards .pt-card[data-swipe=hide]{--sw-c:#8e8e93}
+#ptCards .pt-card[data-swipe]::after{content:"";position:absolute;z-index:3;top:50%;left:50%;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:var(--sw-c) center/26px no-repeat;opacity:var(--sw-p,0);scale:calc(.6 + .4 * var(--sw-p,0));pointer-events:none;box-shadow:var(--sh-2)}
+#ptCards .pt-card[data-swipe=save]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 4.2 2.5.6-1.4 2.1-2.5 4.2-2.5 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E")}
+#ptCards .pt-card[data-swipe=hide]::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-2.6 3.2M6.1 7.6C4.1 9.1 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.9-1'/%3E%3C/svg%3E")}
+/* 13: the ghost of a card on its way to the compare bar */
+.v96-ghost{border-radius:var(--r);overflow:hidden;transform-origin:center;box-shadow:var(--sh-3)}
+/* 29: the map dims under a rising phone sheet */
+@media (max-width:767px){#map::after{content:"";position:absolute;inset:0;z-index:450;background:#000;opacity:var(--sheet-dim,0);pointer-events:none;transition:opacity var(--sheet-dur,300ms)}}
+@media (prefers-reduced-motion:reduce){#map::after{transition:none}#ptCards .pt-card[data-swipe]::after{scale:1}}
+</style>
 </head>
 <body>
 <div id="srStatus" class="sr-only" aria-live="polite"></div>
@@ -7150,7 +7167,24 @@ function setTheme(t) {
   }
   savePrefs();
 }
+/* v96 (Emil): remember where the last tap was, so a theme change can grow out of the switch that was tapped */
+let v96Pt = null;
+document.addEventListener('pointerdown', e => { v96Pt = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
 function softSwap(fn) {
+  const v96p = v96Pt && performance.now() - v96Pt.t < 1500 ? v96Pt : null;
+  if (v96p && document.startViewTransition && !calmMQ.matches && !document.documentElement.classList.contains('lite') && document.documentElement.animate) {
+    /* v96 (Emil): a circle of the new theme opens from the tapped switch (450 ms), like iOS, instead of a full-screen fade */
+    const h = document.documentElement; h.classList.add('vt-circle');
+    try {
+      const vt = document.startViewTransition(fn);
+      vt.ready.then(() => {
+        const r = Math.hypot(Math.max(v96p.x, innerWidth - v96p.x), Math.max(v96p.y, innerHeight - v96p.y));
+        h.animate({ clipPath: [`circle(0px at ${v96p.x}px ${v96p.y}px)`, `circle(${r}px at ${v96p.x}px ${v96p.y}px)`] }, { duration: 450, easing: 'cubic-bezier(.32,.72,0,1)', pseudoElement: '::view-transition-new(root)' });
+      }).catch(() => {});
+      vt.finished.finally(() => h.classList.remove('vt-circle'));
+    } catch (e) { h.classList.remove('vt-circle'); fn(); }
+    return;
+  }
   if (!document.startViewTransition || calmMQ.matches || document.documentElement.classList.contains('lite')) return fn();
   const h = document.documentElement; h.classList.add('vt-theme');
   try { document.startViewTransition(fn).finished.finally(() => h.classList.remove('vt-theme')); } catch (e) { h.classList.remove('vt-theme'); fn(); }
@@ -7229,6 +7263,8 @@ function sheetHeights() {
 }
 function sheetY(st) {
   if (!document.getElementById('panel')) return 0; const h = sheetHeights(); return st === 'full' ? 0 : st === 'mini' ? h.mini : st === 'peek' ? h.peek : Math.min(h.half, h.peek); }
+/* v96 (Emil): the map under the phone sheet dims a little as the sheet rises, as under an iOS sheet */
+function v96Dim(vis) { const f = Math.max(0, Math.min(1, (vis / innerHeight - 0.55) / 0.4)); document.documentElement.style.setProperty('--sheet-dim', (f * 0.28).toFixed(3)); }
 function sheetTo(st, instant, flick) {
   if (!sheetMQ.matches) return;
   if (state.welcome) st = 'full';                                  // v51: the welcome cannot be dragged down, a choice must be tapped
@@ -7242,7 +7278,7 @@ function sheetTo(st, instant, flick) {
   p.style.transform = `translateY(${sheetY(st)}px)`;
   p.dataset.sheet = st;
   $('#grab').setAttribute('aria-expanded', String(st !== 'peek' && st !== 'mini'));
-  document.documentElement.style.setProperty('--sheet-vis', (p.offsetHeight - sheetY(st)) + 'px');
+  document.documentElement.style.setProperty('--sheet-vis', (p.offsetHeight - sheetY(st)) + 'px'); v96Dim(p.offsetHeight - sheetY(st));
 }
 function panelOff(off) {
   const t = document.getElementById('panelTog'); if (!t) return;
@@ -7442,7 +7478,7 @@ function initSheet() {
     if (p.scrollTop > 0 && start >= 0 && ny >= 0 && sheetState === 'full' && !onHandle) p.scrollTop = 0;
     if (ny < 0) ny = -Math.pow(-ny, 0.6);                           // friction above the top instead of a hard stop
     const maxY = sheetY('mini'); if (ny > maxY) ny = maxY + Math.pow(ny - maxY, 0.6);
-    p.style.transform = `translateY(${ny}px)`;
+    p.style.transform = `translateY(${ny}px)`; v96Dim(p.offsetHeight - ny);
     return true;
   };
   const end = () => {
@@ -8882,13 +8918,13 @@ document.addEventListener('pointermove', e => {
   const w = v92Sw; if (!w || e.pointerId !== w.id) return;
   const dx = e.clientX - w.x, dy = e.clientY - w.y;
   if (!w.on) { if (Math.abs(dy) > 14 && Math.abs(dy) > Math.abs(dx)) { v92Sw = null; return; } if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy)) { w.on = true; w.c.style.transition = 'none'; } }
-  if (w.on) { w.dx = dx; w.c.style.transform = `translateX(${dx}px)`; w.c.dataset.swipe = dx > 0 ? 'save' : 'hide'; }
+  if (w.on) { /* v96 (Emil): progress, a quick flick and a tick at the threshold */ const now = e.timeStamp; w.v = (dx - w.dx) / Math.max(1, now - (w.t || now)); w.t = now; const pr = Math.min(1, Math.abs(dx) / 90); if (pr === 1 && !w.hit && navigator.vibrate) { try { navigator.vibrate(10); } catch (x) { /* ignore */ } } w.hit = pr === 1; w.c.style.setProperty('--sw-p', pr.toFixed(3)); w.dx = dx; w.c.style.transform = `translateX(${dx}px)`; w.c.dataset.swipe = dx > 0 ? 'save' : 'hide'; }
 }, true);
 function v92SwEnd(e) {
   const w = v92Sw; if (!w || e.pointerId !== w.id) return; v92Sw = null;
   const c = w.c; if (!w.on) return;
-  const go = Math.abs(w.dx) > 90, dir = w.dx > 0 ? 'save' : 'hide';
-  const back = () => { c.style.transition = ''; c.style.transform = ''; delete c.dataset.swipe; };
+  const go = Math.abs(w.dx) > 90 || (Math.abs(w.v || 0) > 0.6 && Math.abs(w.dx) > 30 && Math.sign(w.v) === Math.sign(w.dx)), dir = w.dx > 0 ? 'save' : 'hide';
+  const back = () => { c.style.transition = ''; c.style.transform = ''; delete c.dataset.swipe; c.style.removeProperty('--sw-p'); };
   if (!go) { if (c.animate && !calmMQ.matches) c.animate([{ transform: `translateX(${w.dx}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.34,1.56,.64,1)' }); back(); return; }
   const id = c.dataset.id;
   if (dir === 'save') { const h = c.querySelector('.pt-heart'); if (h && !h.classList.contains('on')) h.click(); else ptToast(TX('Already saved.', 'Już zapisane.')); if (c.animate && !calmMQ.matches) c.animate([{ transform: `translateX(${w.dx}px)` }, { transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.34,1.56,.64,1)' }); back(); return; }
@@ -8906,6 +8942,26 @@ ptFind = function () {
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ptUnhide')) { e.stopPropagation(); pt.hide.clear(); ptAreas(); ptDraw(); ptPins(); } }, true);
 const _ptDraw92 = ptDraw;
 ptDraw = function () { _ptDraw92.apply(this, arguments); try { v92Bar(); v92CmpMark(); } catch (e) { console.warn('v92 bar', e); } };
+
+/* v96 (Emil): a card picked for comparison sends a small copy of its map into the compare bar, so it is clear where it went */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.pt-cmpb'); if (!b || calmMQ.matches) return;
+  const th = b.closest('.pt-th'); if (!th) return;
+  const r0 = th.getBoundingClientRect();
+  setTimeout(() => {
+    const now = document.querySelector('.pt-cmpb[data-cmp="' + b.dataset.cmp + '"]'), bar = document.getElementById('ptCmpBar');
+    if (!now || now.getAttribute('aria-pressed') !== 'true' || !bar || !bar.animate) return;
+    const g = th.cloneNode(true); g.querySelectorAll('button').forEach(x => x.remove());
+    g.className = 'pt-th v96-ghost'; g.removeAttribute('data-th');
+    Object.assign(g.style, { position: 'fixed', left: r0.left + 'px', top: r0.top + 'px', width: r0.width + 'px', height: r0.height + 'px', margin: 0, zIndex: 1700, pointerEvents: 'none' });
+    document.body.appendChild(g);
+    requestAnimationFrame(() => {
+      const r1 = bar.getBoundingClientRect(), dx = r1.left + 30 - (r0.left + r0.width / 2), dy = r1.top + r1.height / 2 - (r0.top + r0.height / 2);
+      const a = g.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx}px,${dy}px) scale(.14)`, opacity: .4 }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)', fill: 'forwards' });
+      a.onfinish = () => { g.remove(); bar.animate([{ scale: 1 }, { scale: 1.04 }, { scale: 1 }], { duration: 300, easing: 'cubic-bezier(.34,1.56,.64,1)' }); };
+    });
+  }, 30);
+}, true);
 window.__pt.v92 = { out: () => gPois.hasLayer(gPoisOut), mute: () => window.__v92mute, hide: () => pt.hide.size, cmp: () => pt.cmp.slice() };
 
 boot();
