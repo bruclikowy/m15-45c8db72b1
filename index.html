@@ -8163,7 +8163,7 @@ function ptPerson(k) {
 function ptFind() {
   const head = $('#ptHead'), box = $('#ptCards'), res = $('#ptRes'), form = !state.filters.length;
   $('#ptList').classList.toggle('starting', form);
-  if (form) { lightArea(null); res.hidden = true; head.innerHTML = ''; ptStart(box); return; }
+  if (form) { lightArea(null); res.hidden = true; head.innerHTML = ''; ptStart(box); ptUndoUi(); return; }
   const wait = !state.lastRes, none = !wait && !pt.areas.length;
   const sk = wait && $('#results').dataset.pending === '1' && !window.__cityBad;   // v91: grey cards that look like the result, not the words "Recalculating"
   res.hidden = !(wait || none) || sk; $('#ptList').classList.toggle('empty', (wait || none) && !sk);
@@ -8513,7 +8513,14 @@ function ptInit() {
   const el = ptBuild();
   ptFold(pt.off); $('#ptFold').onclick = () => ptFold(!pt.off);
   // v86 (Emil): the logo goes to the page itself (Where to look, the top of the list), not back to the start screen
-  $('#ptBrand').onclick = () => { ptPops(null); pt.sel = null; ptGo('find'); const l = $('#ptList'); if (l) l.scrollTop = 0; homeView(); };
+  /* v99 (Emil): ...and it is a clean start: the places are cleared, so the list shows the empty "What are you looking for?"
+     form over the whole city. Language, theme, person, flat size, budget and saved areas stay. The results are written
+     to the Undo history first, so Undo brings them back. */
+  $('#ptBrand').onclick = () => {
+    ptPops(null); pt.sel = null; pt.draft = null; pt.shown = 8;
+    if (state.filters.length) { clearTimeout(ptHist.t); ptRec(true); state.filters = []; touched(); renderFilters(); clearResultsNow(); schedule(0); }
+    ptGo('find'); const l = $('#ptList'); if (l) l.scrollTop = 0; homeView(); ptDraw(); ptUndoUi();
+  };
   $('#ptLang').onclick = () => window.__setLang(TX('pl', 'en'));
   $('#ptTour').onclick = () => { ptPops(null); if (window.__tour) window.__tour.start(); };
   $('#ptForm').addEventListener('submit', e => { e.preventDefault(); ptCheck(); });
@@ -8600,14 +8607,16 @@ function ptRec(now) {
 }
 function ptUndoUi() {
   const u = document.getElementById('ptUndo'), r = document.getElementById('ptRedo'); if (!u || !r) return;
-  const back = ptHist.at, fwd = ptHist.list.length - 1 - ptHist.at;
+  // v99: on the empty form the last results are one step back (the logo or removing every place clears them)
+  const back = ptHist.at + (!state.filters.length && ptHist.at >= 0 ? 1 : 0), fwd = ptHist.list.length - 1 - ptHist.at;
   u.disabled = back < 1; r.disabled = fwd < 1;
   u.title = TX('Undo (Ctrl+Z)', 'Cofnij (Ctrl+Z)') + (back > 0 ? TX(` · ${back} ${back === 1 ? 'change' : 'changes'}`, ` · ${back} ${ptPl(back, 'zmiana', 'zmiany', 'zmian')}`) : '');
   r.title = TX('Redo (Ctrl+Shift+Z)', 'Ponów (Ctrl+Shift+Z)') + (fwd > 0 ? TX(` · ${fwd} ${fwd === 1 ? 'change' : 'changes'}`, ` · ${fwd} ${ptPl(fwd, 'zmiana', 'zmiany', 'zmian')}`) : '');
 }
 function ptUndo(d) {
   if (ptHist.at >= 0 && ptSnap() !== ptHist.list[ptHist.at] && state.filters.length) { ptRec(true); }   // a change still waiting to be written counts first
-  const i = ptHist.at + d; if (i < 0 || i >= ptHist.list.length) return;
+  const i = !state.filters.length && d < 0 && ptHist.at >= 0 ? ptHist.at : ptHist.at + d;   // v99: from the empty form, Undo restores the last results
+  if (i < 0 || i >= ptHist.list.length) return;
   clearTimeout(ptHist.t); ptHist.at = i;
   const o = JSON.parse(ptHist.list[i]);
   ptHist.mute = true;
