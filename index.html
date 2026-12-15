@@ -3358,6 +3358,36 @@
   .ph-ckset label{border-radius:8px}
   .ph-h1l{display:block}
 
+  
+  .ph-main{max-width:1680px;padding:0 clamp(32px,5.5vw,112px)}
+  .ph-nav{padding-left:clamp(24px,3.3vw,64px);padding-right:clamp(24px,3.3vw,64px)}
+  .ph-hero{height:auto;min-height:calc(100vh - 77px);padding:clamp(24px,6vh,96px) 0 clamp(88px,12vh,140px)}
+  .ph h1{font-size:clamp(44px,min(5.4vw,9.2vh),112px)}
+  .ph-sub{margin-top:clamp(16px,3.4vh,40px);font-size:clamp(19px,min(1.7vw,2.7vh),30px)}
+  .ph-cta{margin-top:clamp(20px,3.4vh,48px)}
+  .ph #welcomeList .wcard{min-height:clamp(52px,6.6vh,76px);padding:0 clamp(20px,2.2vw,40px);font-size:clamp(18px,min(1.45vw,2.4vh),26px)}
+  .ph-sell{margin-top:clamp(12px,2.2vh,28px);font-size:clamp(17px,min(1.4vw,2.3vh),24px)}
+  .ph-art{top:clamp(0px,1vh,16px);right:0;width:min(44vw,82vh,900px)}
+  .ph-down{font-size:clamp(17px,min(1.4vw,2.3vh),22px)}
+  .ph-how h2{font-size:clamp(36px,3.4vw,64px)}
+  @media (max-width:1279px){ .ph-art{width:min(40vw,70vh);opacity:1} .ph-menu button,.ph-add,.ph-seg button{font-size:16px;padding:0 10px} }
+  @media (max-width:1100px){ .ph-add{display:none} }
+  @media (max-height:760px){ .ph-ck p{display:none} }
+  
+  .ph-hero{display:grid;grid-template-columns:minmax(0,1fr) min(42vw,78vh,880px);column-gap:clamp(16px,2vw,48px);align-items:center;align-content:center}
+  .ph-art{position:relative;inset:auto;transform:none;width:100%;grid-column:2;grid-row:1;align-self:center}
+  .ph-copy{grid-column:1;grid-row:1}
+  .ph h1{font-size:clamp(40px,min(4.7vw,9vh),112px)} .ph-h1l{white-space:nowrap}
+  .ph-nav{padding-left:max(clamp(24px,3.3vw,64px),calc((100vw - 1680px) / 2 + clamp(32px,5.5vw,112px)));padding-right:max(clamp(24px,3.3vw,64px),calc((100vw - 1680px) / 2 + clamp(32px,5.5vw,112px)))}
+  @media (max-width:1279px){ .ph-art{width:100%} .ph-hero{grid-template-columns:minmax(0,1fr) min(40vw,70vh)} }
+  [data-theme=dark] .ph-art{width:100%;top:auto;right:auto}
+  
+  .ph-copy{grid-column:1 / -1;position:relative;z-index:2}
+  .ph-art{align-self:end;z-index:1}
+  .ph h1{font-size:clamp(40px,min(4.6vw,9vh),92px)}
+  [data-theme=dark] .ph-hero{grid-template-columns:minmax(0,1fr) min(30vw,56vh,620px)}
+  [data-theme=dark] .ph-copy{grid-column:1} [data-theme=dark] .ph h1{font-size:clamp(40px,min(3.6vw,8vh),76px)}
+
 
   
   :root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-ease:cubic-bezier(.32,.72,0,1);--ios-out:cubic-bezier(.32,.72,0,1)}
