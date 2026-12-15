@@ -3214,6 +3214,24 @@
   @media (max-height:820px){ .pt-grp summary,.pt-grp:not([open]) summary{min-height:40px} .pt-grps{gap:6px} .pt-rng{margin-top:8px} }
   @media (prefers-reduced-motion:reduce){ .pt-grp summary svg,.pt-whot>svg{transition:none} }
 
+  
+  #portal .pt-list.fit1 .pt-start fieldset{margin-top:8px}
+  #portal .pt-list.fit1 .pt-grps{gap:6px}
+  #portal .pt-list.fit1 .pt-grp summary{min-height:34px;font-size:15px}
+  #portal .pt-list.fit1 .pt-grp .pt-wish{gap:6px;padding:0 10px 8px}
+  #portal .pt-list.fit1 .pt-wish button{min-height:38px;gap:6px;padding:0 12px 0 6px;font-size:15px} #portal .pt-list.fit1 .pt-wish i{width:24px;height:24px}
+  #portal .pt-list.fit1 .pt-rng{margin-top:8px} #portal .pt-list.fit1 .pt-start .pt-box{height:42px}
+  #portal .pt-list.fit1 .pt-go{padding:10px 24px 12px} #portal .pt-list.fit1 .pt-go .pri{min-height:48px}
+  #portal .pt-list.starting.fit2>.pt-fbar{display:none} #portal .pt-list.starting.fit2{padding-top:16px}
+  #portal .pt-list.fit2 .pt-start h2{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  #portal .pt-list.fit2 .pt-start h2+fieldset{margin-top:0}
+  #portal .pt-list.fit3 .pt-grp summary{min-height:28px}
+  #portal .pt-list.fit3 .pt-grp .pt-wish{gap:4px;padding-bottom:6px}
+  #portal .pt-list.fit3 .pt-wish button{min-height:32px;font-size:14.5px} #portal .pt-list.fit3 .pt-wish i{width:22px;height:22px} #portal .pt-list.fit3 .pt-wish svg{width:14px;height:14px}
+  #portal .pt-list.fit3 .pt-start .pt-box{height:38px} #portal .pt-list.fit3 .pt-go .pri{min-height:44px}
+  #portal .pt-list.fit3 .pt-grps{gap:4px} #portal .pt-list.fit3 .pt-start fieldset,#portal .pt-list.fit3 .pt-rng{margin-top:6px}
+  #portal .pt-list.fit3 .pt-times p{margin:2px 0 0;font-size:14px} #portal .pt-list.fit3 .pt-go{padding:8px 24px 10px}
+
 
   
   :root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-ease:cubic-bezier(.32,.72,0,1);--ios-out:cubic-bezier(.32,.72,0,1)}
@@ -7872,12 +7890,12 @@ const ptWhoSeg = () => `<div class="pt-seg pt-whoseg" id="ptWhoSeg" role="group"
 /* ---------- the page ---------- */
 function ptBuild() {
   const el = document.createElement('div'); el.id = 'portal'; el.hidden = true;
-  const tab = (k, t) => `<button type="button" class="pt-tab" data-go="${k}">${t}</button>`;
+  const tab = (k, t) => `<button type="button" class="pt-tab" data-go="${k}">${t}</button>`;   // v101 (user): Flat swap is a tab in the top bar again (v100 had moved it into the ... menu)
   const pill = (id, pop) => `<button type="button" class="pt-pill" id="${id}" data-pop="${pop}" aria-expanded="false" aria-controls="${pop}"></button>`;
   el.innerHTML = `
   <header class="pt-nav" translate="no">
     <button type="button" class="pt-brand" id="ptBrand" title="${TX('Home page', 'Strona główna')}"><span class="logo"><i class="logo-ic" aria-hidden="true"></i><span class="logo-t"><span>closer</span> <small>${TX('Warsaw', 'Warszawa')}</small></span></span></button>
-    <nav aria-label="${TX('Main menu', 'Menu główne')}">${tab('find', TX('Where to look', 'Gdzie szukać'))}${tab('check', TX('Check a listing', 'Sprawdź ogłoszenie'))}</nav>
+    <nav aria-label="${TX('Main menu', 'Menu główne')}">${tab('find', TX('Where to look', 'Gdzie szukać'))}${tab('check', TX('Check a listing', 'Sprawdź ogłoszenie'))}${tab('swap', TX('Flat swap', 'Zamiana'))}</nav>
     <span class="pt-sp"></span>
     <span class="pt-hist" role="group" aria-label="${TX('History of changes', 'Historia zmian')}"><button type="button" class="pt-ic" id="ptUndo" disabled aria-label="${TX('Undo', 'Cofnij')}" title="${TX('Undo (Ctrl+Z)', 'Cofnij (Ctrl+Z)')}">${pic('undo')}</button><button type="button" class="pt-ic" id="ptRedo" disabled aria-label="${TX('Redo', 'Ponów')}" title="${TX('Redo (Ctrl+Shift+Z)', 'Ponów (Ctrl+Shift+Z)')}">${pic('redo')}</button></span>
     <button type="button" class="pt-saved" data-go="saved" id="ptSavedBtn">${pic('heart')}<span></span></button>
@@ -7911,7 +7929,7 @@ function ptBuild() {
   <div class="pt-pop" id="ptFlat" translate="no"></div>
   <div class="pt-pop wide" id="ptNear"></div>
   <div class="pt-pop" id="ptSort" translate="no"></div>
-  <div class="pt-pop right wide" id="ptMore"><div class="pt-mwho" id="ptMWho" translate="no"><button type="button" class="pt-whot" id="ptWhoT" aria-expanded="false" aria-controls="ptWhoS"></button><div class="pt-whos" id="ptWhoS">${ptWhoSeg()}</div></div><div class="pt-mrow" translate="no"><button type="button" class="pt-btn sec" data-go="swap" id="ptSwapGo">${pic('swap')}${TX('Flat swap', 'Zamiana mieszkania')}</button><button type="button" class="pt-btn sec" id="ptTour">${pic('play')}${TX('How it works', 'Jak to działa')}</button><span id="ptTheme"></span></div></div>
+  <div class="pt-pop right wide" id="ptMore"><div class="pt-mwho" id="ptMWho" translate="no"><button type="button" class="pt-whot" id="ptWhoT" aria-expanded="false" aria-controls="ptWhoS"></button><div class="pt-whos" id="ptWhoS">${ptWhoSeg()}</div></div><div class="pt-mrow" translate="no"><button type="button" class="pt-btn sec" id="ptTour">${pic('play')}${TX('How it works', 'Jak to działa')}</button><span id="ptTheme"></span></div></div>
   <div class="pt-toast" id="ptToast" role="status" aria-live="polite" translate="no"></div>`;
   document.querySelector('.app').appendChild(el);
   return el;
@@ -8139,6 +8157,13 @@ const PT_NM = () => ({ pharmacy: TX('Pharmacy', 'Apteka'), clinic: TX('Clinic', 
 const PT_GR = () => [['health', TX('Health', 'Zdrowie'), ['pharmacy', 'clinic']], ['day', TX('Everyday', 'Na co dzień'), ['shop', 'park', 'quiet']],
   ['move', TX('Getting around', 'Komunikacja'), ['bus', 'tram', 'metro', 'train']], ['learn', TX('School and study', 'Nauka'), ['school_primary', 'school_secondary', 'university', 'library']],
   ['sport', TX('Sport and bike', 'Sport i rower'), ['gym', 'bikeshare', 'bike']]];
+function ptFitStart() {
+  const L = $('#ptList'), ks = ['fit1', 'fit2', 'fit3']; if (!L) return;
+  if (!ptFitStart.ro && window.ResizeObserver) { ptFitStart.ro = new ResizeObserver(() => requestAnimationFrame(ptFitStart)); ptFitStart.ro.observe(L); }   // window size, fold, the list shown after the start screen
+  ks.forEach(k => L.classList.remove(k));
+  if (!L.querySelector('#ptStart') || !L.clientHeight) return;
+  for (const k of ks) { if (L.scrollHeight <= L.clientHeight + 1) break; L.classList.add(k); }
+}
 function ptStart(box) {
   const d = pt.draft = pt.draft || { c: [], t: {}, o: ['health', 'day'], b0: pt.bmin ? zlFmt(pt.bmin) : '', b: pt.budget ? zlFmt(pt.budget) : '', m: String(pt.size), m1: pt.smax ? String(pt.smax) : '' }, nm = PT_NM();
   const chip = (c) => `<button type="button" data-w="${c}" aria-pressed="${d.c.includes(c)}"><i style="background:${CATS[c].color}">${CICON[c] ? `<svg viewBox="0 0 24 24" aria-hidden="true">${CICON[c]}</svg>` : esc(CATS[c].glyph || '')}</i>${esc(nm[c])}</button>`;
@@ -8153,9 +8178,9 @@ function ptStart(box) {
   const f = box.firstElementChild, say = (s) => { f.querySelector('[role=status]').innerHTML = s ? `<div class="pt-note">${s}</div>` : ''; };
   const top = () => Math.min(30, minMax()), fit = (v) => Math.max(1, Math.min(top(), Math.round(+v) || 5));
   const stepper = (c) => { const v = d.t[c] || 5, n = esc(nm[c]); return `<div class="pt-time"><span>${n}</span><span class="pt-step"><button type="button" data-ts="${c}" data-d="-1" aria-label="${TX('One minute less', 'Minuta mniej')}: ${n}"${v <= 1 ? ' disabled' : ''}>${pic('minus')}</button><label><input type="number" inputmode="numeric" min="1" max="${top()}" step="1" value="${v}" data-t="${c}" aria-label="${n}: ${TX('minutes on foot', 'minuty pieszo')}"><i>min</i></label><button type="button" data-ts="${c}" data-d="1" aria-label="${TX('One minute more', 'Minuta więcej')}: ${n}"${v >= top() ? ' disabled' : ''}>${pic('plus')}</button></span></div>`; };
-  const times = () => { const w = d.c.filter(c => c !== 'quiet'); f.querySelector('.pt-times').innerHTML = w.length ? w.map(stepper).join('') : `<p>${TX('Choose places above, then set the minutes for each one.', 'Zaznacz miejsca wyżej, a tu ustawisz minuty dla każdego.')}</p>`; };
+  const times = () => { const w = d.c.filter(c => c !== 'quiet'); f.querySelector('.pt-times').innerHTML = w.length ? w.map(stepper).join('') : `<p>${TX('Choose places above, then set the minutes for each one.', 'Zaznacz miejsca wyżej, a tu ustawisz minuty dla każdego.')}</p>`; ptFitStart(); };
   const setT = (c, v) => { v = fit(v); d.t[c] = v; const i = f.querySelector(`input[data-t="${c}"]`); if (!i) return; i.value = v; const s = i.closest('.pt-step'); s.querySelector('[data-d="-1"]').disabled = v <= 1; s.querySelector('[data-d="1"]').disabled = v >= top(); s.classList.remove('bump'); void s.offsetWidth; s.classList.add('bump'); };
-  f.addEventListener('toggle', (e) => { const g = e.target.dataset && e.target.dataset.g; if (!g) return; d.o = d.o.filter(x => x !== g); if (e.target.open) d.o.push(g); }, true);
+  f.addEventListener('toggle', (e) => { const g = e.target.dataset && e.target.dataset.g; if (!g) return; d.o = d.o.filter(x => x !== g); if (e.target.open) d.o.push(g); ptFitStart(); }, true);
   times(); f.onchange = (e) => { if (e.target.dataset.t) setT(e.target.dataset.t, e.target.value); };
   f.onclick = (e) => {
     const b = e.target.closest('button'); if (!b) return;
