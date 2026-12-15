@@ -8257,6 +8257,14 @@ function ptSelect(id, fly) {
   ptPulse(a);
 }
 
+/* v102 (user): a tap on an area's price pill works like a tap on the area: the zoom plays once per area, the spot card says
+   whether it fits. The card is for a point inside the area: the label point, or any point on the shape when that one falls outside. */
+function ptPinTap(a) {
+  if (a.id !== pt.sel) ptSelect(a.id, true);
+  let ll = L.latLng(a.lat, a.lon);
+  try { if (a.p && !turf.booleanPointInPolygon(turf.point([a.lon, a.lat]), a.p)) { const c = turf.pointOnFeature(a.p).geometry.coordinates; ll = L.latLng(c[1], c[0]); } } catch (e) { /* no turf yet: the label point */ }
+  probe(ll);
+}
 /* v90 (Emil): a tap inside ANY listed area (also the ones without a price pill, e.g. after "Show more areas") picks it and zooms to it, like a tap on a pill */
 function ptMapPick(ll) {
   if (!pt.on || pt.tab !== 'find' || !pt.areas.length || typeof turf === 'undefined') return false;
@@ -8269,8 +8277,8 @@ function ptMapPick(ll) {
     if (hit && (!best || (a.a || 0) < (best.a || 0))) best = a;     // nested areas: the smaller one wins
   }
   if (!best) return false;
-  ptSelect(best.id, true);
-  return true;
+  if (best.id !== pt.sel) ptSelect(best.id, true);
+  return false;
 }
 /* price pills on the map: the chosen area first, then the cards, then the largest; a pill that would cover another one waits for a closer zoom */
 map.createPane('price').style.zIndex = 640;
@@ -8292,7 +8300,7 @@ function ptPins() {
     now.add(a.id);
     const fresh = !ptSeen.has(a.id), fmt = (v) => lg ? zlFmt(v) + ' zł/m²' : ptK(v);
     const mk = L.marker([a.lat, a.lon], { pane: 'price', keyboard: false, zIndexOffset: a.id === pt.sel ? 900 : 0, bubblingMouseEvents: false, title: a.nm + ': ' + zlFmt(a.pm2) + TX(' zł per m²', ' zł za m²'),
-      icon: L.divIcon({ className: 'pt-ppin' + (lg ? '' : ' sm') + (a.id === pt.sel ? ' on' : '') + (fresh ? ' new' : '') + (pt.hov && pt.hov !== a.id ? ' dim' : ''), iconSize: null, html: `<span data-id="${a.id}">${a.id === pt.sel ? v98Acts(a, fmt) : fmt(a.pm2)}</span><i></i>` }) }).on('click', () => ptSelect(a.id, true)).addTo(gPrice);
+      icon: L.divIcon({ className: 'pt-ppin' + (lg ? '' : ' sm') + (a.id === pt.sel ? ' on' : '') + (fresh ? ' new' : '') + (pt.hov && pt.hov !== a.id ? ' dim' : ''), iconSize: null, html: `<span data-id="${a.id}">${a.id === pt.sel ? v98Acts(a, fmt) : fmt(a.pm2)}</span><i></i>` }) }).on('click', () => ptPinTap(a)).addTo(gPrice);
     if (fresh) ptCountUp(mk.getElement(), a, fmt, fk++);
   }
   ptSeen = now;
