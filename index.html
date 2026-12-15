@@ -3334,6 +3334,30 @@
   @media (max-height:820px){ .ph-hero{padding:40px 0 88px} .ph-cta{margin-top:32px} .ph-sub{margin-top:16px} }
   @media (prefers-reduced-motion:reduce){ .ph #welcomeList .wcard{transition:none} .ph #welcomeList .wcard:active{transform:none} }
 
+  
+  .ph-nav{border-bottom:1px solid var(--ph-line)!important;padding-top:12px;padding-bottom:12px}
+  .ph-login{background:var(--ph-card);color:var(--ph-ink)!important;border:1px solid var(--ph-line);box-shadow:0 1px 2px rgba(26,23,20,.06)}
+  .ph-lang{gap:0}
+  .ph-hero{min-height:0;height:calc(100vh - 77px - 96px);min-height:600px;padding:56px 0 0;justify-content:flex-start}
+  .ph h1{font-size:clamp(56px,5.4vw,80px);max-width:none;line-height:1.05}
+  .ph-sub{margin-top:32px;max-width:36ch;font-size:24px}
+  .ph-cta{margin-top:32px}
+  .ph #welcomeList .ph-p-wheelchair{display:none!important}
+  .ph #welcomeList .wcard{min-height:60px;padding:0 32px}
+  .ph-sell{margin-top:20px}
+  .ph-art{top:8px;bottom:auto;right:-16px;width:min(42vw,620px);aspect-ratio:530/520}
+  [data-theme=dark] .ph-art{top:48px;right:0}
+  .ph-down{bottom:16px}
+  .ph-ck{width:420px;padding:16px 16px 16px 20px;border-radius:16px}
+  .ph-ck h2{font-size:19px;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .ph-ck p{font-size:16px}
+  .ph-ck .ph-x{width:44px;height:44px;right:4px;top:4px;border-radius:12px}
+  .ph-ckrow{margin-top:12px}
+  .ph-ckrow button{min-height:44px;font-size:16px;border-width:1px;border-color:var(--ph-line);border-radius:8px}
+  .ph-ckrow .ph-dark{border-color:var(--ph-ink)}
+  .ph-ckset label{border-radius:8px}
+  .ph-h1l{display:block}
+
 
   
   :root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-ease:cubic-bezier(.32,.72,0,1);--ios-out:cubic-bezier(.32,.72,0,1)}
@@ -8825,7 +8849,7 @@ function ptHomeBuild() {
   <main class="ph-main">
     <section class="ph-hero" aria-labelledby="phH1">
       <div class="ph-copy">
-        <h1 id="phH1">${TX('Flats in Warsaw with everything you need close by.', 'Mieszkania w Warszawie, przy których wszystko masz blisko.')}</h1>
+        <h1 id="phH1">${TX('<span class="ph-h1l">Flats in Warsaw</span><span class="ph-h1l">with everything you need</span><span class="ph-h1l">close by.</span>', '<span class="ph-h1l">Mieszkania w</span><span class="ph-h1l">Warszawie, przy których</span><span class="ph-h1l">wszystko masz blisko.</span>')}</h1>
         <p class="ph-sub">${TX('See how many minutes it is on foot to a pharmacy, a clinic, a park and a stop, and what flats cost there.', 'Zobaczysz, ile minut pieszo masz do apteki, przychodni, parku i przystanku, i ile kosztują tam mieszkania.')}</p>
         <div class="ph-cta" id="phCta"></div>
         <p class="ph-sell">${TX('Selling or letting a flat?', 'Sprzedajesz albo wynajmujesz?')} <button type="button" class="ph-a" data-h="add">${TX('Add a listing', 'Dodaj ogłoszenie')}</button></p>
