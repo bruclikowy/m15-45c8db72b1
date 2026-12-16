@@ -3637,6 +3637,112 @@ html.vt-circle::view-transition-old(root){z-index:1}html.vt-circle::view-transit
   .pt-cmpb{background:#fff}
 }
 </style>
+<style id="v109css">
+/* v109 (Emil): one motion system for the home page and the app: the home page plays in like a film, moves softly
+   in the background, reveals itself on scroll, and every button answers the pointer. Only transform, opacity and
+   filter move; prefers-reduced-motion keeps everything still and visible. Curves: --v9-out (entrances, like the
+   GSAP power4.out used by the motion layer), --v9-spring (controls), --v9-io (crossfades). */
+:root{--v9-out:cubic-bezier(.32,.72,0,1);--v9-spring:cubic-bezier(.34,1.56,.64,1);--v9-io:cubic-bezier(.65,0,.35,1)}
+.ph{overflow-x:hidden;--ph-sh1:0 1px 2px rgba(26,23,20,.05),0 2px 8px rgba(26,23,20,.04);--ph-sh2:0 2px 4px rgba(26,23,20,.04),0 14px 36px rgba(26,23,20,.11);--ph-acc-soft:color-mix(in srgb,var(--ph-acc) 11%,transparent)}
+[data-theme=dark] .ph{--ph-sh1:0 1px 2px rgba(0,0,0,.4);--ph-sh2:0 2px 4px rgba(0,0,0,.3),0 16px 40px rgba(0,0,0,.5)}
+.ph-main{position:relative;z-index:1}
+/* surfaces: cards sit one step above the beige, with a hairline and a soft shadow */
+.ph-steps li{box-shadow:var(--ph-sh1)}
+/* the nav: a hairline, a frosted glass and a thin progress line once the page moves */
+.ph-nav{transition:box-shadow .35s ease,border-color .35s ease,background-color .35s ease}
+.ph-nav.v9-sc{border-bottom-color:var(--ph-line);box-shadow:0 8px 28px rgba(26,23,20,.06);background:color-mix(in srgb,var(--ph-bg) 84%,transparent);-webkit-backdrop-filter:saturate(1.5) blur(16px);backdrop-filter:saturate(1.5) blur(16px)}
+.lite .ph-nav.v9-sc{background:var(--ph-bg);-webkit-backdrop-filter:none;backdrop-filter:none}
+.v9-prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,var(--ph-acc),color-mix(in srgb,var(--ph-acc) 55%,#d6b47c));transform-origin:0 50%;transform:scaleX(var(--php,0));pointer-events:none}
+/* soft light behind the hero */
+.v9-amb{position:absolute;left:0;right:0;top:0;height:150vh;overflow:hidden;pointer-events:none;z-index:0}
+.v9-amb i{position:absolute;display:block;border-radius:50%}
+.v9-amb i:nth-child(1){left:-18vw;top:-30vw;width:72vw;height:72vw;background:radial-gradient(closest-side,rgba(226,192,128,.30),rgba(226,192,128,0))}
+.v9-amb i:nth-child(2){right:-22vw;top:-8vw;width:64vw;height:64vw;background:radial-gradient(closest-side,rgba(36,87,230,.085),rgba(36,87,230,0))}
+.v9-amb i:nth-child(3){left:22vw;top:52vh;width:52vw;height:52vw;background:radial-gradient(closest-side,rgba(255,255,255,.6),rgba(255,255,255,0))}
+[data-theme=dark] .v9-amb i:nth-child(1){background:radial-gradient(closest-side,rgba(226,192,128,.10),rgba(226,192,128,0))}
+[data-theme=dark] .v9-amb i:nth-child(2){background:radial-gradient(closest-side,rgba(74,120,240,.16),rgba(74,120,240,0))}
+[data-theme=dark] .v9-amb i:nth-child(3){display:none}
+/* the picture: parallax on scroll and pointer (translate), a slow breath (scale), pulsing places */
+.ph-art{translate:calc(var(--v9mx,0)*1px) calc((var(--v9y,0) + var(--v9my,0))*1px)}
+.v9-ping{position:absolute;width:0;height:0;pointer-events:none}
+.v9-ping i{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:2px solid var(--ph-acc);opacity:0}
+.v9-ping:nth-of-type(1){left:51%;top:51.6%} .v9-ping:nth-of-type(2){left:81.8%;top:47.6%} .v9-ping:nth-of-type(3){left:34.9%;top:65.1%}
+/* buttons: lift, press, sheen */
+.ph #welcomeList .wcard,.ph-btn,.ph-login,.ph-add,.ph-menu button,.ph-seg button,.ph-lang,.ph-a,.ph-ckrow button,.ph-brand{transition:transform .4s var(--v9-spring),box-shadow .4s var(--v9-out),background-color .2s ease,color .2s ease,background-position .8s var(--v9-out)}
+.ph #welcomeList .ph-p-other,.ph-btn.pri{background-image:linear-gradient(110deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.34) 50%,rgba(255,255,255,0) 65%);background-size:260% 100%;background-position:130% 0;background-repeat:no-repeat}
+.ph-steps li{position:relative;isolation:isolate;transition:transform .5s var(--v9-spring),box-shadow .5s var(--v9-out),border-color .3s ease}
+.ph-steps li::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(340px circle at var(--mx,50%) var(--my,0%),var(--ph-acc-soft),transparent 70%);opacity:0;transition:opacity .4s ease}
+.ph-n{transition:transform .55s var(--v9-spring),background-color .3s ease}
+@media (hover:hover) and (pointer:fine){
+  .ph #welcomeList .ph-p-other:hover{background-color:color-mix(in srgb,var(--ph-acc) 90%,#000);background-image:linear-gradient(110deg,rgba(255,255,255,0) 35%,rgba(255,255,255,.34) 50%,rgba(255,255,255,0) 65%);background-size:260% 100%;background-repeat:no-repeat}
+  .ph #welcomeList .ph-p-other:hover,.ph-btn.pri:hover{background-position:-30% 0}
+  .ph #welcomeList .ph-p-other:hover,.ph #welcomeList .ph-p-senior:hover,.ph-btn:hover,.ph-login:hover,.ph-ckrow button:hover{transform:translateY(-2px);box-shadow:var(--ph-sh2)!important}
+  .ph-menu button:hover,.ph-add:hover{transform:translateY(-1px)}
+  .ph-brand:hover .logo-ic{transform:rotate(-12deg) scale(1.06)}
+  .ph-steps li:hover{transform:translateY(-6px);box-shadow:var(--ph-sh2);border-color:color-mix(in srgb,var(--ph-acc) 28%,var(--ph-line))}
+  .ph-steps li:hover::before{opacity:1}
+  .ph-steps li:hover .ph-n{transform:rotate(-8deg) scale(1.08);background:var(--ph-acc);color:#fff}
+}
+.ph-brand .logo-ic{transition:transform .6s var(--v9-spring)}
+.ph #welcomeList .wcard:active,.ph-btn:active,.ph-login:active,.ph-seg button:active,.ph-lang:active,.ph-menu button:active,.ph-add:active,.ph-a:active,.ph-ckrow button:active,.ph-brand:active{transform:scale(.97)!important;transition-duration:.12s}
+/* the app: one tab underline that slides between the tabs */
+#portal.v9-ti .pt-tab[aria-current]::after{opacity:0;animation:none}
+.v9-tabi{position:absolute;left:0;top:0;height:3px;width:var(--w,0px);border-radius:3px;background:var(--tint);transform:translate3d(var(--x,0px),var(--y,0px),0);opacity:var(--o,0);pointer-events:none;
+  transition:transform .5s var(--v9-spring),width .5s var(--v9-spring),opacity .25s ease}
+.v9-tabi.v9-now{transition:none}
+/* the app logo says where it leads: "Warsaw" gives way to "Home page" */
+#ptBrand small{position:relative;display:inline-block;transition:color .2s ease}
+#ptBrand .v9-hm{position:absolute;left:0;top:0;font:inherit;font-weight:700;white-space:nowrap;color:var(--tint);opacity:0;transform:translateY(6px);transition:opacity .25s ease,transform .35s var(--v9-out);pointer-events:none}
+@media (hover:hover) and (pointer:fine){#ptBrand:hover small{color:transparent} #ptBrand:hover .v9-hm{opacity:1;transform:none} #ptBrand:hover .logo-ic{transform:rotate(-12deg) scale(1.06)}}
+#ptBrand:focus-visible small{color:transparent} #ptBrand:focus-visible .v9-hm{opacity:1;transform:none}
+/* app cards: lift on hover, rise in when scrolled into the list */
+@media (hover:hover) and (pointer:fine){#ptCards>.pt-card:not(.on){transition:background-color .2s ease,box-shadow .35s var(--v9-out),translate .45s var(--v9-spring)} #ptCards>.pt-card:not(.on):hover{translate:0 -2px;box-shadow:var(--sh-2,0 8px 24px rgba(0,0,0,.08))}}
+/* home <-> app: a crossfade with a little depth (View Transitions) */
+html.vt-home::view-transition-old(root){animation:v9VtOut .42s var(--v9-io) both;mix-blend-mode:normal}
+html.vt-home::view-transition-new(root){animation:v9VtIn .62s var(--v9-out) both;mix-blend-mode:normal}
+html.vt-home.vt-back::view-transition-old(root){animation-name:v9VtOutB}
+html.vt-home.vt-back::view-transition-new(root){animation:v9Fade .5s var(--v9-io) both}
+@keyframes v9VtOut{to{opacity:0;transform:scale(1.02)}}
+@keyframes v9VtOutB{to{opacity:0;transform:scale(.985)}}
+@keyframes v9VtIn{from{opacity:0;transform:scale(.985)}}
+@keyframes v9Fade{from{opacity:0}}
+@keyframes v9Up{from{opacity:0;transform:translateY(16px)}}
+@keyframes v9Pop{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes v9Ping{0%{opacity:.75;transform:scale(.5)}80%,100%{opacity:0;transform:scale(2.4)}}
+@keyframes v9ArtIn{from{opacity:0;scale:1.08;filter:blur(12px)}}
+@keyframes v9ArtInL{from{opacity:0;scale:1.06}}
+@keyframes v9Breath{from{scale:1}to{scale:1.025}}
+@keyframes v9Bob{0%,100%{transform:none}50%{transform:translateY(5px)}}
+@keyframes v9DriftA{to{transform:translate3d(9vw,7vh,0) scale(1.12)}}
+@keyframes v9DriftB{to{transform:translate3d(-8vw,9vh,0) scale(1.08)}}
+@keyframes v9DriftC{to{transform:translate3d(-6vw,-5vh,0) scale(.92)}}
+@keyframes v9Sheen{from{background-position:160% 0}to{background-position:-60% 0}}
+@media (prefers-reduced-motion:no-preference){
+  .v9-amb i:nth-child(1){animation:v9DriftA 26s ease-in-out infinite alternate}
+  .v9-amb i:nth-child(2){animation:v9DriftB 32s ease-in-out infinite alternate}
+  .v9-amb i:nth-child(3){animation:v9DriftC 22s ease-in-out infinite alternate}
+  .ph-art{transition:translate .9s var(--v9-out)}
+  .ph.v9-pre .ph-art{opacity:0}
+  .ph.v9-play .ph-art{animation:v9ArtIn 1.6s var(--v9-out) .2s backwards,v9Breath 9s ease-in-out 1.8s infinite alternate}
+  .lite .ph.v9-play .ph-art{animation:v9ArtInL 1.2s var(--v9-out) .2s backwards}
+  .v9-ping i{animation:v9Ping 3.2s var(--v9-out) infinite}
+  .v9-ping:nth-of-type(2) i{animation-delay:1.05s} .v9-ping:nth-of-type(3) i{animation-delay:2.1s}
+  .ph-down .pi{animation:v9Bob 2s ease-in-out 2s infinite}
+  .ph-down{opacity:calc(1 - var(--v9d,0))}
+  .ph-soon[open]{animation:v9Pop .45s var(--v9-spring)} .ph-soon[open]::backdrop{animation:v9Fade .3s ease}
+  .ph-ck:not([hidden]){animation:v9Up .7s var(--v9-out) 1.5s backwards}
+  #busy:not(.hidden){animation:v9Up .45s var(--v9-out)}
+  html:not(.lite) #busy:not(.hidden){background-image:linear-gradient(100deg,rgba(255,255,255,0) 30%,rgba(255,255,255,.22) 50%,rgba(255,255,255,0) 70%);background-size:220% 100%;background-repeat:no-repeat;animation:v9Up .45s var(--v9-out),v9Sheen 1.8s linear .45s infinite}
+  #ptCards>.pt-card.v9-rv:not(.v9-in){opacity:0;transform:translateY(28px)}
+  #ptCards>.pt-card.v9-rv.v9-in{transition:opacity .5s ease,transform .7s var(--v9-out),background-color .2s ease}
+  .lite .v9-amb i{animation:none}
+}
+@media (prefers-reduced-motion:reduce){.v9-amb i,.v9-ping i,.ph-art,.ph-down .pi{animation:none!important}.ph-art{translate:none}.v9-ping{display:none}.v9-tabi{transition:none}}
+/* v109 (Emil): the black filled controls (Buy, PL/EN, step numbers, Accept all) take the blue accent */
+.ph-seg button[aria-pressed=true],.ph-lang span.on,.ph-n,.ph-ckrow .ph-dark{background:var(--ph-acc);color:var(--ph-acc-ink)!important}
+.ph-ckrow .ph-dark{border-color:var(--ph-acc)}
+@media (hover:hover) and (pointer:fine){.ph-ckrow .ph-dark:hover{background:color-mix(in srgb,var(--ph-acc) 88%,#000)} .ph-steps li:hover .ph-n{background:color-mix(in srgb,var(--ph-acc) 86%,#000)}}
+</style>
 </head>
 <body>
 <div id="srStatus" class="sr-only" aria-live="polite"></div>
@@ -9205,9 +9311,9 @@ function v97Bar() { const d = document.documentElement.dataset.theme === 'dark',
 const _ptMoreSync = ptMoreSync; ptMoreSync = function () { _ptMoreSync.apply(this, arguments); v92ThemeInit(); v92StartBtn(); };
 function v92StartBtn() {   // a way back to the start screen (a returning visitor skips it), where the last choice is marked
   const row = document.querySelector('#ptMore .pt-mrow'); if (!row || row.querySelector('#ptStartBtn')) return;
-  row.insertAdjacentHTML('beforeend', `<button type="button" class="pt-btn sec" id="ptStartBtn" translate="no">${TX('Back to start', 'Wróć do ekranu startu')}</button>`);
+  row.insertAdjacentHTML('beforeend', `<button type="button" class="pt-btn sec" id="ptStartBtn" translate="no">${TX('Home page', 'Strona główna')}</button>`);
 }
-document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ptStartBtn')) { e.stopPropagation(); ptPops(null); showWelcome(true); } }, true);
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#ptStartBtn')) { e.stopPropagation(); ptPops(null); v9Home(); } }, true);
 /* 4: "Back as Senior" on the start screen */
 const _showWelcome2 = showWelcome;
 showWelcome = function (on) {
@@ -9472,6 +9578,190 @@ document.addEventListener('click', e => {
     });
   }, 30);
 }, true);
+
+/* ---------- v109 (Emil): the home page plays like a film, and every way back leads home ----------
+   Motion: GSAP (the page's motion base) plays the home page in and reveals it on scroll; CSS (v109css) carries the
+   hover, press and background motion; View Transitions crossfade home <-> app. With reduced motion nothing moves and
+   everything is visible at once. Home: the app logo, "Home page" in the ... menu and the browser's Back button all
+   lead to the home page, with the app reset (tab, picked area, menus, scroll) and the home page at its top. */
+const v9Calm = () => calmMQ.matches || !window.gsap;
+let v9Tl = null, v9El = null, v9Depth = 0, v9Skip = 0;
+function v9Decor(el) {
+  const nav = el.querySelector('.ph-nav'); if (nav && !nav.querySelector('.v9-prog')) nav.insertAdjacentHTML('beforeend', '<i class="v9-prog" aria-hidden="true"></i>');
+  if (!el.querySelector('.v9-amb')) el.insertAdjacentHTML('afterbegin', '<div class="v9-amb" aria-hidden="true"><i></i><i></i><i></i></div>');
+  const art = el.querySelector('.ph-art'); if (art && !art.querySelector('.v9-ping')) art.insertAdjacentHTML('beforeend', '<span class="v9-ping" aria-hidden="true"><i></i></span><span class="v9-ping" aria-hidden="true"><i></i></span><span class="v9-ping" aria-hidden="true"><i></i></span>');
+  if (el.v9) return; el.v9 = true;
+  /* scroll-linked: progress line, glass nav, slower picture, the "scroll" hint fades */
+  let raf = 0;
+  const onScroll = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0;
+    const t = el.scrollTop, max = Math.max(1, el.scrollHeight - el.clientHeight);
+    el.style.setProperty('--php', Math.min(1, t / max).toFixed(4));
+    el.style.setProperty('--v9y', (t * 0.14).toFixed(1));
+    el.style.setProperty('--v9d', Math.min(1, t / 160).toFixed(3));
+    if (nav) nav.classList.toggle('v9-sc', t > 8);
+  }); };
+  el.addEventListener('scroll', onScroll, { passive: true });
+  /* the picture leans a little toward the pointer; a step card lights where the pointer is */
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    let pr = 0, pe = null;
+    el.addEventListener('pointermove', e => { pe = e; if (pr) return; pr = requestAnimationFrame(() => { pr = 0; if (calmMQ.matches) return;
+      const a = el.querySelector('.ph-art'); if (a) { a.style.setProperty('--v9mx', ((pe.clientX / innerWidth - 0.5) * -18).toFixed(1)); a.style.setProperty('--v9my', ((pe.clientY / innerHeight - 0.5) * -12).toFixed(1)); }
+      const li = pe.target.closest && pe.target.closest('.ph-steps li'); if (li) { const r = li.getBoundingClientRect(); li.style.setProperty('--mx', (pe.clientX - r.left) + 'px'); li.style.setProperty('--my', (pe.clientY - r.top) + 'px'); }
+    }); }, { passive: true });
+  }
+  onScroll();
+}
+function v9Count(p) {   // the numbers in the facts line count up to their value
+  const G = window.gsap, txt = p.textContent; if (!G || !txt || p.v9c === txt) return; p.v9c = txt;
+  const re = /\d{1,3}(?:[,   ]\d{3})+|\d+/g, nums = []; let m;
+  while ((m = re.exec(txt)) && nums.length < 3) nums.push({ s: m.index, e: m.index + m[0].length, v: +m[0].replace(/\D/g, '') });
+  if (!nums.length || nums.some(n => n.v < 10)) return;
+  const loc = TX('en-GB', 'pl-PL'), o = { k: 0 };
+  p.setAttribute('aria-label', txt);
+  G.to(o, { k: 1, duration: 1.4, ease: 'power3.out', onUpdate: () => {
+    if (!p.isConnected) return; let out = '', at = 0;
+    nums.forEach(n => { out += txt.slice(at, n.s) + Math.round(n.v * o.k).toLocaleString(loc); at = n.e; });
+    p.textContent = out + txt.slice(at);
+  }, onComplete: () => { p.textContent = txt; p.v9c = txt; p.removeAttribute('aria-label'); } });
+}
+function v9Reveals(el) {   // ScrollTrigger reveals in the home page's own scroller; built once per home page
+  const G = window.gsap, ST = window.ScrollTrigger; if (!G || !ST || el.v9st) return; el.v9st = true;
+  const lite = document.documentElement.classList.contains('lite'), C = 'transform,opacity,visibility,filter';
+  const at = (trigger, start = 'top 86%') => ({ trigger, scroller: el, start, once: true });
+  const h2 = el.querySelector('.ph-how h2'), steps = [...el.querySelectorAll('.ph-steps li')], facts = el.querySelector('#phFacts'), cta2 = el.querySelector('.ph-cta2');
+  if (h2) G.from(h2, { y: 36, opacity: 0, filter: lite ? 'none' : 'blur(6px)', duration: 1, ease: 'power4.out', clearProps: C, scrollTrigger: at(h2) });
+  if (steps.length) {
+    const tl = G.timeline({ scrollTrigger: at(el.querySelector('.ph-steps'), 'top 88%') });
+    tl.from(steps, { y: 64, opacity: 0, scale: .96, duration: 1, ease: 'power4.out', stagger: .12, clearProps: C })
+      .from(steps.map(s => s.querySelector('.ph-n')), { scale: 0, rotate: -40, duration: .8, ease: 'back.out(2.2)', stagger: .12, clearProps: C }, .2);
+  }
+  if (facts) ST.create(Object.assign(at(facts, 'top 92%'), { onEnter: () => { G.from(facts, { y: 20, opacity: 0, duration: .8, ease: 'power4.out', clearProps: C }); v9Count(facts); } }));
+  if (cta2) G.from(cta2.children, { y: 24, opacity: 0, duration: .8, ease: 'back.out(1.4)', stagger: .1, clearProps: C, scrollTrigger: at(cta2, 'top 94%') });
+}
+function v9HomeIn(el) {   // the film: nav, headline line by line, text, buttons, picture, places
+  el.scrollTop = 0; v9Decor(el);
+  if (v9Tl) { v9Tl.progress(1).kill(); v9Tl = null; }
+  if (v9Calm()) { el.classList.remove('v9-pre', 'v9-play'); return; }
+  const G = window.gsap, lite = document.documentElement.classList.contains('lite'), C = 'transform,opacity,visibility,filter', q = s => [...el.querySelectorAll(s)];
+  if (v9El !== el) { v9El = el; }
+  el.classList.remove('v9-play'); el.classList.add('v9-pre');
+  const tl = G.timeline({ defaults: { ease: 'power4.out', clearProps: C } });
+  tl.from(q('.ph-nav > :not(.v9-prog)'), { y: -16, opacity: 0, duration: .7, stagger: .045 }, 0)
+    .from(q('.ph-h1l'), { yPercent: 70, opacity: 0, filter: lite ? 'none' : 'blur(10px)', duration: 1.1, stagger: .11 }, .12)
+    .from(q('.ph-sub'), { y: 22, opacity: 0, duration: .9 }, .5)
+    .from(q('#phCta .wcard').sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left), { y: 22, opacity: 0, scale: .94, duration: .8, ease: 'back.out(1.6)', stagger: .09 }, .64)
+    .from(q('.ph-sell'), { y: 12, opacity: 0, duration: .8 }, .86)
+    .call(() => { el.classList.remove('v9-pre', 'v9-play'); void el.offsetWidth; el.classList.add('v9-play'); }, null, 0)   // the picture is CSS (v9ArtIn): GSAP would fold its parallax translate into a transform
+    .from(q('.v9-ping'), { opacity: 0, duration: .6, stagger: .18 }, 1.3)
+    .from(q('.ph-down'), { opacity: 0, y: 12, duration: .8 }, 1.25);
+  v9Tl = tl;
+  /* the film waits for the page to be painted (fonts in, page loaded), so the first frames are not lost to loading */
+  const go = () => { if (v9Tl === tl && tl.paused()) tl.play(); };
+  if (document.readyState !== 'complete' || (document.fonts && document.fonts.status !== 'loaded')) {
+    tl.pause();
+    const fr = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    const ld = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
+    Promise.all([fr, ld]).then(() => requestAnimationFrame(go)); setTimeout(go, 3000);
+  }
+  /* safety net: a stalled or hidden tab never leaves the page half drawn */
+  setTimeout(() => { if (v9Tl === tl && tl.progress() < 1) tl.progress(1); }, (tl.totalDuration() * 1000) + 2500);
+  requestAnimationFrame(() => { v9Reveals(el); if (window.ScrollTrigger) window.ScrollTrigger.refresh(); if (window.__stWake) window.__stWake(); });
+}
+const _v9HomeSync = ptHomeSync;
+ptHomeSync = function () {
+  const a = document.getElementById('ptHome'), was = !!a && !a.hidden;
+  const r = _v9HomeSync.apply(this, arguments);
+  const el = document.getElementById('ptHome');
+  if (el && !el.hidden && !was) queueMicrotask(() => { if (!el.hidden) v9HomeIn(el); });   // after showWelcome has drawn the buttons
+  return r;
+};
+function v9VT(fn, back) {   // home <-> app crossfade; weak devices and reduced motion switch at once
+  const h = document.documentElement;
+  if (!document.startViewTransition || calmMQ.matches || h.classList.contains('lite') || !ptMQ.matches || h.classList.contains('vt-home')) return fn();
+  h.classList.add('vt-home'); h.classList.toggle('vt-back', !!back);
+  try { const vt = document.startViewTransition(fn); vt.finished.finally(() => h.classList.remove('vt-home', 'vt-back')); }
+  catch (e) { h.classList.remove('vt-home', 'vt-back'); fn(); }
+}
+const _v9Choose = choosePersona;
+choosePersona = function (k) {
+  const ph = document.getElementById('ptHome');
+  if (ph && !ph.hidden && ptMQ.matches) {
+    try { history.pushState({ m15: 'app' }, ''); v9Depth++; } catch (e) { /* embedded: no history */ }
+    return v9VT(() => _v9Choose.call(this, k));
+  }
+  return _v9Choose.apply(this, arguments);
+};
+function v9Reset() {   // the app goes back to how a fresh visit finds it; places, person and settings stay for Undo-free return
+  ptPops(null); try { closeSpot(); } catch (e) { /* no card */ }
+  document.querySelectorAll('#portal dialog[open]').forEach(d => { try { d.close(); } catch (e) { /* ignore */ } });
+  pt.sel = null; pt.draft = null; pt.shown = 8; pt.hov = null;
+  if (pt.on && pt.tab !== 'find') ptGo('find', true);
+  ['ptList', 'ptCheck', 'ptSwap', 'panel', 'results'].forEach(id => { const e = document.getElementById(id); if (e) e.scrollTop = 0; });
+  window.scrollTo(0, 0);
+}
+function v9Home(o) {
+  o = o || {};
+  const ph = document.getElementById('ptHome');
+  if (ph && !ph.hidden) { ph.scrollTo({ top: 0, behavior: calmMQ.matches ? 'auto' : 'smooth' }); return; }
+  if (!o.pop && v9Depth > 0) { v9Depth--; v9Skip = performance.now(); try { history.back(); } catch (e) { v9Skip = 0; } }
+  v9VT(() => { v9Reset(); showWelcome(true); const p = document.getElementById('ptHome'); if (p) p.scrollTop = 0; }, true);
+}
+window.__home = v9Home;
+addEventListener('popstate', () => {
+  if (v9Skip && performance.now() - v9Skip < 2000) { v9Skip = 0; return; }
+  const ph = document.getElementById('ptHome');
+  if (v9Depth > 0 && ptMQ.matches && pt.on && (!ph || ph.hidden)) { v9Depth--; v9Home({ pop: true }); }
+});
+/* the app logo: always home (v99 cleared the places instead; Emil, v109: the logo is the way home) */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('#ptBrand'); if (!b) return;
+  e.stopPropagation(); e.preventDefault(); v9Home();
+}, true);
+/* tabs: one underline slides to the tab in use; the new view slides in from the side it lies on */
+const V9_ORDER = { find: 0, check: 1, swap: 2, saved: 3 };
+function v9Tabs(anim) {
+  const p = document.getElementById('portal'), nav = p && p.querySelector('.pt-nav nav'); if (!nav) return;
+  const brand = document.getElementById('ptBrand');
+  if (brand && !brand.querySelector('.v9-hm')) { const t = brand.querySelector('.logo-t small'); if (t) t.insertAdjacentHTML('beforeend', `<em class="v9-hm" aria-hidden="true">← ${TX('Home page', 'Strona główna')}</em>`); brand.setAttribute('aria-label', TX('closer, home page', 'closer, strona główna')); }
+  let ti = nav.querySelector('.v9-tabi'); if (!ti) { nav.insertAdjacentHTML('beforeend', '<i class="v9-tabi" aria-hidden="true"></i>'); ti = nav.querySelector('.v9-tabi'); anim = false; }
+  p.classList.add('v9-ti');
+  const cur = nav.querySelector('.pt-tab[aria-current]');
+  ti.classList.toggle('v9-now', !anim || calmMQ.matches);
+  if (!cur || !cur.offsetWidth) { ti.style.setProperty('--o', 0); return; }
+  const pad = parseFloat(getComputedStyle(cur).paddingLeft) || 14;
+  ti.style.setProperty('--x', (cur.offsetLeft + pad) + 'px'); ti.style.setProperty('--y', (cur.offsetTop + cur.offsetHeight - 3) + 'px');
+  ti.style.setProperty('--w', Math.max(0, cur.offsetWidth - 2 * pad) + 'px'); ti.style.setProperty('--o', 1);
+  if (!anim) requestAnimationFrame(() => ti.classList.remove('v9-now'));
+}
+function v9Pane(was, now) {
+  if (calmMQ.matches || was === now) return;
+  const pane = { find: 'ptList', saved: 'ptList', check: 'ptCheck', swap: 'ptSwap' }[now], el = pane && document.getElementById(pane);
+  if (!el || !el.animate || !el.offsetWidth) return;
+  const dir = (V9_ORDER[now] || 0) >= (V9_ORDER[was] || 0) ? 1 : -1;
+  el.animate([{ opacity: 0, transform: `translateX(${dir * 20}px)` }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.32,.72,0,1)' });
+}
+const _v9Go = ptGo;
+ptGo = function (t) {
+  const was = pt.tab, r = _v9Go.apply(this, arguments);
+  if (pt.on) { v9Tabs(was !== pt.tab); if (was !== pt.tab) v9Pane(was, pt.tab); }
+  return r;
+};
+addEventListener('resize', () => v9Tabs(false));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => v9Tabs(false));
+/* result cards that come into the list while scrolling rise in; a card is shown this way once per result set */
+let v9Seen = new Set(), v9First = '', v9IO = null;
+function v9Cards() {
+  const list = document.getElementById('ptList'), box = document.getElementById('ptCards');
+  if (!list || !box || calmMQ.matches || !window.IntersectionObserver) return;
+  const cards = [...box.querySelectorAll(':scope>.pt-card[data-id]')]; if (!cards.length) return;
+  if (cards[0].dataset.id !== v9First) { v9First = cards[0].dataset.id; v9Seen = new Set(); }
+  if (!v9IO || v9IO.root !== list) { if (v9IO) v9IO.disconnect(); v9IO = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const c = en.target; v9IO.unobserve(c); v9Seen.add(c.dataset.id); c.classList.add('v9-in'); setTimeout(() => c.classList.remove('v9-rv', 'v9-in'), 800); }), { root: list, rootMargin: '0px 0px -6% 0px' }); }
+  const lb = list.getBoundingClientRect().bottom;
+  cards.forEach(c => { const id = c.dataset.id; if (v9Seen.has(id)) return; if (c.getBoundingClientRect().top < lb - 8) { v9Seen.add(id); return; } c.classList.add('v9-rv'); v9IO.observe(c); });
+}
+const _v9Draw = ptDraw;
+ptDraw = function () { const r = _v9Draw.apply(this, arguments); try { v9Cards(); } catch (e) { /* motion only */ } return r; };
+
 window.__pt.v92 = { out: () => gPois.hasLayer(gPoisOut), mute: () => window.__v92mute, hide: () => pt.hide.size, cmp: () => pt.cmp.slice() };
 
 boot();
