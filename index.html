@@ -3389,10 +3389,6 @@
   [data-theme=dark] .ph-copy{grid-column:1} [data-theme=dark] .ph h1{font-size:clamp(40px,min(3.6vw,8vh),76px)}
 
   
-  .ph,[data-theme=dark] .ph{--ph-bg:var(--paper);--ph-bg2:var(--sunk);--ph-ink:var(--ink);--ph-mute:var(--ink-2);--ph-line:var(--rule);--ph-card:var(--sheet);
-    --ph-acc:var(--tint);--ph-acc-ink:var(--tint-ink,#fff);--ph-seg:var(--fill)}
-  [data-theme=dark] .ph{--ph-acc-ink:#0e0f11}
-  .ph-nav{background:var(--sheet)}
   .ph-art{mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
   [data-theme=dark] .ph-art{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none}
   
@@ -3408,6 +3404,16 @@
   .ph-art{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent);-webkit-mask-composite:source-in;
     mask-image:linear-gradient(to right,transparent,#000 14%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent);mask-composite:intersect}
   [data-theme=dark] .ph-art{-webkit-mask-image:none;mask-image:none}
+
+  
+  html.pt{--paper:#f9f6ee;--sheet:#ffffff;--sunk:#f2ede2;--ink:#1a1714;--ink-2:#55504a;--mute:#55504a;--rule:#e4ddd0;--rule-2:#a39a8c;
+    --tint:#2457e6;--tint-ink:#ffffff;--tint-soft:#eaf0ff;--fill:rgba(26,23,20,.06);--fill-2:rgba(26,23,20,.1);--glass:rgba(249,246,238,.82);--glass-line:rgba(255,255,255,.7)}
+  html.pt[data-theme=dark]{--paper:#14120f;--sheet:#1f1c18;--sunk:#1b1915;--ink:#f3efe7;--ink-2:#b3ada3;--mute:#b3ada3;--rule:#2e2a24;--rule-2:#5c554b;
+    --tint:#4a78f0;--tint-ink:#ffffff;--tint-soft:#16203a;--fill:rgba(243,239,231,.08);--fill-2:rgba(243,239,231,.14);--glass:rgba(31,28,24,.82);--glass-line:rgba(255,255,255,.1)}
+  html.pt #portal{--sel:#eef2ff} html.pt[data-theme=dark] #portal{--sel:#1a2340}
+  html.pt .pt-btn.pri,html.pt[data-theme=dark] .pt-btn.pri{color:#fff}
+  html.pt:not([data-theme=dark]) .pt-btn.sec{color:#1f47c4}
+  html.pt .pt-nav{background:var(--paper)}
 
 
   
