@@ -3388,6 +3388,27 @@
   [data-theme=dark] .ph-hero{grid-template-columns:minmax(0,1fr) min(30vw,56vh,620px)}
   [data-theme=dark] .ph-copy{grid-column:1} [data-theme=dark] .ph h1{font-size:clamp(40px,min(3.6vw,8vh),76px)}
 
+  
+  .ph,[data-theme=dark] .ph{--ph-bg:var(--paper);--ph-bg2:var(--sunk);--ph-ink:var(--ink);--ph-mute:var(--ink-2);--ph-line:var(--rule);--ph-card:var(--sheet);
+    --ph-acc:var(--tint);--ph-acc-ink:var(--tint-ink,#fff);--ph-seg:var(--fill)}
+  [data-theme=dark] .ph{--ph-acc-ink:#0e0f11}
+  .ph-nav{background:var(--sheet)}
+  .ph-art{mix-blend-mode:multiply;-webkit-mask-image:radial-gradient(closest-side,#000 72%,transparent);mask-image:radial-gradient(closest-side,#000 72%,transparent)}
+  [data-theme=dark] .ph-art{mix-blend-mode:normal;-webkit-mask-image:none;mask-image:none}
+  
+  .ph #welcomeList .wcard.ph-p-other,.ph #welcomeList .wcard.ph-p-other.ws-last{background:var(--ph-acc)!important;border-color:var(--ph-acc)!important;color:var(--ph-acc-ink)!important}
+  .ph #welcomeList .wcard.ph-p-senior,.ph #welcomeList .wcard.ph-p-senior.ws-last{background:var(--ph-card)!important;color:var(--ph-ink)!important}
+  .ph #welcomeList .wcard.ws-last b{color:inherit!important}
+  @media (hover:hover) and (pointer:fine){
+    .ph #welcomeList .wcard.ph-p-other:hover{background:color-mix(in srgb,var(--ph-acc) 86%,#000)!important}
+    .ph #welcomeList .wcard.ph-p-senior:hover{background:var(--ph-bg2)!important}
+  }
+  
+  html.ph-desk #welcome,html.ph-desk .welcome-ghost{display:none!important}
+  .ph-art{-webkit-mask-image:linear-gradient(to right,transparent,#000 14%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent);-webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to right,transparent,#000 14%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 12%,#000 90%,transparent);mask-composite:intersect}
+  [data-theme=dark] .ph-art{-webkit-mask-image:none;mask-image:none}
+
 
   
   :root{--ios-spring:cubic-bezier(.32,.72,0,1);--ios-ease:cubic-bezier(.32,.72,0,1);--ios-out:cubic-bezier(.32,.72,0,1)}
@@ -9006,6 +9027,7 @@ function ptHomeCards() {
 }
 function ptHomeSync() {
   const want = ptHomeWant(); let el = document.getElementById('ptHome');
+  document.documentElement.classList.toggle('ph-desk', ptMQ.matches && !window.__dvAll);   // v107: the old welcome is gone on the computer (portal.css)
   if (!want && (!el || el.hidden)) return;
   if (!el) el = ptHomeBuild();
   el.hidden = !want; document.documentElement.classList.toggle('ph-on', want);
