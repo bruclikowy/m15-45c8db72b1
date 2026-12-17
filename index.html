@@ -3743,6 +3743,43 @@ html.vt-home.vt-back::view-transition-new(root){animation:v9Fade .5s var(--v9-io
 .ph-ckrow .ph-dark{border-color:var(--ph-acc)}
 @media (hover:hover) and (pointer:fine){.ph-ckrow .ph-dark:hover{background:color-mix(in srgb,var(--ph-acc) 88%,#000)} .ph-steps li:hover .ph-n{background:color-mix(in srgb,var(--ph-acc) 86%,#000)}}
 </style>
+<style id="v110css">
+/* v110 (Emil): Where to look and Flat swap take the Check a listing colours: a light beige ground, things on it one
+   shade darker (only just), the blue for actions. Light theme only; dark stays as it is. */
+html:not([data-theme=dark]) #portal{--v10-bg:#f9f6ee;--v10-bg2:#f3eee3;--v10-line:#e4ddd0}
+html:not([data-theme=dark]) #ptList,html:not([data-theme=dark]) #ptSwap,html:not([data-theme=dark]) #ptBar,html:not([data-theme=dark]) #ptList .pt-go{background:var(--v10-bg)}
+html:not([data-theme=dark]) #ptNearBtn,html:not([data-theme=dark]) #ptFlatBtn,html:not([data-theme=dark]) #ptList details.pt-grp,html:not([data-theme=dark]) #ptList .pt-box,
+html:not([data-theme=dark]) #portal #ptSwap input:not([type=checkbox]):not([type=radio]):not(:focus),html:not([data-theme=dark]) #portal #ptSwap .pt-box{background-color:var(--v10-bg2)}
+html:not([data-theme=dark]) #ptList details.pt-grp button:not(.pt-btn):not([aria-pressed=true]){background:var(--v10-bg)}
+html:not([data-theme=dark]) #ptList .pt-card:not(.on){background:transparent}
+@media (hover:hover) and (pointer:fine){html:not([data-theme=dark]) #ptList .pt-card:not(.on):hover{background:var(--v10-bg2)}}
+/* Check a listing: before the first check, the map is a rectangle beside a column of the recently checked flats */
+#ptRep:has(#ptLow.empty){display:grid;grid-template-columns:minmax(260px,320px) minmax(0,780px);column-gap:20px;align-content:start}
+#ptRep:has(#ptLow.empty)>#ptRepTop,#ptRep:has(#ptLow.empty) #ptRepTop>.pt-empty{display:contents}
+#ptRep:has(#ptLow.empty) #ptRepTop>.pt-empty>*,#ptRep:has(#ptLow.empty)>*{grid-column:1/-1}
+#ptRep:has(#ptLow.empty) #ptRepTop>.pt-empty>.pt-recent{grid-column:1;align-self:start}
+#ptRep:has(#ptLow.empty) #ptRepTop .pt-recent .pt-ideas{grid-template-columns:minmax(0,1fr)}
+#ptRep:has(#ptLow.empty .pt-hmap):has(.pt-recent)>#ptLow{grid-column:2;margin-top:18px}
+#ptRep:has(#ptLow.empty)>#ptLow .pt-hmap{min-height:0;height:clamp(300px,34vw,420px);aspect-ratio:auto}
+/* the home page: "…" in the top right corner, like in the app */
+.ph-more{display:grid;place-items:center;width:52px;height:52px;padding:0;border:0;border-radius:14px;background:none;color:var(--ph-ink)}
+.ph-more svg{width:26px;height:26px}
+@media (hover:hover) and (pointer:fine){.ph-more:hover{background:var(--ph-seg)}}
+.ph-more[aria-expanded=true]{background:var(--ph-seg)}
+.ph-pop{position:fixed;z-index:5;right:24px;top:84px;width:360px;max-height:calc(100vh - 110px);overflow-y:auto;padding:18px;border-radius:24px;background:var(--ph-card);border:1px solid var(--ph-line);box-shadow:var(--ph-sh2);transform-origin:top right}
+.ph-pop[hidden]{display:none}
+.ph-pop h3{margin:16px 4px 8px;font-size:15px;font-weight:700;color:var(--ph-mute)} .ph-pop h3:first-child{margin-top:0}
+.ph-pbox{border-radius:16px;background:var(--ph-bg);overflow:hidden}
+.ph-prow{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px;border:0;background:none;font-size:18px;font-weight:600;text-align:left;color:var(--ph-ink)}
+.ph-prow+.ph-prow{border-top:1px solid var(--ph-line)}
+.ph-prow svg{width:22px;height:22px;flex:none;color:var(--ph-acc)}
+@media (hover:hover) and (pointer:fine){.ph-prow:hover{background:var(--ph-bg2)}}
+.ph-pseg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;border-radius:14px;background:var(--ph-seg)}
+.ph-pseg+.ph-pseg{margin-top:8px} .ph-pseg.two{grid-template-columns:repeat(2,1fr)}
+.ph-pseg button{min-height:44px;padding:0 6px;border:0;border-radius:11px;background:none;font-size:16px;line-height:1.15;font-weight:700;color:var(--ph-mute)}
+.ph-pseg button[aria-pressed=true]{background:var(--ph-acc);color:#fff}
+@media (prefers-reduced-motion:no-preference){.ph-pop:not([hidden]){animation:v9Pop .32s var(--v9-spring)}.ph-pseg button{transition:background-color .2s ease,color .2s ease}}
+</style>
 </head>
 <body>
 <div id="srStatus" class="sr-only" aria-live="polite"></div>
@@ -9761,6 +9798,75 @@ function v9Cards() {
 }
 const _v9Draw = ptDraw;
 ptDraw = function () { const r = _v9Draw.apply(this, arguments); try { v9Cards(); } catch (e) { /* motion only */ } return r; };
+
+
+/* ---------- v110 (Emil) ---------- */
+/* the "Rent / Add a listing / Log in" window also closes on a click beside it (the x stays) */
+document.addEventListener('click', e => {
+  const d = document.getElementById('phSoon'); if (!d || !d.open || e.target !== d) return;
+  const r = d.getBoundingClientRect(), x = e.clientX, y = e.clientY;
+  if (x < r.left || x > r.right || y < r.top || y > r.bottom) d.close();
+});
+/* the home page gets "…" in its top right corner: the same menu as the app's, with what makes sense before the map
+   (appearance, language, who will live there, how it works, a link to share). Map settings stay in the app's "…". */
+const V10_DOTS = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';
+function v10More(el) {
+  if (!el || el.querySelector('.ph-more')) return;
+  const nav = el.querySelector('.ph-nav'); if (!nav) return;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'ph-more'; b.id = 'phMoreBtn';
+  b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', 'phMore'); b.setAttribute('aria-label', TX('More', 'Więcej')); b.title = TX('More', 'Więcej'); b.innerHTML = V10_DOTS;
+  const prog = nav.querySelector('.v9-prog'); if (prog) nav.insertBefore(b, prog); else nav.appendChild(b);
+  const p = document.createElement('div'); p.className = 'ph-pop'; p.id = 'phMore'; p.hidden = true; p.setAttribute('role', 'dialog'); p.setAttribute('aria-label', TX('More', 'Więcej'));
+  el.appendChild(p);
+  b.addEventListener('click', e => { e.stopPropagation(); v10Open(p.hidden); });
+  p.addEventListener('click', v10Act);
+}
+function v10Fill() {
+  const p = document.getElementById('phMore'); if (!p) return;
+  const m = v92Mode(), lang = TX('en', 'pl'), who = state.who || '';
+  const seg = (k, items, cur, cls) => `<div class="ph-pseg${cls ? ' ' + cls : ''}" role="group" data-seg="${k}">${items.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${v === cur}">${t}</button>`).join('')}</div>`;
+  const row = (k, ic, t) => `<button type="button" class="ph-prow" data-a="${k}">${ic}<span>${t}</span></button>`;
+  p.innerHTML = `<h3>${TX('Who will live there', 'Kto tu zamieszka')}</h3>
+    ${seg('who', [['senior', TX('Senior', 'Senior')], ['wheelchair', TX('Wheelchair', 'Na wózku')], ['other', TX('Own choice', 'Własny wybór')]], who)}
+    <h3>${TX('View', 'Widok')}</h3>
+    ${seg('theme', [['light', TX('Light', 'Jasny')], ['dark', TX('Dark', 'Ciemny')], ['auto', 'Auto']], m)}
+    ${seg('lang', [['pl', 'Polski'], ['en', 'English']], lang, 'two')}
+    <h3>${TX('Help and sharing', 'Pomoc i udostępnianie')}</h3>
+    <div class="ph-pbox">${row('tour', pic('play'), TX('How it works', 'Jak to działa'))}${row('how', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>', TX('The three steps', 'Trzy kroki'))}${row('share', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.3 13.7a4 4 0 0 0 5.6 0l3.3-3.3a4 4 0 0 0-5.6-5.6l-1.2 1.2"/><path d="M13.7 10.3a4 4 0 0 0-5.6 0l-3.3 3.3a4 4 0 0 0 5.6 5.6l1.2-1.2"/></svg>', TX('Copy the link to this page', 'Kopiuj link do tej strony'))}</div>`;
+}
+function v10Open(on) {
+  const p = document.getElementById('phMore'), b = document.getElementById('phMoreBtn'); if (!p || !b) return;
+  if (on) { v10Fill(); p.hidden = false; b.setAttribute('aria-expanded', 'true'); const f = p.querySelector('button'); if (f) f.focus({ preventScroll: true }); }
+  else if (!p.hidden) { p.hidden = true; b.setAttribute('aria-expanded', 'false'); if (p.contains(document.activeElement)) b.focus({ preventScroll: true }); }
+}
+function v10Act(e) {
+  const s = e.target.closest('[data-seg] [data-v]'), a = e.target.closest('[data-a]');
+  if (s) {
+    const k = s.parentNode.dataset.seg, v = s.dataset.v;
+    if (k === 'theme') {
+      if (v === 'auto') { state.themeChosen = false; let d = false; try { d = matchMedia('(prefers-color-scheme: dark)').matches; } catch (x) { /* ignore */ } softSwap(() => setTheme(d ? 'dark' : 'light')); }
+      else { state.themeChosen = true; softSwap(() => setTheme(v)); }
+      savePrefs(); v10Fill(); const n = document.querySelector(`#phMore [data-seg=theme] [data-v="${v}"]`); if (n) n.focus({ preventScroll: true }); return;
+    }
+    if (k === 'lang') { v10Open(false); if (v !== TX('en', 'pl')) window.__setLang(v); return; }
+    if (k === 'who') { v10Open(false); choosePersona(v); return; }
+  }
+  if (!a) return;
+  const k = a.dataset.a; v10Open(false);
+  if (k === 'tour') { const t = document.querySelector('#ptHome .ph-cta2 .tour-go'); if (t) t.click(); else if (window.__tour) window.__tour.start(); }
+  if (k === 'how') { const d = document.querySelector('#ptHome .ph-down'); if (d) d.click(); }
+  if (k === 'share') {
+    const url = location.origin + location.pathname + '?start';
+    const done = () => { const t = document.querySelector('#ptHome .ph-more'); if (t) { t.title = TX('Link copied', 'Skopiowano link'); setTimeout(() => { t.title = TX('More', 'Więcej'); }, 2500); } };
+    try { Promise.resolve(navigator.clipboard && navigator.clipboard.writeText(url)).then(done, () => window.prompt(TX('Copy the link:', 'Skopiuj link:'), url)); } catch (x) { window.prompt(TX('Copy the link:', 'Skopiuj link:'), url); }
+  }
+}
+document.addEventListener('click', e => { const p = document.getElementById('phMore'); if (p && !p.hidden && !p.contains(e.target) && !e.target.closest('#phMoreBtn')) v10Open(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = document.getElementById('phMore'); if (p && !p.hidden) { e.stopPropagation(); v10Open(false); } } }, true);
+const _v10Sync = ptHomeSync;
+ptHomeSync = function () { const r = _v10Sync.apply(this, arguments); const el = document.getElementById('ptHome'); if (el) { v10More(el); if (el.hidden) v10Open(false); } return r; };
+/* the check map changes size with the column beside it: Leaflet is told */
+if (window.ResizeObserver) { let v10ro = null; const watch = () => { const m = document.getElementById('ptRepMap'); if (!m || v10ro) return; v10ro = new ResizeObserver(() => { try { map.invalidateSize({ animate: false, pan: false }); } catch (x) { /* ignore */ } }); v10ro.observe(m); }; watch(); setTimeout(watch, 1500); addEventListener('load', watch); }
 
 window.__pt.v92 = { out: () => gPois.hasLayer(gPoisOut), mute: () => window.__v92mute, hide: () => pt.hide.size, cmp: () => pt.cmp.slice() };
 
